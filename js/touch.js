@@ -30,7 +30,7 @@ const TOUCH=matchMedia('(pointer:coarse)').matches||(('ontouchstart' in window)&
    else if(k=='jump'){TC.jump=1;T[t.identifier]={k,b}}
    else if(k=='ult'){me.qn=(me.qn|0)+1;T[t.identifier]={k,b}}
    else if(k=='wpn'){swap();T[t.identifier]={k,b}}
-   else if(k=='map'){showMap^=1;T[t.identifier]={k,b}}
+   else if(k=='map'){mapCycle();T[t.identifier]={k,b}}
    else if(t.clientX<innerWidth*.45&&!Object.values(T).some(q=>q.k=='stick')){T[t.identifier]={k:'stick',x0:t.clientX,y0:t.clientY};
     stick.style.left=t.clientX+'px';stick.style.top=t.clientY+'px';knob.style.transform='';stick.classList.add('on')}
    else T[t.identifier]={k:'look',lx:t.clientX,ly:t.clientY}}

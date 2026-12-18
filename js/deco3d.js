@@ -31,15 +31,22 @@ function buildObj(){OBJ=[];OBC=new Array(N*N);
   else if(S.k=='plane'){const hl=L/2;o.F=[{a:P(-hl,0),b:P(hl,0),tex:T.c,H,two:1}];o.hl=hl;o.hw=S.W/2}
   else if(S.k=='cross'){const hl=L/2;o.F=[{a:P(-hl,0),b:P(hl,0),tex:T.c,H,two:1},{a:P(0,-hl),b:P(0,hl),tex:T.c,H,two:1}];o.rr=S.r}
   else o.rr=S.r;
+  // Hoehe: wer hoeher ist (Sprungfeld), kommt drueber oder landet oben drauf
+  o.h=o.M&&o.M.length?Math.max(...o.M.map(f=>Math.max(...f.v.map(p=>p[2])))):H;
   d.o=o;OBJ.push(o);
   const ext=o.rr||Math.hypot(o.hl,o.hw);for(let j=Math.floor(d.y-ext);j<=Math.floor(d.y+ext);j++)for(let i=Math.floor(d.x-ext);i<=Math.floor(d.x+ext);i++){if(i<0||j<0||i>=N||j>=N)continue;const k=j*N+i;(OBC[k]||(OBC[k]=[])).push(o)}}
 }
 // Punkt in einem Objekt? (fuer Geschosse usw.)
-function objAt(a,b){if(!OBC)return false;const k=(b|0)*N+(a|0),L=OBC[k];if(!L)return false;for(const o of L)if(inObj(o,a,b,0))return true;return false}
+function objAt(a,b,z){if(!OBC)return false;const k=(b|0)*N+(a|0),L=OBC[k];if(!L)return false;for(const o of L)if(!(z>0&&o.h<=z+.02)&&inObj(o,a,b,0))return true;return false}
 function inObj(o,a,b,rad){const dx=a-o.x,dy=b-o.y;if(o.rr)return dx*dx+dy*dy<(o.rr+rad)*(o.rr+rad);const u=dx*o.ca+dy*o.sa,v=-dx*o.sa+dy*o.ca;
  const cu=Math.max(-o.hl,Math.min(o.hl,u)),cv=Math.max(-o.hw,Math.min(o.hw,v));if(rad<=0)return u===cu&&v===cv;return (u-cu)**2+(v-cv)**2<rad*rad}
 // Kreis (Spieler/Gegner) gegen Objekte
-function objHit(a,b,rad){if(!OBC)return false;for(let j=Math.floor(b-rad-.01);j<=Math.floor(b+rad+.01);j++)for(let i=Math.floor(a-rad-.01);i<=Math.floor(a+rad+.01);i++){if(i<0||j<0||i>=N||j>=N)continue;const L=OBC[j*N+i];if(L)for(const o of L)if(inObj(o,a,b,rad))return true}return false}
+function objHit(a,b,rad,z){if(!OBC)return false;for(let j=Math.floor(b-rad-.01);j<=Math.floor(b+rad+.01);j++)for(let i=Math.floor(a-rad-.01);i<=Math.floor(a+rad+.01);i++){if(i<0||j<0||i>=N||j>=N)continue;const L=OBC[j*N+i];if(L)for(const o of L)if(!(z>0&&o.h<=z+.02)&&inObj(o,a,b,rad))return true}return false}
+// Boden unter einem Punkt: Dach des hoechsten Objekts, das nicht hoeher als z ist (0 = Strasse)
+function groundAt(a,b,z){if(!OBC||!(z>0))return 0;let g=0;for(let j=Math.floor(b-.2);j<=Math.floor(b+.2);j++)for(let i=Math.floor(a-.2);i<=Math.floor(a+.2);i++){if(i<0||j<0||i>=N||j>=N)continue;const L=OBC[j*N+i];
+ if(L)for(const o of L)if(o.h>g&&o.h<=z+.06&&o.h<2.5&&inObj(o,a,b,.12))g=o.h}return g}
+// Hoehe ueber dem Boden (fuer Ausweichen durch Springen)
+const airZ=p=>Math.max(0,(p.z||0)-(typeof groundAt=='function'?groundAt(p.x,p.y,p.z||0):0));
 // Eine Flaeche spaltenweise zeichnen (wie eine Wand, mit Verdeckung durch Waende)
 function drawFace(f,s){const C=CAM,inv=1/(C.plx*C.dy-C.dx*C.ply);
  const tf=p=>{const ax=p[0]-C.px,ay=p[1]-C.py;return[inv*(C.dy*ax-C.dx*ay),inv*(-C.ply*ax+C.plx*ay)]};let A=tf(f.a),Bp=tf(f.b),u0=0,u1=1;const NZ=.08;

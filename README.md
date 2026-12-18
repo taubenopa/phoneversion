@@ -41,9 +41,16 @@ Koop-Shooter (Raycaster) für den Browser. Koop und Deathmatch sind wie vorher, 
 - **Blickfeld** 60° bis 110° (normal 75°), auch im Spielmenü.
 - **Grafik**: Hoch, Mittel (weniger Partikel), Niedrig (dazu einfacher Boden, flache Deko statt 3D-Modelle, kein Lichtschein in der Nacht, Anzeige in halber Auflösung). Für schwache Handys.
 - **FPS-Grenze**: unbegrenzt, 60 oder 30 (spart Akku). **FPS anzeigen** blendet oben rechts die Bildrate ein.
+- **Lautstärke** für Effekte und Musik mit Prozentanzeige. Die Regler wirken hörgerecht (quadratisch), damit auch leise Werte fein einstellbar sind. Pfeiltasten gehen, wenn der Regler ausgewählt ist.
+- **Minimap** (Taste M, Controller Y, Handy KARTE): Radar → Übersicht → aus. Im Radar bist du der weiße Pfeil in der Mitte, oben ist deine Blickrichtung, der helle Kegel zeigt dein Sichtfeld. Mitspieler haben ihren Namen dran, wer außerhalb ist, steht am Rand in seiner Richtung.
 - Gespeichert wird alles in `localStorage.hfSet`. Code: `js/settings.js`.
 - **Hafen Grill** (nur Koop und Deathmatch): offene Nachtkarte an der Feldherrnstraße in Dortmund mit Hafen Restaurant, Havanna Café, Kiosk, Grünzug und Laternenlicht. Alles steht in `js/hafen.js`.
-- Präsidentenstraße, Ultimative Kampf Arena Bonn und Hafen Grill haben Sprungfelder (blau leuchtend, auch auf der Minimap): drauflaufen, und du fliegst hoch und ein Stück in Blickrichtung. Positionen stehen bei der Karte in `js/game.js` unter `jp`.
+- Präsidentenstraße, Ultimative Kampf Arena Bonn und Hafen Grill haben Sprungfelder (blau leuchtend, auch auf der Minimap): drauflaufen, und du fliegst hoch und ein Stück in Blickrichtung. Damit kommst du über Autos, Container und Absperrungen und kannst auf ihnen landen (alle 3D-Objekte haben eine Höhe; normal springen reicht dafür nicht). Positionen stehen bei der Karte in `js/game.js` unter `jp`.
+
+### Online-Verbindung
+Klappt keine direkte Verbindung (Handy-Netz, Schul-/Firmen-WLAN, manche Router), braucht es einen Relay-Server (TURN). Standard sind die kostenlosen PeerJS-Server, die oft überlastet sind.
+Eigener, zuverlässiger Relay: kostenlos bei Metered Open Relay (20 GB/Monat) anmelden und App-Namen und API-Key in `js/turn-config.js` eintragen.
+Hängt eine Verbindung, baut das Spiel sie nach 22 Sekunden einmal neu auf und zeigt danach Tipps an.
 
 ## Accounts
 Menüpunkt **Account**: Benutzername + Passwort. Gespeichert werden online Coins, Waffen, Skins, Story-Stand, Rekord und Charakter, auf jedem Gerät gleich.

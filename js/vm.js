@@ -25,6 +25,8 @@ function prism(L,pr,z,d,c,m,sm,sc){sc=sc||1;const n=pr.length,v=[];for(const p o
 function cb(L,x,y,z,w,h,d,c,m,b){b=b==null?Math.min(w,h)*.18:b;const a=x-w/2,e=x+w/2,p=y-h/2,q=y+h/2;
  prism(L,[[a+b,p],[e-b,p],[e,p+b],[e,q-b],[e-b,q],[a+b,q],[a,q-b],[a,p+b]],z,d,c,m)}
 function box(L,x,y,z,w,h,d,c,m){cb(L,x,y,z,w,h,d,c,m,0)}
+function ydisc(L,x,y,z,r,th,c,m,n,a0){n=n||16;a0=a0||0;const v=[];for(let k=0;k<n;k++){const a=a0+k/n*6.2832;v.push([x+Math.cos(a)*r,y,z+Math.sin(a)*r])}for(let k=0;k<n;k++){const a=a0+k/n*6.2832;v.push([x+Math.cos(a)*r,y+th,z+Math.sin(a)*r])}
+ const f=[];for(let k=0;k<n;k++){const j=(k+1)%n;f.push([k,n+k,n+j,j])}f.push([...Array(n).keys()]);f.push([...Array(n).keys()].map(k=>n+k).reverse());face(L,v,f,c,m,f.slice(0,n));const P=L[L.length-1];P.sm=new Set(P.f.slice(0,n))}
 function cyl(L,x,y,z,r,len,c,m,n,r2){n=n||12;r2=r2==null?r:r2;const pr=[];for(let k=0;k<n;k++){const a=k/n*6.2832+Math.PI/n;pr.push([x+Math.cos(a)*r,y+Math.sin(a)*r])}
  if(r2===r)prism(L,pr,z,len,c,m,1);else{const v=[];for(const p of pr)v.push([p[0],p[1],z]);for(let k=0;k<n;k++){const a=k/n*6.2832+Math.PI/n;v.push([x+Math.cos(a)*r2,y+Math.sin(a)*r2,z+len])}
   const f=[];for(let k=0;k<n;k++){const j=(k+1)%n;f.push([k,j,n+j,n+k])}f.push([...Array(n).keys()]);if(r2>0)f.push([...Array(n).keys()].map(k=>n+k));face(L,v,f,c,m);L[L.length-1].sm=new Set(f.slice(0,n))}}
@@ -118,9 +120,9 @@ function model(w,now,P){
   // ===== neue Waffen 17-26 =====
   case 17:{const SV='#b9bec7',SD='#8f949c';   // Desert Eagle: grosser verchromter Schlitten, dreieckiger Lauf
    beam(L,[0,-.002,-.01],[0,-.095,-.045],.032,.056,'#18191c','p',1);for(let i=0;i<5;i++)box(L,.0168,-.03-i*.015,-.03-i*.005,.002,.005,.042,'#0b0b0d','p');
-   cb(L,0,.014,-.02,.034,.03,.21,'#2a2b2f','m',.004);cb(L,0,.047,-.04,.04,.038,.27,SV,'m',.006);for(let i=0;i<7;i++)box(L,.0202,.047,-.15+i*.008,.0015,.026,.003,SD,'m');
+   cb(L,0,.014,-.02,.034,.03,.21,'#2a2b2f','m',.004);cb(L,0,.047,-.04,.04,.038,.27,SV,'m',.006);for(let i=0;i<7;i++)box(L,.0202,.047,-.034+i*.008,.0015,.026,.003,SD,'m');
    box(L,0,.067,.0,.012,.004,.2,SD,'m');box(L,.0202,.05,.04,.0015,.014,.05,'#0e0f11','m');cyl(L,0,.04,.235,.007,.004,'#0a0a0b','m',10);
-   cb(L,0,.072,-.15,.026,.01,.016,'#111','p',.001);box(L,0,.072,.2,.006,.012,.012,'#111','p');box(L,0,.075,.205,.003,.003,.002,'#f33','e');tguard(L,0);rhand(L);lhand(L,[-.03,-.04,.0],1);mz=[0,.042,.24];sY=.077;az=.36;break}
+   cb(L,0,.071,-.036,.026,.01,.016,'#111','p',.001);box(L,0,.072,.2,.006,.012,.012,'#111','p');box(L,0,.075,.205,.003,.003,.002,'#f33','e');tguard(L,0);rhand(L);lhand(L,[-.03,-.04,.0],1);mz=[0,.042,.24];sY=.077;az=.36;break}
   case 18:{const WD='#6b4226',BR='#3a3d43';   // Doppelflinte: zwei Laeufe nebeneinander, Holzschaft
    for(const s of[-1,1]){cyl(L,s*.014,.03,.1,.014,.5,BR,'m',12);cyl(L,s*.014,.03,.6,.015,.012,'#1d1f22','m',12);cyl(L,s*.014,.03,.612,.009,.002,'#050505','m',10)}
    box(L,0,.046,.15,.004,.004,.45,'#2a2c31','m');cb(L,0,.025,-.02,.05,.06,.14,'#4a4e56','m',.006);box(L,.0255,.03,.0,.002,.03,.08,'#6c7078','m');
@@ -148,7 +150,7 @@ function model(w,now,P){
    beam(L,[0,-.01,.0],[0,-.085,-.03],.03,.048,'#2e4558','p',1);beam(L,[0,-.055,.14],[0,.0,.16],.01,.01,'#1f2f3c','m');tguard(L,-.02);rhand(L);lhand(L,[0,-.01,.24]);mz=[0,.02,.39];sY=.06;break}
   case 24:{const sp=now*.02;   // Kreissaege-Werfer: Saegeblatt liegt oben auf
    cb(L,0,.0,-.12,.06,.07,.36,'#8a6a1f','p',.012);cb(L,0,.0,.12,.07,.05,.16,'#2e3034','m',.008);box(L,.031,.0,-.08,.002,.04,.14,'#1d1f22','p');for(let k=0;k<3;k++)box(L,.031,-.01,.0+k*.03,.002,.01,.02,'#111','p');
-   cyl(L,0,.055,.08,.004,.06,'#5a5e66','m',8);for(let k=0;k<14;k++){const a=sp+k/14*6.283;box(L,Math.cos(a)*.085,.06,.1+Math.sin(a)*.085,.02,.004,.02,'#c9ced6','m')}cyl(L,0,.06,.1,.068,.004,'#9aa1aa','m',16);cyl(L,0,.066,.1,.012,.004,'#5b6068','m',10);
+   ydisc(L,0,.026,.1,.007,.034,'#5a5e66','m',8);ydisc(L,0,.058,.1,.074,.005,'#9aa1aa','m',24,sp);ydisc(L,0,.0585,.1,.05,.0052,'#b9c0c9','m',24,sp);for(let k=0;k<16;k++){const a=sp+k/16*6.283,c=Math.cos(a),n=Math.sin(a),t=a+1.35;beam(L,[c*.07,.0605,.1+n*.07],[c*.07+Math.cos(t)*.022,.0605,.1+n*.07+Math.sin(t)*.022],.012,.004,'#dfe3ea','m')}for(let k=0;k<4;k++){const a=sp*1.0+k*1.571;beam(L,[Math.cos(a)*.018,.0612,.1+Math.sin(a)*.018],[Math.cos(a)*.045,.0612,.1+Math.sin(a)*.045],.006,.002,'#6a7079','m')}ydisc(L,0,.0615,.1,.014,.007,'#3b3f46','m',10);
    beam(L,[0,-.01,-.02],[0,-.09,-.05],.03,.05,'#2a2c31','p',1);tguard(L,-.05);rhand(L);lhand(L,[0,-.03,.12]);mz=[0,.06,.2];sY=.08;break}
   case 25:{const k=Math.sin(now*.03);   // Molotow: Flasche in der Hand, brennender Lappen
    cyl(L,.0,.0,-.04,.035,.13,'#2f6b36','l',14);cyl(L,0,.0,.09,.035,.0,'#2f6b36','l',14,.013);cyl(L,0,0,.11,.013,.06,'#2f6b36','l',10);cyl(L,0,.0,-.045,.036,.012,'#1d3a20','m',14);

@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>TAUBENGAME</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=202611251015"></head><body>
+<link rel="stylesheet" href="css/style.css?v=202612190100"></head><body>
 <div id="attcap"><small data-en="Preview">Vorschau</small><b></b></div>
 <canvas id="cv"></canvas>
 <div id="m">
@@ -112,8 +112,8 @@
   <section class="pane" id="p-opts">
    <h2 data-en="Settings">Einstellungen</h2>
    <h3 data-en="Language">Sprache</h3><div class="row langrow"><button data-lang="de">Deutsch</button><button data-lang="en">English</button></div>
-   <h3 data-en="Effects volume">Effekte</h3><input type="range" id="sv" min="0" max="100" value="70">
-   <h3 data-en="Music volume">Musik</h3><input type="range" id="mv" min="0" max="100" value="15">
+   <h3><span data-en="Effects volume">Effekte</span> <span id="svv" class="setv dyn">84 %</span></h3><input type="range" id="sv" min="0" max="100" step="1" value="84" class="vol">
+   <h3><span data-en="Music volume">Musik</span> <span id="mvv" class="setv dyn">39 %</span></h3><input type="range" id="mv" min="0" max="100" step="1" value="39" class="vol">
    <p class="hint" data-en="In story mode every level has its own song. For co-op you can pick your own file here:">Im Story-Modus hat jedes Level seinen eigenen Song. Für Koop kannst du hier eine eigene Datei wählen:</p><input type="file" id="mf" accept="audio/*">
    <h3 data-en="Mouse and stick sensitivity">Maus- und Stick-Empfindlichkeit</h3><input type="range" id="se" min="30" max="250" value="100">
    <h3><span data-en="Field of view">Blickfeld</span> <span id="fovv" class="setv dyn">75°</span></h3><input type="range" id="fov" min="60" max="110" value="75">
@@ -143,8 +143,8 @@
  <h2 data-en="Game menu">Spielmenü</h2>
  <p class="hint dyn" id="pm-note"></p>
  <button class="pri big" id="pm-go" data-en="Resume">Weiterspielen</button>
- <label><span data-en="Effects volume">Effekte</span><input type="range" id="pm-sv" min="0" max="100"></label>
- <label><span data-en="Music volume">Musik</span><input type="range" id="pm-mv" min="0" max="100"></label>
+ <label><span><span data-en="Effects volume">Effekte</span> <span id="pm-svv" class="setv dyn"></span></span><input type="range" id="pm-sv" min="0" max="100" step="1" class="vol"></label>
+ <label><span><span data-en="Music volume">Musik</span> <span id="pm-mvv" class="setv dyn"></span></span><input type="range" id="pm-mv" min="0" max="100" step="1" class="vol"></label>
  <label><span data-en="Mouse and stick sensitivity">Maus- und Stick-Empfindlichkeit</span><input type="range" id="pm-se" min="30" max="250"></label>
  <label><span><span data-en="Field of view">Blickfeld</span> <span id="pm-fovv" class="setv dyn">75°</span></span><input type="range" id="pm-fov" min="60" max="110"></label>
  <label><span data-en="Graphics">Grafik</span><select id="pm-gq"><option value="2" data-en="High">Hoch</option><option value="1" data-en="Medium">Mittel</option><option value="0" data-en="Low (weak phones)">Niedrig (schwache Handys)</option></select></label>
@@ -153,28 +153,29 @@
  <details><summary data-en="Controls">Steuerung</summary><div id="pm-ctl"></div></details>
  <button id="pm-quit" class="dyn">Zum Hauptmenü</button>
 </div></div>
-<script src="js/peerjs.min.js?v=202611251015"></script>
-<script src="js/lang.js?v=202611251015"></script>
-<script src="js/game.js?v=202611251015"></script>
-<script src="js/fx.js?v=202611251015"></script>
-<script src="js/hafen.js?v=202611251015"></script>
-<script src="js/birds.js?v=202611251015"></script>
-<script src="js/gungame.js?v=202611251015"></script>
-<script src="js/deco3d.js?v=202611251015"></script>
-<script src="js/vm.js?v=202611251015"></script>
-<script src="js/skins.js?v=202611251015"></script>
-<script src="js/story.js?v=202611251015"></script>
-<script src="js/ult.js?v=202611251015"></script>
-<script src="js/gore.js?v=202611251015"></script>
-<script src="js/screams.js?v=202611251015"></script>
-<script src="js/shop.js?v=202611251015"></script>
-<script src="js/firebase-config.js?v=202611251015"></script>
-<script src="js/account.js?v=202611251015"></script>
-<script src="js/menu.js?v=202611251015"></script>
-<script src="js/mappick.js?v=202611251015"></script>
-<script src="js/sandbox.js?v=202611251015"></script>
-<script src="js/touch.js?v=202611251015"></script>
-<script src="js/settings.js?v=202611251015"></script>
-<script src="js/online.js?v=202611251015"></script>
+<script src="js/turn-config.js?v=202612190100"></script>
+<script src="js/peerjs.min.js?v=202612190100"></script>
+<script src="js/lang.js?v=202612190100"></script>
+<script src="js/game.js?v=202612190100"></script>
+<script src="js/fx.js?v=202612190100"></script>
+<script src="js/hafen.js?v=202612190100"></script>
+<script src="js/birds.js?v=202612190100"></script>
+<script src="js/gungame.js?v=202612190100"></script>
+<script src="js/deco3d.js?v=202612190100"></script>
+<script src="js/vm.js?v=202612190100"></script>
+<script src="js/skins.js?v=202612190100"></script>
+<script src="js/story.js?v=202612190100"></script>
+<script src="js/ult.js?v=202612190100"></script>
+<script src="js/gore.js?v=202612190100"></script>
+<script src="js/screams.js?v=202612190100"></script>
+<script src="js/shop.js?v=202612190100"></script>
+<script src="js/firebase-config.js?v=202612190100"></script>
+<script src="js/account.js?v=202612190100"></script>
+<script src="js/menu.js?v=202612190100"></script>
+<script src="js/mappick.js?v=202612190100"></script>
+<script src="js/sandbox.js?v=202612190100"></script>
+<script src="js/touch.js?v=202612190100"></script>
+<script src="js/settings.js?v=202612190100"></script>
+<script src="js/online.js?v=202612190100"></script>
 <script>boot();shopInit();mapPickInit();settingsInit();accInit()</script>
 </body></html>

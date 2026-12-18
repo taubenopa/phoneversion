@@ -34,7 +34,7 @@ function birdAI(e,tp,bd,ux,uy,los,dt){
  if(boss&&!e.en&&e.hp<e.mh*.5){e.en=1;e.sp*=1.3;e.at=.3;ev(5)}
  if(e.st==1){                                                       // Sturzflug auf den Spieler
   move(e,ux,uy,e.sp*1.9*dt);e.z+=(.28-e.z)*Math.min(1,dt*3.2);e.dt2=(e.dt2||0)+dt;
-  if(bd<.75&&e.z<.6&&!(tp.z>.5)){hurtP(tp,12);e.at=.3;e.st=0;e.cd=2.5+Math.random()*2;e.dt2=0}
+  if(bd<.75&&e.z<.6+(tp.z||0)&&!(airZ(tp)>.5)){hurtP(tp,12);e.at=.3;e.st=0;e.cd=2.5+Math.random()*2;e.dt2=0}
   else if(e.dt2>2.6||!los){e.st=0;e.cd=1.5;e.dt2=0}
   return}
  e.ca+=dt*e.dir*(boss?.32:.55);const R=boss?5.5:4.2;                // um den Spieler kreisen
@@ -54,7 +54,7 @@ function birdAI(e,tp,bd,ux,uy,los,dt){
 function poop(e,tp,dmg){const T=Math.sqrt(2*Math.max(.2,e.z)/9.5);J.push({x:e.x,y:e.y,vx:(tp.x-e.x)/T,vy:(tp.y-e.y)/T,fz:Math.max(.2,e.z),vz:0,pp:1,t:POOP,o:-1,l:5,d:dmg})}
 // im Geschoss-Update: true = weiterfliegen
 function poopStep(j,dt){j.vz-=9.5*dt;j.fz+=j.vz*dt;j.x+=j.vx*dt;j.y+=j.vy*dt;if(j.fz>0&&j.l>0){j.l-=dt;return true}
- for(const p of players)if(p.on&&p.al&&!(p.z>.45)&&Math.hypot(p.x-j.x,p.y-j.y)<.7){hurtP(p,j.d||9);p.pb=1.6}
+ for(const p of players)if(p.on&&p.al&&!(airZ(p)>.45)&&Math.hypot(p.x-j.x,p.y-j.y)<.7){hurtP(p,j.d||9);p.pb=1.6}
  return false}
 // Spritzer beim Aufprall (laeuft beim Zeichnen, also auch bei Mitspielern)
 function poopFx(j){if(j.t!=POOP||j.fz>.18)return;const k='pp'+j.x.toFixed(0)+'_'+j.y.toFixed(0);if(!FXS[k])puff(j.x,j.y,.05,10,['#e9e9dc','#d9dac6','#8a8f6a'],1.1,{g:7,l:.45,m:.5,s:.03});(FXS[k]=FXS[k]||{}).u=frameN}

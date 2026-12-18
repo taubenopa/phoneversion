@@ -12,16 +12,19 @@ function menuInit(){
  const nm=$('nm');try{if(localStorage.hfName)nm.value=localStorage.hfName}catch(e){}nm.oninput=()=>{try{localStorage.hfName=nm.value}catch(e){}};
  // Einstellungen laden und speichern (Lautstaerke, Empfindlichkeit, Minimap)
  let st={};try{st=JSON.parse(localStorage.hfSet||'{}')||{}}catch(e){}
- if(st.sv!=null)$('sv').value=st.sv;if(st.mv!=null)$('mv').value=st.mv;if(st.se!=null)$('se').value=st.se;if(st.map===0)showMap=0;
- const save=()=>{try{const o=JSON.parse(localStorage.hfSet||'{}')||{};localStorage.hfSet=JSON.stringify(Object.assign(o,{sv:+$('sv').value,mv:+$('mv').value,se:+$('se').value,map:showMap?1:0}))}catch(e){}};
- const vol=()=>{try{if(AC)mst.gain.value=$('sv').value/100*1.2}catch(e){}};
+ // Lautstaerke ist seit Version 2 hoergerecht (quadratisch): alte Werte so umrechnen, dass es gleich laut bleibt
+ if(st.vv!==2&&(st.sv!=null||st.mv!=null))setTimeout(()=>{try{save()}catch(e){}},0);
+ if(st.vv!==2){if(st.sv!=null)st.sv=Math.round(Math.sqrt(st.sv/100)*100);if(st.mv!=null)st.mv=Math.round(Math.sqrt(st.mv/100)*100)}
+ if(st.sv!=null)$('sv').value=st.sv;if(st.mv!=null)$('mv').value=st.mv;if(st.se!=null)$('se').value=st.se;if(st.map!=null)showMap=+st.map||0;
+ const save=()=>{try{const o=JSON.parse(localStorage.hfSet||'{}')||{};localStorage.hfSet=JSON.stringify(Object.assign(o,{sv:+$('sv').value,mv:+$('mv').value,se:+$('se').value,map:showMap,vv:2}))}catch(e){}volLbl()};
+ const vol=()=>{try{if(AC)mst.gain.value=volCurve($('sv').value)*1.2}catch(e){}};
  $('sv').oninput=()=>{try{ac()}catch(e){}vol();save()};addEventListener('pointerdown',()=>setTimeout(vol,50));addEventListener('keydown',()=>setTimeout(vol,50));
  $('mv').oninput=()=>{bgVol();save()};bgVol();
  $('se').oninput=()=>{SENS=$('se').value/100;save()};SENS=$('se').value/100;
  // Spielmenue (Esc / Start)
  for(const k of['sv','mv','se'])$('pm-'+k).oninput=()=>{$(k).value=$('pm-'+k).value;$(k).oninput()};
  $('pm-go').onclick=()=>gameMenu(0);
- $('pm-map').onclick=()=>{showMap^=1;pmLabels();save()};
+ $('pm-map').onclick=()=>{mapCycle();pmLabels();save()};
  $('pm-mute').onclick=()=>{muted^=1;BG.muted=!!muted;pmLabels()};
  $('pm-fs').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}};
  $('pm-quit').onclick=()=>{if(quitArm)location.reload();else{quitArm=1;$('pm-quit').textContent='Wirklich beenden? Nochmal klicken'}};
@@ -31,12 +34,12 @@ function menuInit(){
 }
 // ---------- Menue im Spiel ----------
 let pmPaused=0,hadLock=0,quitArm=0,pmT=0;
-function pmLabels(){$('pm-map').textContent='Minimap: '+(showMap?'an':'aus');$('pm-mute').textContent='Ton: '+(muted?'aus':'an')}
+function pmLabels(){$('pm-map').textContent='Minimap: '+['aus','Radar','Übersicht'][showMap|0];$('pm-mute').textContent='Ton: '+(muted?'aus':'an')}
 function gameMenu(open,pad){
  if(!mode)return;if(open==null)open=!pmOpen;open=open?1:0;if(open==pmOpen||performance.now()-pmT<250)return;pmT=performance.now();
  pmOpen=open;$('pm').classList.toggle('on',!!open);me.f=0;me.ads=0;for(const k in ky)ky[k]=0;
  if(open){
-  for(const k of['sv','mv','se'])$('pm-'+k).value=$(k).value;pmLabels();if(typeof setSync=='function')setSync();quitArm=0;$('pm-quit').textContent='Zum Hauptmenü';$('pm-ctl').innerHTML=document.querySelector('.ctl').innerHTML;
+  for(const k of['sv','mv','se'])$('pm-'+k).value=$(k).value;volLbl();pmLabels();if(typeof setSync=='function')setSync();quitArm=0;$('pm-quit').textContent='Zum Hauptmenü';$('pm-ctl').innerHTML=document.querySelector('.ctl').innerHTML;
   if(mode==1&&players.filter(p=>p.on).length<2&&!paused){paused=1;pmPaused=1}
   $('pm-note').textContent=mode==2?'Das Spiel läuft weiter. Karte und Schwierigkeit bestimmt der Host.':pmPaused?'Das Spiel ist pausiert.':'Das Spiel läuft weiter, weil Mitspieler verbunden sind.';
   PM.b=[0,0,0,0,1,1,1];try{if(document.pointerLockElement===cv)document.exitPointerLock()}catch(e){}
