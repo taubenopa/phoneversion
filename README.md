@@ -242,11 +242,13 @@ Code: `js/praesi.js`.
 
 ## 3D-Figuren
 Gegner, Story-Bosse und Mitspieler sind 3D-Pixelfiguren aus ihren Sprites (`js/figures.js`, Teile in `js/figdata.js`, erzeugt mit `tools/vox_seg.py`).
-- Nahe Figuren (die 5 nächsten, bis etwa 6 Felder) haben runde Körperteile: achteckige Querschnitte, deren Breite Zeile für Zeile dem Umriss folgt, das Pixelbild ist vorne herumgelegt. Beine und Arme haben Knie und Ellbogen. Mittelweite Figuren sind einfache Klötze, weit entfernte bleiben flache Sprites.
-- Die Seiten zeigen geglättete Farben vom Rand (Rumpf: Shirtfarbe), der Hinterkopf die Haarfarbe.
+- Nahe Figuren (die 5 nächsten, bis etwa 8 Felder; Grafik niedrig: 3 bis 4,5 Felder) haben runde Körperteile: achteckige Querschnitte, deren Breite Zeile für Zeile dem Umriss folgt, das Pixelbild ist vorne herumgelegt. Beine und Arme haben Knie und Ellbogen, die Gelenke überlappen, damit keine Spalten entstehen. Arme sind gleichmäßig dick. Weitere nahe Figuren sind einfache Klötze, weit entfernte bleiben flache Sprites.
+- Saubere Texturen: die dunkle Pixel-Kontur der Sprites wird entfernt und durch die Innenfarbe ersetzt, Ränder werden nach außen aufgefüllt (keine schwarzen Kanten oder Lichtsäume an den Nähten).
+- Licht: jede Fläche wird nach ihrer Ausrichtung zum Licht (schräg von oben) heller oder dunkler, so wirken Körper rund. 6 Helligkeitsstufen pro Figur, zwischengespeichert.
+- Die Seiten zeigen geglättete Farben vom Rand (Rumpf: Shirtfarbe, Beine: Hosenfarbe), der Hinterkopf die Haarfarbe. Bei den 2 nächsten Figuren werden die Vorderflächen verzerrungsfrei als Dreiecke gezeichnet.
 - Beim Laufen schwingen Beine und Arme, Knie knicken ein, die Figur dreht sich in Laufrichtung. Beim Angriff gehen die Arme hoch, wütende Bosse leuchten rot.
 - Mitspieler halten ihre aktuelle Waffe mit beiden Händen nach vorn (Pistole, Gewehr, Raketenwerfer, Minigun ...), beim Schießen blitzt das Mündungsfeuer.
-- Weit entfernte Figuren bleiben flache Sprites (Handy-Leistung). Mehrkosten mit 12 Gegnern in der Nähe: etwa 1 ms pro Bild.
+- Mehrkosten im schlimmsten Fall (12 Gegner im Umkreis von 2 bis 5 Feldern, Test ohne Grafikkarte): etwa 3,5 ms pro Bild.
 
 ## Aufbau
 
