@@ -5,8 +5,15 @@
 const GORE={dec:[],corp:[],gib:[],hp:{}};
 const BLOOD=['#7a0000','#9b0a0a','#b81212','#5a0000','#c41e1e'];
 const MAXDEC=140,DECLIFE=30,CORPLIFE=8;
-function decal(x,y,r,a){const D=GORE.dec;if(D.length>=MAXDEC)D.shift();D.push({x,y,r,g:r,a:a==null?.85:a,b:performance.now()/1000,s:Math.random()*1e3,grow:0})}
-function pool(x,y,r){const D=GORE.dec;if(D.length>=MAXDEC)D.shift();D.push({x,y,r:.05,g:r,a:.9,b:performance.now()/1000,s:Math.random()*1e3,grow:1})}
+// Blutflecken liegen als echte Form flach auf dem Boden (Weltkoordinaten), sie drehen und verzerren sich mit der Perspektive
+function decZ(x,y,z){return typeof ML!='undefined'&&ML?mlGroundPt(x,y,(z==null?(me.z||0)+.5:z)+.05):0}
+function decShape(s){const R=(k=>()=>(k=(k*16807)%2147483647)/2147483647)(1+((s*1e3)|0)%2147483646),B=[];
+ const blob=(cx,cy,rr,n,j)=>{const p=[],ph=R()*7;for(let k=0;k<n;k++){const a=k/n*6.2832,q=rr*(1-j/2+j*R())*(1+.12*Math.sin(a*3+ph));p.push([cx+Math.cos(a)*q,cy+Math.sin(a)*q])}return p};
+ B.push(blob(0,0,1,14,.35));const m=2+(R()*3|0);for(let k=0;k<m;k++){const a=R()*6.28,d=.55+R()*.5;B.push(blob(Math.cos(a)*d,Math.sin(a)*d,.22+R()*.25,8,.4))}
+ const t=3+(R()*4|0);for(let k=0;k<t;k++){const a=R()*6.28,d=1.15+R()*.6;B.push(blob(Math.cos(a)*d,Math.sin(a)*d,.06+R()*.07,5,.3))}
+ return{B,hi:blob(-.12,-.1,.5,10,.4)}}
+function decal(x,y,r,a,z){const D=GORE.dec;if(D.length>=MAXDEC)D.shift();const s=Math.random()*1e3;D.push({x,y,z:decZ(x,y,z),r,g:r,a:a==null?.85:a,b:performance.now()/1000,s,sh:decShape(s),rot:Math.random()*6.28,grow:0})}
+function pool(x,y,r,z){const D=GORE.dec;if(D.length>=MAXDEC)D.shift();const s=Math.random()*1e3;D.push({x,y,z:decZ(x,y,z),r:.05,g:r,a:.9,b:performance.now()/1000,s,sh:decShape(s),rot:Math.random()*6.28,grow:1})}
 // Blutspritzer in Richtung ang (Weltwinkel), landende Tropfen werden zu Flecken
 function spray(x0,y0,z0,ang,n,sp){for(let k=0;k<n&&WPT.length<WCAP()+100;k++){const a=ang+(Math.random()-.5)*1.1,v=sp*(.35+Math.random()*.9);
   WPT.push({x:x0,y:y0,z:z0+(Math.random()-.5)*.15,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:(Math.random()*1.4+.2)*sp*.45,g:7,l:.6+Math.random()*.5,m:.8,c:BLOOD[Math.random()*BLOOD.length|0],s:.03+Math.random()*.035,bl:1})}}
@@ -17,21 +24,21 @@ function goreImg(t){if(IMG[t])return IMG[t];if(GIMG[t])return GIMG[t];const T=ST
  const sh={};for(let l=2;l<=8;l++){const k=document.createElement('canvas');k.width=W;k.height=H;const q=k.getContext('2d');q.drawImage(c,0,0);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(0,0,0,'+(1-l/8)+')';q.fillRect(0,0,W,H);sh[l]=k}
  return GIMG[t]={sh,w:W,h:H}}
 // Wird beim Aktualisieren der Partikel aufgerufen, wenn ein Tropfen den Boden erreicht
-function bloodLand(q){if(q.bl==1){q.bl=2;if(Math.random()<.45)decal(q.x,q.y,.025+Math.random()*.05,.8)}}
+function bloodLand(q){if(q.bl==1){q.bl=2;if(Math.random()<.45)decal(q.x,q.y,.025+Math.random()*.05,.8,q.z)}}
 // Treffer am Gegner (neuer Treffer erkannt ueber e.hn)
 function goreHit(e,q,f,now){if(ST[e.t]&&ST[e.t].bird){birdHit(e,q,f,now);return}const ha=e.ha!=null?e.ha:Math.atan2(q.y-me.y,q.x-me.x),big=bossT(e.t)||e.t==10||e.t==19;
  f.ht=now;f.ha=ha;spray(q.x,q.y,.55,ha,big?12:9,1.6);if(typeof painSnd=='function')painSnd(q.x,q.y,e.t);
  for(let k=0;k<4&&WPT.length<WCAP()+100;k++)WPT.push({x:q.x,y:q.y,z:.55,vx:Math.cos(ha+Math.PI+(Math.random()-.5))*.6,vy:Math.sin(ha+Math.PI+(Math.random()-.5))*.6,vz:.6,g:5,l:.25,m:.3,c:'#ff4a3a',s:.05});
- if(Math.random()<.5)decal(q.x+Math.cos(ha)*(.3+Math.random()*.4),q.y+Math.sin(ha)*(.3+Math.random()*.4),.06+Math.random()*.06)}
+ if(Math.random()<.5)decal(q.x+Math.cos(ha)*(.3+Math.random()*.4),q.y+Math.sin(ha)*(.3+Math.random()*.4),.06+Math.random()*.06,null,e.z)}
 // Tod: Art waehlen und Leiche / Stuecke erzeugen
 function goreDeath(e,q,now){if(ST[e.t]&&ST[e.t].bird){birdDeath(e,q,now);return}
  const I=goreImg(e.t),T=ST[e.t],ka=e.ka!=null?e.ka:Math.atan2(q.y-me.y,q.x-me.x),boss=bossT(e.t)||e.t==10||e.t==19;
  const style=boss?'boss':((e.ov||0)>=35||(e.kd||0)>=60||e.kx)?'gib':((e.id*7)%3==0?'crumple':'back');
  spray(q.x,q.y,.5,ka,boss?50:style=='gib'?40:22,boss?2.4:style=='gib'?3:2);if(typeof deathSnd=='function')deathSnd(q.x,q.y,style,boss,e.t);
- if(style=='gib'&&I&&T){gibs(e,q,I,T,ka);for(let k=0;k<7;k++)decal(q.x+Math.cos(ka+(Math.random()-.5)*2)*Math.random()*1.4,q.y+Math.sin(ka+(Math.random()-.5)*2)*Math.random()*1.4,.08+Math.random()*.14);pool(q.x,q.y,.5);shk=Math.max(shk,1.5);return}
+ if(style=='gib'&&I&&T){gibs(e,q,I,T,ka);for(let k=0;k<7;k++)decal(q.x+Math.cos(ka+(Math.random()-.5)*2)*Math.random()*1.4,q.y+Math.sin(ka+(Math.random()-.5)*2)*Math.random()*1.4,.08+Math.random()*.14,null,e.z);pool(q.x,q.y,.5);shk=Math.max(shk,1.5);return}
  if(!I||!T)return;
  const C={t:e.t,x:q.x,y:q.y,z:e.z||0,x0:q.x,y0:q.y,ka,style,b:now,side:Math.random()<.5?-1:1,s:e.id};GORE.corp.push(C);if(GORE.corp.length>24)GORE.corp.shift();
- setTimeout(()=>pool(C.x,C.y,boss?1.1:.55),style=='back'?450:250)}
+ setTimeout(()=>pool(C.x,C.y,boss?1.1:.55,C.z),style=='back'?450:250)}
 // Zerplatzen: Bild in 6 Stuecke schneiden, die wegfliegen, sich drehen und liegen bleiben
 function gibs(e,q,I,T,ka){const rows=3,cols=2;
  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const a=ka+(Math.random()-.5)*2.2,v=1.6+Math.random()*2.6,sw=I.w/cols,sh=I.h/rows;
@@ -43,7 +50,7 @@ function goreSprites(sp,now){
  const G=GORE.gib;for(let i=G.length-1;i>=0;i--){const g=G[i];g.l-=dt;if(g.l<=0){G.splice(i,1);continue}
   if(g.z>(g.gz||0)||g.vz>0){const nx=g.x+g.vx*dt,ny=g.y+g.vy*dt;if(sol(nx,g.y,g.z-.25))g.vx*=-.4;else g.x=nx;if(sol(g.x,ny,g.z-.25))g.vy*=-.4;else g.y=ny;g.vz-=9*dt;g.z+=g.vz*dt;g.rot+=g.vr*dt;
    g.tr-=dt;if(g.tr<=0&&WPT.length<WCAP()+100){g.tr=.03;WPT.push({x:g.x,y:g.y,z:g.z,vx:0,vy:0,vz:0,g:6,l:.5,m:.5,c:BLOOD[Math.random()*5|0],s:.03,bl:1})}
-   if(g.z<(g.gz||0)){g.z=g.gz||0;if(Math.abs(g.vz)>1.2){g.vz*=-.3;g.vx*=.5;g.vy*=.5;decal(g.x,g.y,.05+Math.random()*.05)}else{g.vz=0;g.vx=g.vy=0;g.vr=0;decal(g.x,g.y,.09+Math.random()*.06)}}}
+   if(g.z<(g.gz||0)){g.z=g.gz||0;if(Math.abs(g.vz)>1.2){g.vz*=-.3;g.vx*=.5;g.vy*=.5;decal(g.x,g.y,.05+Math.random()*.05,null,g.gz)}else{g.vz=0;g.vx=g.vy=0;g.vr=0;decal(g.x,g.y,.09+Math.random()*.06,null,g.gz)}}}
   sp.push({x:g.x,y:g.y,z:g.z,t:'G',g})}
  const C=GORE.corp;for(let i=C.length-1;i>=0;i--){const c=C[i],a=now-c.b;if(a>CORPLIFE){C.splice(i,1);continue}
   if(c.style=='back'||c.style=='boss'){const k=Math.min(1,a/.45),e=1-(1-k)*(1-k),d=c.style=='boss'?.3:.75;c.x=c.x0+Math.cos(c.ka)*d*e;c.y=c.y0+Math.sin(c.ka)*d*e;if(sol(c.x,c.y,c.z||0)){c.x=c.x0;c.y=c.y0}}
@@ -64,13 +71,24 @@ function drawGib(s,sz,cxr,gy){const g=s.g;if(Z[Math.max(0,Math.min(VW-1,cxr|0))]
  else{const I=goreImg(g.t);if(I){const h=g.hh*sz,w=g.ww*sz;x.drawImage(I.sh[Math.max(2,goreLv(s)-1)]||I.sh[8],g.sx,g.sy,g.sw,g.sh,-w/2,-h/2,w,h);x.fillStyle='rgba(150,0,0,.55)';x.fillRect(-w/2,h/2-Math.max(1,h*.18),w,Math.max(1,h*.18))}}
  x.restore()}
 // Blutflecken auf dem Boden (vor allen Figuren gezeichnet)
-function drawDecals(px,py,dx,dy,plx,ply,now){const D=GORE.dec;if(!D.length)return;const inv=1/(plx*dy-dx*ply);
+function drawDecals(px,py,dx,dy,plx,ply,now){const D=GORE.dec;if(!D.length)return;const inv=1/(plx*dy-dx*ply),NEAR=.06;
+ const proj=(pts,d,cr,sr,sc,ox,oy)=>{const cam=[];for(const p of pts){const u=ox+p[0]*sc,v=oy+p[1]*sc,wx=d.x+u*cr-v*sr-px,wy=d.y+u*sr+v*cr-py;cam.push([inv*(dy*wx-dx*wy),inv*(-ply*wx+plx*wy)])}
+  const c2=[];for(let k=0;k<cam.length;k++){const A=cam[k],B=cam[(k+1)%cam.length],ia=A[1]>=NEAR,ib=B[1]>=NEAR;if(ia)c2.push(A);if(ia!=ib){const t=(NEAR-A[1])/(B[1]-A[1]);c2.push([A[0]+(B[0]-A[0])*t,NEAR])}}
+  return c2};
  for(let i=D.length-1;i>=0;i--){const d=D[i],age=now-d.b;if(age>DECLIFE){D.splice(i,1);continue}if(d.grow)d.r=Math.min(d.g,d.r+dt*d.g*.7);
-  const ax=d.x-px,ay=d.y-py,tx=inv*(dy*ax-dx*ay),ty=inv*(-ply*ax+plx*ay);if(ty<.3)continue;const sz=PV/ty,sx=VW/2*(1+tx/ty),ci=sx|0;if(ci<0||ci>=VW||Z[ci]<ty)continue;
-  const gy=HZ+EY*sz,rx=d.r*sz,ry=Math.max(.6,d.r*sz*EY/ty);if(rx<.4)continue;
-  const lv=goreLv({ty,x:d.x,y:d.y})/8,al=d.a*Math.min(1,(DECLIFE-age)/4);x.globalAlpha=al;
-  x.fillStyle='rgb('+(95*lv|0)+','+(4*lv|0)+','+(4*lv|0)+')';x.beginPath();x.ellipse(sx,gy,rx,ry,0,0,7);x.fill();
-  if(rx>2){x.fillStyle='rgb('+(130*lv|0)+','+(10*lv|0)+','+(8*lv|0)+')';for(let k=0;k<3;k++){const o=Math.sin(d.s+k*2.1),p=Math.cos(d.s*1.3+k*1.7);x.beginPath();x.ellipse(sx+o*rx*.55,gy+p*ry*.5,rx*.38,ry*.38,0,0,7);x.fill()}}}
+  if(!d.sh){d.sh=decShape(d.s);d.rot=d.s%6.28;d.z=d.z||0}
+  const ax=d.x-px,ay=d.y-py,ty=inv*(-ply*ax+plx*ay),R=d.r*1.9;if(ty<-R||ty>40||d.r<.004)continue;
+  const zz=d.z||0;if(EY<=zz+.02||EY-zz>4.5)continue;   // Boden sieht man nur von oben
+  const cr=Math.cos(d.rot),sr=Math.sin(d.rot),ez=(EY-zz-.002)*PV;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,tmin=1e9;const polys=[];
+  for(const b of d.sh.B){const c=proj(b,d,cr,sr,d.r,0,0);if(c.length<3)continue;const pp=[];for(const q of c){const sx=VW/2*(1+q[0]/q[1]),sy=HZ+ez/q[1];pp.push(sx,sy);if(sx<x0)x0=sx;if(sx>x1)x1=sx;if(sy<y0)y0=sy;if(sy>y1)y1=sy;if(q[1]<tmin)tmin=q[1]}polys.push(pp)}
+  if(!polys.length||x1<0||x0>=VW||y1<0||y0>=VH||(x1-x0)*(y1-y0)<.3)continue;
+  if(ML){if(!mlClip(x0-1,x1+1,y0-1,y1+1,tmin-.05))continue;SZB=zz}else{const tc=Math.max(NEAR,ty);if(!clipCols(x0-1,x1+1,tc))continue}
+  x.save();x.clip();
+  const lv=goreLv({ty:Math.max(.3,ty),x:d.x,y:d.y})/8,al=d.a*Math.min(1,(DECLIFE-age)/4);x.globalAlpha=al;
+  x.fillStyle='rgb('+(95*lv|0)+','+(4*lv|0)+','+(4*lv|0)+')';x.beginPath();for(const pp of polys){x.moveTo(pp[0],pp[1]);for(let k=2;k<pp.length;k+=2)x.lineTo(pp[k],pp[k+1]);x.closePath()}x.fill();
+  const h=proj(d.sh.hi,d,cr,sr,d.r,0,0);if(h.length>2&&x1-x0>3){x.fillStyle='rgb('+(135*lv|0)+','+(10*lv|0)+','+(8*lv|0)+')';x.beginPath();h.forEach((q,k)=>{const sx=VW/2*(1+q[0]/q[1]),sy=HZ+ez/q[1];k?x.lineTo(sx,sy):x.moveTo(sx,sy)});x.closePath();x.fill()}
+  x.restore()}
  x.globalAlpha=1}
 // Deathmatch: Spieler, die getroffen werden, bluten auch
 function goreP(p,q){const o=GORE.hp[p.i];if(o!=null&&p.hp<o-1&&p.al){spray(q.x,q.y,.6,Math.atan2(q.y-me.y,q.x-me.x),8,1.4);if(typeof painSnd=='function')painSnd(q.x,q.y,0)}
