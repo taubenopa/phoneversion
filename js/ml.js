@@ -96,7 +96,7 @@ function mlCeilPt(x,y,z){if(x<0||y<0||x>=N||y>=N)return 99;const c=(y|0)*N+(x|0)
  return 99}
 function mlCeilAt(x,y,z,r){r=r==null?.17:r;return Math.min(mlCeilPt(x-r,y-r,z),mlCeilPt(x+r,y-r,z),mlCeilPt(x-r,y+r,z),mlCeilPt(x+r,y+r,z))}
 // Kann ein Koerper (Radius r, Fuesse bei z) hier stehen?
-function mlFree(a,b,r,z){z=z||0;const z0=z+MLSTEP,z1=z+MLPH;return!mlBlocked(a-r,b-r,z0,z1)&&!mlBlocked(a+r,b-r,z0,z1)&&!mlBlocked(a-r,b+r,z0,z1)&&!mlBlocked(a+r,b+r,z0,z1)}
+function mlFree(a,b,r,z,ph){z=z||0;const z0=z+MLSTEP,z1=z+(ph||MLPH);return!mlBlocked(a-r,b-r,z0,z1)&&!mlBlocked(a+r,b-r,z0,z1)&&!mlBlocked(a-r,b+r,z0,z1)&&!mlBlocked(a+r,b+r,z0,z1)}
 // 3D-Strahl: von (x,y,z) in Richtung (rx,ry) (normiert), Steigung s (dz pro Einheit), bis maxd. Gibt Entfernung, Endhoehe und durchquerte Scheiben zurueck
 function mlRay(x,y,z,rx,ry,s,maxd,glassStop){
  let mx=x|0,my=y|0;const ddx=Math.abs(1/(rx||1e-9)),ddy=Math.abs(1/(ry||1e-9)),sx=rx<0?-1:1,sy=ry<0?-1:1;let tdx=(rx<0?x-mx:mx+1-x)*ddx,tdy=(ry<0?y-my:my+1-y)*ddy,t0=0;const gl=[];
@@ -135,12 +135,13 @@ function mlFlow(){const{nl,NN,H}=ML;const FD3=ML.FD;FD3.fill(-1);const q=[];
  for(let h=0;h<q.length;h++){const k=q[h],l=k/NN|0,c=k%NN,cx=c%N,cy=c/N|0,hz=H[k]<0?l:H[k];
   for(const d of D4){const nx=cx+d[0],ny=cy+d[1];if(nx<0||ny<0||nx>=N||ny>=N)continue;const n=ny*N+nx;
    for(let l2=Math.max(0,l-1);l2<=Math.min(nl-1,l+1);l2++){const k2=l2*NN+n;if(FD3[k2]>=0)continue;const h2=H[k2];if(h2<0)continue;
-    if(Math.abs(h2-hz)>MLSTEP+.02)continue;const top=Math.max(h2,hz)+MLPH;if(ML.CC[k2]<top||ML.CC[k]<top)continue;FD3[k2]=FD3[k]+1;q.push(k2)}}}}
+    if(hz-h2>MLSTEP+.2||h2-hz>1.05)continue;   // Gegner klettert bis ~.47 hoch und springt bis eine Etage runter
+   const top=Math.max(h2,hz)+MLPH;if(ML.CC[k2]<top||ML.CC[k]<top)continue;FD3[k2]=FD3[k]+1;q.push(k2)}}}}
 // Gegner folgt dem Abstandsfeld; gibt Richtung oder null
 function mlStep(e){const{nl,NN,H}=ML,FD3=ML.FD,z=e.z||0,cx=e.x|0,cy=e.y|0;let bd=1e9,bx=0,by=0,f=0;
  let l0=Math.max(0,Math.min(nl-1,Math.floor(z+.05))),k0=l0*NN+cy*N+cx;
  if(FD3[k0]<0)for(const dl of[-1,1]){const l=l0+dl;if(l<0||l>=nl)continue;const k=l*NN+cy*N+cx;if(FD3[k]>=0&&H[k]>=0&&Math.abs(H[k]-z)<.45){l0=l;k0=k;break}}   // am Rand eines Lochs: Feld der Ebene darunter/darueber
  if(FD3[k0]>=0)bd=FD3[k0];const zr=H[k0]>=0&&Math.abs(H[k0]-z)<.45?H[k0]:z;
  for(const d of D4){const nx=cx+d[0],ny=cy+d[1];if(nx<0||ny<0||nx>=N||ny>=N)continue;const n=ny*N+nx;
-  for(let l2=Math.max(0,l0-1);l2<=Math.min(nl-1,l0+1);l2++){const k2=l2*NN+n,v=FD3[k2];if(v<0||v>=bd)continue;if(Math.abs(H[k2]-zr)>MLSTEP+.06)continue;if(ML.CC[k2]<Math.max(H[k2],zr)+MLPH)continue;bd=v;bx=nx+.5-e.x;by=ny+.5-e.y;f=1}}
+  for(let l2=Math.max(0,l0-1);l2<=Math.min(nl-1,l0+1);l2++){const k2=l2*NN+n,v=FD3[k2];if(v<0||v>=bd)continue;if(H[k2]-zr>MLSTEP+.22||zr-H[k2]>1.07)continue;if(ML.CC[k2]<Math.max(H[k2],zr)+MLPH)continue;bd=v;bx=nx+.5-e.x;by=ny+.5-e.y;f=1}}
  if(!f)return null;const L=Math.hypot(bx,by)||1;return[bx/L,by/L]}

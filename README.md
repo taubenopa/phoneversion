@@ -201,6 +201,17 @@ Die größte Karte im Spiel (80 x 80 Felder), bei Tag, mit echten Stockwerken wi
 - **Alle 2 Minuten startet ein Flugzeug**: Es rollt über den Rollweg, wendet, beschleunigt auf der Startbahn und hebt ab (mit Triebwerkslärm). Wer im Weg steht, wird überrollt. Der Start richtet sich nach der Uhrzeit, deshalb sehen ihn alle Spieler gleichzeitig.
 Code: `js/airport.js`.
 
+## Karte Dortmund Hbf
+Der Dortmunder Hauptbahnhof mit Umgebung, nach Satellitenbild nachgebaut (96 x 96 Felder, Tag, echte Stockwerke).
+- **Gleisfeld auf dem Damm** mit vier Bahnsteigen (Gleisschilder 6|7, 11|16, 21|23, 26|31) samt Dächern, Abfahrtstafeln und Bänken, dazu die **Kopfgleise** im Westen mit abgestelltem RE.
+- **Personentunnel** unter den Gleisen mit Treppen zu jedem Bahnsteig, vom Empfangsgebäude bis zum **Nordausgang**.
+- **Empfangsgebäude von 1952** am Königswall: hohe Halle mit den **fünf Glasbildern** (Bergmann, Stahl, Brauer, Eisenbahn, Bau), Schriftzug, weit vorkragendes Dach, Reisezentrum, Bäckerei, Presse, Burger-Restaurant, Galerie zum Kopfbahnsteig.
+- **Vorplatz** mit U-Bahn-Pavillon, **Königswall** mit Baumreihen und Zebrastreifen, Taxistand und Parkplätze.
+- Gegenüber: **Fußballmuseum** (begehbar, mit Pokalen und Mini-Spielfeld), **Platz der Deutschen Einheit** mit Weihnachtsmarkt und Tannenbaum, **Katharinentreppen** hoch zur Innenstadt, **Stadtbibliothek** (Glasrotunde) und das **Dortmunder U** mit goldenem U.
+- Nordseite: Steinstraße, großer **Parkplatz Nord** und **Fernbus**-Haltestellen.
+- **Züge**: ICE, RE und S-Bahn fahren regelmäßig ein, halten 20 Sekunden und fahren weiter (mit Signalhorn). Wer auf dem Gleis steht, wird überrollt, Gegner auch. Vom Gleis kommt man nur mit Springen wieder auf den Bahnsteig.
+Code: `js/hbf.js`.
+
 ## Aufbau
 
 ```
@@ -222,6 +233,7 @@ js/sandbox.js         Sandbox-Modus (frei spielen, Gegner/Bosse spawnen, Unverwu
 js/mappick.js         Kartenauswahl mit Vorschaubildern (Bilder in assets/maps)
 js/touch.js           Handy-Steuerung (Stick, Knöpfe, Vollbild, Zielhilfe)
 js/hafen.js           Karte Hafen Grill (Nacht): Fassaden, Deko, Lichter, Nachthimmel
+js/hbf.js             Karte Dortmund Hbf: Bahnhof, Tunnel, Empfangsgebäude, Umgebung, fahrende Züge
 js/airport.js         Karte Taubenflughafen: Terminal, Flugzeuge (auch das startende), Tower, Hangar, Parkplatz
 js/studio.js          Karte Taubenstudios: Studio, Parkhaus, Straße, 3D-Modelle (Mikros, Mischpult usw.)
 js/ml.js              Stockwerk-Engine: Ebenen, Treppen, Glas, Physik, Wegsuche über Etagen

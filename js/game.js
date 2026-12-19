@@ -87,7 +87,7 @@ const SP=[[2.5,2.5],[21.5,2.5],[2.5,21.5],[21.5,21.5]],A0=[.785,2.356,-.785,-2.3
 let ESP;loadMap(0);
 const wl=(a,b)=>G[(b|0)*N+(a|0)]!=0;let CZ=.5;   // CZ = Hoehe fuer cast() auf Mehrstockwerk-Karten
 const sol=(a,b,z)=>{if(ML)return mlSolidAt(a,b,(z==null?0:z)+.3);const k=(b|0)*N+(a|0);return G[k]!=0||(OBC?!!OBC[k]&&objAt(a,b,z):B[k]!=0)};
-const can=(a,b,r,z)=>ML?mlFree(a,b,r,z)&&!(OBC&&objHit(a,b,r,z)):!sol(a-r,b-r,z)&&!sol(a+r,b-r,z)&&!sol(a-r,b+r,z)&&!sol(a+r,b+r,z)&&!(OBC&&objHit(a,b,r,z));
+const can=(a,b,r,z,ph)=>ML?mlFree(a,b,r,z,ph)&&!(OBC&&objHit(a,b,r,z)):!sol(a-r,b-r,z)&&!sol(a+r,b-r,z)&&!sol(a-r,b+r,z)&&!sol(a+r,b+r,z)&&!(OBC&&objHit(a,b,r,z));
 function cast(px,py,rx,ry){
  if(ML){const l=Math.hypot(rx,ry)||1,r=mlRay(px,py,CZ,rx/l,ry/l,0,60);return{d:r.d/l,t:1,side:0,wx:0}}
  let mx=px|0,my=py|0,ddx=Math.abs(1/rx),ddy=Math.abs(1/ry),sx,sy,sdx,sdy,side=0,t=1;
@@ -212,8 +212,9 @@ function move(e,ux,uy,s){
  if(e.sl>0)s*=.3;
  const b=Math.atan2(uy,ux);
  for(const k of[0,.7,-.7,1.4,-1.4]){const nx=e.x+Math.cos(b+k)*s,ny=e.y+Math.sin(b+k)*s;
-  if(can(nx,ny,e.r*.8,e.z||0)){e.x=nx;e.y=ny;if(ML)e.z=mlGround(e.x,e.y,e.z||0,.04);return}}
- if(ML){const nx=e.x+Math.cos(b)*s,ny=e.y+Math.sin(b)*s;if(can(nx,ny,.13,e.z||0)){e.x=nx;e.y=ny;e.z=mlGround(e.x,e.y,e.z||0,.04)}}   // klemmt an einer Ecke: mit kleinem Radius rausrutschen
+  const ez=ML?(e.z||0)+.18:(e.z||0);   // Gegner klettern auf Mehrstockwerk-Karten auch ueber Kanten bis knapp ueber Kniehoehe
+  if(can(nx,ny,e.r*.8,ez,.72)){e.x=nx;e.y=ny;if(ML)e.z=mlGround(e.x,e.y,ez,.04);return}}
+ if(ML){const ez=(e.z||0)+.18;for(const k of[0,1.57,-1.57]){const nx=e.x+Math.cos(b+k)*s,ny=e.y+Math.sin(b+k)*s;if(can(nx,ny,.13,ez,.72)){e.x=nx;e.y=ny;e.z=mlGround(e.x,e.y,ez,.04);return}}}   // klemmt an einer Ecke: mit kleinem Radius rausrutschen
 }
 function mk(t,at){if(t==90||t==91)return mkBird(t,at);const s=at||ESP[Math.random()*4|0];if(t>=20){const o=storyEnemy(t,s);o.id=++EID;E.push(o);return}const w=wave,T={0:[40+w*3,.35,1.7],1:[90+w*5,.45,3],9:[25+w*2,.3,4.6],10:[500+w*45,.6,1.3],19:[800+w*70,.62,1.5],13:[70+w*4,.4,3.6],14:[35+w*2,.32,4.4],15:[65+w*4,.34,1.9],16:[80+w*4,.36,2.1],17:[130+w*7,.4,2.4]}[t];
  E.push({id:++EID,x:s[0],y:s[1],t,hp:T[0]*dif,r:T[1],sp:T[2],fl:0,cd:1,dead:0,ph:Math.random()*6,mh:T[0]*dif})}
