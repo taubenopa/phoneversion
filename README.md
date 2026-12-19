@@ -231,6 +231,15 @@ Nacht-Stadion am Rhein (64 x 64 Felder, echte Stockwerke), Story-Level 6 gegen S
 - **Außen:** Vorplatz mit Kassen, Absperrgittern, Imbisswagen und dem Schriftzug über dem Haupteingang, **Parkplatz** im Westen, **Backstage** mit Tourbussen und dem LED-**Einlauftunnel** im Norden, **Rheinpromenade** im Osten. Auf dem Rhein fährt regelmäßig ein **Partyschiff** vorbei, gegenüber leuchtet Beuel, am Himmel Siebengebirge und Post Tower.
 Code: `js/bonn.js`.
 
+## Karte Präsidentenstraße
+Die Präsidentenstraße in Dortmund, nach Satellitenbild und Straßenansicht nachgebaut (72 x 72 Felder, Tag, 5 Etagen). Story-Level 5 gegen Raphael.
+- **Kaiserstraße** im Norden mit Altbauten, Läden, Mittelstreifen und Baustelle an der Ecke. Hier **fahren Autos** in beide Richtungen: wer auf der Fahrbahn steht, wird angefahren (Gegner auch).
+- **Doppelgasse** aus Kopfsteinpflaster mit Mittelstreifen (Querparken, Bäume, Ladesäule), dunkle Klinkerblöcke mit gebändertem Erdgeschoss, Hecken, Mülltonnen, Haustüren mit Hausnummern.
+- **Hof an Nr. 9** mit Parkplätzen, danach der breite **Grünstreifen** mit großen Bäumen und Sandsteinblöcken bis zur **Davidisstraße**. Dahinter ein Park mit Graffiti-Mauer, Bank und Spielplatz.
+- **Walderseehalle** im Westen ist begehbar (Turnhalle mit Körben und Sprossenwand). Durch Torbögen in den Blöcken kommt man in die Hinterhöfe.
+- **Nr. 7 ist begehbar:** Treppenhaus mit echten Fenstern bis in den 4. Stock. Dort ist die leergeräumte Wohnung mit dem Klingelschild „Hoppek“ (ein paar Umzugskartons, Matratze, Leiter, Kühlschrank) mit Blick auf die Kaiserstraße und die Gasse.
+Code: `js/praesi.js`.
+
 ## Aufbau
 
 ```
@@ -252,6 +261,7 @@ js/sandbox.js         Sandbox-Modus (frei spielen, Gegner/Bosse spawnen, Unverwu
 js/mappick.js         Kartenauswahl mit Vorschaubildern (Bilder in assets/maps)
 js/touch.js           Handy-Steuerung (Stick, Knöpfe, Vollbild, Zielhilfe)
 js/hafen.js           Karte Hafen Grill (Nacht): Fassaden, Deko, Lichter, Nachthimmel
+js/praesi.js          Karte Präsidentenstraße: Straßenzug, Nr. 7 mit Treppenhaus, Verkehr auf der Kaiserstraße
 js/bonn.js            Karte Ultimative Kampf Arena Bonn: Stadion, Pyro-Show, Partyschiff
 js/arenas.js          Die sechs Arenen (Lagerhalle, Ringlabyrinth, Höllenhalle, Bunker, Kathedrale, Dächer)
 js/hbf.js             Karte Dortmund Hbf: Bahnhof, Tunnel, Empfangsgebäude, Umgebung, fahrende Züge

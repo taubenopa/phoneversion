@@ -86,7 +86,7 @@ function logoTick(){
 }
 
 // ---------- Vorschau: Kamerafahrt durch die Karten, waehrend das Menue offen ist ----------
-const ATT={maps:[6,8],k:-1,t:0,s:0,fade:1,cam:{x:2.5,y:2.5,a:0,pt:0,z:0},S:null,len:0,seg:null,
+const ATT={maps:[8],k:-1,t:0,s:0,fade:1,cam:{x:2.5,y:2.5,a:0,pt:0,z:0},S:null,len:0,seg:null,
  path:{6:[[5.5,3.4],[5.5,20.6],[12,21.6],[18.3,20.6],[18.3,3.4],[12,2.6]],7:[[5.5,9.2],[18.5,9.2],[18.5,14.8],[5.5,14.8]],8:[[16.8,7.9],[9,7.9],[3.5,7.9],[3.5,14],[3.5,20.5],[5,22.5],[10,22.5],[15.5,22.5],[16.8,20],[16.8,13]]}};
 const still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Weiche Kamerafahrt: geschlossene Catmull-Rom-Kurve durch die Wegpunkte, gleichmaessiges Tempo, ruhiger Blick nach vorne

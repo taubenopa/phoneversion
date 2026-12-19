@@ -252,7 +252,7 @@ function sim(dt){
   for(const p of players)if(p.on&&p.al){const d=Math.hypot(p.x-e.x,p.y-e.y)+(ML?Math.abs((p.z||0)-(e.z||0))*4:0);if(d<bd){bd=d;tp=p}}
   if(!tp)continue;
   const d2=Math.hypot(tp.x-e.x,tp.y-e.y)||1e-6;let ux=(tp.x-e.x)/d2,uy=(tp.y-e.y)/d2;const los=ML?mlLos(e.x,e.y,(e.z||0)+.6,tp.x,tp.y,(tp.z||0)+.6):cast(e.x,e.y,ux,uy).d>bd;const nJ=J.length;
-  if(ML&&(!los||ML.LAVA||Math.abs((tp.z||0)-(e.z||0))>.4)){const st=mlStep(e);if(st){ux=st[0];uy=st[1]}}   // Mehrstockwerk: Weg ueber Treppen
+  if(ML&&(!los||ML.LAVA||Math.abs((tp.z||0)-(e.z||0))>.25)){const st=mlStep(e);if(st){ux=st[0];uy=st[1]}}   // Mehrstockwerk: Weg ueber Treppen
   const ox=e.x,oy=e.y,pcd=e.cd;e.at=Math.max(0,(e.at||0)-dt);
   if(e.bird)birdAI(e,tp,bd,ux,uy,los,dt);
   else if(e.t>=20)storyAI(e,tp,bd,ux,uy,los,dt);

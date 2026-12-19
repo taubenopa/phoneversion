@@ -178,7 +178,7 @@ const shot=(e,ux,uy,k,v,t,d,l)=>{const c=Math.cos(k),s=Math.sin(k);J.push({x:e.x
 function storyAI(e,tp,bd,ux,uy,los,dt){
  const L=LV();
  if(e.t==20){ // Messer-Typ: rennt im Zickzack, sticht zu
-  if(bd>.9){if(los&&!(ML&&(ML.LAVA||Math.abs((tp.z||0)-(e.z||0))>.4))){const z=Math.sin(e.ph*.6)*.7,c=Math.cos(z),s=Math.sin(z);move(e,ux*c-uy*s,ux*s+uy*c,e.sp*dt)}else chase(e,ux,uy,los,e.sp*dt)}
+  if(bd>.9){if(los&&!(ML&&(ML.LAVA||Math.abs((tp.z||0)-(e.z||0))>.25))){const z=Math.sin(e.ph*.6)*.7,c=Math.cos(z),s=Math.sin(z);move(e,ux*c-uy*s,ux*s+uy*c,e.sp*dt)}else chase(e,ux,uy,los,e.sp*dt)}
   else if(e.cd<=0){hurtP(tp,5+L);e.cd=.8}
   return}
  if(e.t==21){ // Becher-Typ: zaeh, wirft seinen Becher
