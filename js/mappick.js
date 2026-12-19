@@ -1,5 +1,5 @@
 // TAUBENGAME - Kartenauswahl mit Vorschaubild, Beschreibung und Merkmalen (Koop & Deathmatch)
-// Die Bilder liegen in assets/maps/m0.jpg ... m9.jpg. Die eigentliche Auswahl steckt weiter im versteckten <select id="mp">.
+// Die Bilder liegen in assets/maps/m0.jpg ... m10.jpg. Die eigentliche Auswahl steckt weiter im versteckten <select id="mp">.
 const MAPINFO=[
  {de:'Offene Halle mit Säulen und einem Block in der Mitte. Gut zum Einsteigen.',en:'Open hall with pillars and a block in the middle. Good for starters.',t:[['Halle','Hall'],['Mittel','Medium']]},
  {de:'Zwei Ringe aus Wänden um einen Kern. Hinter jeder Ecke kann einer warten.',en:'Two rings of walls around a core. Someone could be waiting behind every corner.',t:[['Halle','Hall'],['Eng','Tight']]},
@@ -10,7 +10,8 @@ const MAPINFO=[
  {de:'Grüne Straße in Dortmund mit Bäumen, Autos und Backsteinhäusern.',en:'Green street in Dortmund with trees, cars and brick houses.',t:[['Draußen','Outdoor'],['Tag','Day'],['Sprungfelder','Jump pads']]},
  {de:'Neon-Arena unter freiem Himmel mit Scheinwerfern und Feuerschalen.',en:'Open-air neon arena with spotlights and fire bowls.',t:[['Draußen','Outdoor'],['Nacht','Night'],['Sprungfelder','Jump pads']]},
  {de:'Nachts an der Feldherrnstraße vor dem Hafen Restaurant. Offen, mit Laternenlicht.',en:'Night at Feldherrnstraße outside the Hafen Restaurant. Open, lit by street lamps.',t:[['Draußen','Outdoor'],['Nacht','Night'],['Sprungfelder','Jump pads']]},
- {de:'Riesiges Tonstudio über drei Etagen, Fenster zum Zerschießen, Parkhaus mit vier Decks.',en:'Huge three-floor recording studio, breakable windows, a four-deck parking garage.',t:[['Riesig','Huge'],['Stockwerke','Floors'],['Nacht','Night']]}];
+ {de:'Riesiges Tonstudio über drei Etagen, Fenster zum Zerschießen, Parkhaus mit vier Decks.',en:'Huge three-floor recording studio, breakable windows, a four-deck parking garage.',t:[['Riesig','Huge'],['Stockwerke','Floors'],['Nacht','Night']]},
+ {de:'Riesiger Flughafen bei Tag: Terminal mit Läden und Sicherheitskontrolle, begehbarer Jumbo, Tower und Hangar. Alle 2 Minuten startet ein Flugzeug.',en:'Huge airport by day: terminal with shops and security, a walk-in jumbo jet, tower and hangar. A plane takes off every 2 minutes.',t:[['Riesig','Huge'],['Stockwerke','Floors'],['Tag','Day']]}];
 function mapPickInit(){
  const box=$('maps'),sel=$('mp');if(!box||!sel)return;
  let cur=+(()=>{try{return localStorage.hfMap}catch(e){}})()||0;if(!sel.options[cur])cur=0;sel.value=cur;

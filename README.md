@@ -189,6 +189,18 @@ Die größte Karte im Spiel (64 x 64 Felder) und die erste mit **echten Stockwer
 - Gegner finden über Treppen, Rampen und Feuertreppe zu dir, auch aufs Dach.
 Code: `js/ml.js` (Stockwerk-Engine: Physik, Schüsse, Glas, Wegsuche), `js/mlrender.js` (Grafik), `js/studio.js` (die Karte selbst).
 
+## Karte Taubenflughafen
+Die größte Karte im Spiel (80 x 80 Felder), bei Tag, mit echten Stockwerken wie Taubenstudios.
+- **Terminal**: Abflughalle über zwei Etagen mit Check-in-Inseln, Info-Stand und Abflugtafeln. Unten Kaffee, Presse, Burger und die **Sicherheitskontrolle** (Röntgen-Bänder, Metalldetektoren, Absperrbänder), dahinter die Treppe zu den Gates.
+- **Gates A1 bis A3** oben mit Sitzreihen, Schaltern, Duty Free, Bar und Lounge. Die Glasfassade zum Vorfeld kann man zerschießen und rausspringen.
+- **Fluggastbrücken** zu den Flugzeugen. Über Brücke A2 (oder die Heck-Treppe) kommt man in den **Jumbo** mit Sitzreihen und Bordküche.
+- **Gepäckausgabe** mit Gepäckbändern und Treppe hoch zu den Gates.
+- **Tower** mit Kanzel und Rundumblick, verbunden mit dem Terminal-Dach. Außen eine Feuertreppe aufs Dach.
+- **Vorfeld** mit Flugzeugen, Schleppern, Gepäckwagen, Tankwagen, Treppenwagen und Containern, dazu Rollweg und **Startbahn**, **Hangar** mit Privatjet und eine Frachthalle.
+- Landseite mit Straße, Taxis, Bushaltestellen, Hotel und großem Parkplatz.
+- **Alle 2 Minuten startet ein Flugzeug**: Es rollt über den Rollweg, wendet, beschleunigt auf der Startbahn und hebt ab (mit Triebwerkslärm). Wer im Weg steht, wird überrollt. Der Start richtet sich nach der Uhrzeit, deshalb sehen ihn alle Spieler gleichzeitig.
+Code: `js/airport.js`.
+
 ## Aufbau
 
 ```
@@ -210,6 +222,7 @@ js/sandbox.js         Sandbox-Modus (frei spielen, Gegner/Bosse spawnen, Unverwu
 js/mappick.js         Kartenauswahl mit Vorschaubildern (Bilder in assets/maps)
 js/touch.js           Handy-Steuerung (Stick, Knöpfe, Vollbild, Zielhilfe)
 js/hafen.js           Karte Hafen Grill (Nacht): Fassaden, Deko, Lichter, Nachthimmel
+js/airport.js         Karte Taubenflughafen: Terminal, Flugzeuge (auch das startende), Tower, Hangar, Parkplatz
 js/studio.js          Karte Taubenstudios: Studio, Parkhaus, Straße, 3D-Modelle (Mikros, Mischpult usw.)
 js/ml.js              Stockwerk-Engine: Ebenen, Treppen, Glas, Physik, Wegsuche über Etagen
 js/mlrender.js        Grafik für Karten mit Stockwerken (Tiefenpuffer, Figuren richtig verdeckt)

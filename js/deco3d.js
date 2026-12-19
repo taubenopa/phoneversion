@@ -130,14 +130,23 @@ function buildModel(t,P,d){const vr=VARS[t]?Math.abs(((d.x*7.3+d.y*13.1)|0))%VAR
 const SUN=(()=>{const v=[.45,.3,.85],l=Math.hypot(...v);return v.map(q=>q/l)})();
 function drawModel3(o,s){const C=CAM,inv=1/(C.plx*C.dy-C.dx*C.ply),NZ=.06,ez=EY;
  const T=p=>{const ax=p[0]-C.px,ay=p[1]-C.py;return[inv*(C.dy*ax-C.dx*ay),inv*(-C.ply*ax+C.plx*ay),p[2]]};
- const night=!!LMI||!!ML,lv=ML?Math.min(1.15,mlBright(s.x,s.y,(o.z0||0)+.3)*1.25)/(1+s.ty*FOG*.6):night?nlv(Math.max(1,Math.min(8,(8/(1+s.ty*FOG))|0)),s.x,s.y)/8:1,amb=night?.55:.62,dif=night?.25:.5;
+ const night=!!LMI||!!ML,lv=ML?Math.min(1.15,mlBright(Math.max(.5,Math.min(N-.5,s.x)),Math.max(.5,Math.min(N-.5,s.y)),Math.min(ML.nl-.5,Math.max((o.z0||0)+.3,(o.h||1)-.3)))*1.25)/(1+s.ty*FOG*.6):night?nlv(Math.max(1,Math.min(8,(8/(1+s.ty*FOG))|0)),s.x,s.y)/8:1,day=ML&&ML.sun,amb=day?.6:night?.55:.62,dif=day?.48:night?.25:.5;
  const vis=[];let x0=1e9,x1=-1e9;
  for(const f of o.M){const vx=C.px-f.cx,vy=C.py-f.cy,vz=ez-f.cz;if(f.n[0]*vx+f.n[1]*vy+f.n[2]*vz<=0)continue;   // Rueckseite
   let P=f.v.map(T);if(P.every(p=>p[1]<NZ))continue;
   if(P.some(p=>p[1]<NZ)){const R=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ia=a[1]>=NZ,ib=b[1]>=NZ;if(ia)R.push(a);if(ia!=ib){const t=(NZ-a[1])/(b[1]-a[1]);R.push([a[0]+(b[0]-a[0])*t,NZ,a[2]+(b[2]-a[2])*t])}}P=R;if(P.length<3)continue}
   const S=P.map(p=>[VW/2*(1+p[0]/p[1]),HZ+(EY-p[2])*PV/p[1]]);for(const p of S){if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0]}
-  const d=P.reduce((a,p)=>a+p[1],0)/P.length,k=f.e?1:(amb+dif*Math.max(0,f.n[0]*SUN[0]+f.n[1]*SUN[1]+f.n[2]*SUN[2]))*lv;vis.push({S,d,col:'rgb('+shadeC(f.c,k).join(',')+')'})}
+  let mn=1e9;for(const p of P)if(p[1]<mn)mn=p[1];let y0=1e9,y1=-1e9;for(const p of S){if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}
+  const d=P.reduce((a,p)=>a+p[1],0)/P.length,k=f.e?1:(amb+dif*Math.max(0,f.n[0]*SUN[0]+f.n[1]*SUN[1]+f.n[2]*SUN[2]))*lv;vis.push({S,d,mn,y0,y1,col:'rgb('+shadeC(f.c,k).join(',')+')'})}
  if(!vis.length)return;if(x1<0||x0>=VW)return;
- if(!clipCols(x0-1,x1+1,s.ty))return;x.save();x.clip();vis.sort((a,b)=>b.d-a.d);
- for(const f of vis){x.fillStyle=f.col;x.strokeStyle=f.col;x.lineWidth=.6;x.beginPath();x.moveTo(f.S[0][0],f.S[0][1]);for(let i=1;i<f.S.length;i++)x.lineTo(f.S[i][0],f.S[i][1]);x.closePath();x.fill();x.stroke()}
+ vis.sort((a,b)=>b.d-a.d);
+ const paint=f=>{x.fillStyle=f.col;x.strokeStyle=f.col;x.lineWidth=.6;x.beginPath();x.moveTo(f.S[0][0],f.S[0][1]);for(let i=1;i<f.S.length;i++)x.lineTo(f.S[i][0],f.S[i][1]);x.closePath();x.fill();x.stroke()};
+ if(ML){   // Mehrstockwerk: Flaechen in Tiefen-Gruppen, jede Gruppe nur dort, wo nichts Naeheres davor ist
+  const nb=vis.length>40?Math.min(8,Math.ceil(vis.length/30)):1,per=Math.ceil(vis.length/nb);
+  for(let b=0;b<nb;b++){const G=vis.slice(b*per,(b+1)*per);if(!G.length)continue;let gx0=1e9,gx1=-1e9,gy0=1e9,gy1=-1e9,mn=1e9;
+   for(const f of G){for(const p of f.S){if(p[0]<gx0)gx0=p[0];if(p[0]>gx1)gx1=p[0]}if(f.y0<gy0)gy0=f.y0;if(f.y1>gy1)gy1=f.y1;if(f.mn<mn)mn=f.mn}
+   x.save();if(mlClip(gx0-1,gx1+1,gy0-1,gy1+1,mn-.08)){x.clip();for(const f of G)paint(f)}x.restore()}
+  return}
+ if(!clipCols(x0-1,x1+1,s.ty))return;x.save();x.clip();
+ for(const f of vis)paint(f);
  x.restore()}

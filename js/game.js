@@ -212,8 +212,8 @@ function move(e,ux,uy,s){
  if(e.sl>0)s*=.3;
  const b=Math.atan2(uy,ux);
  for(const k of[0,.7,-.7,1.4,-1.4]){const nx=e.x+Math.cos(b+k)*s,ny=e.y+Math.sin(b+k)*s;
-  if(can(nx,ny,e.r*.8,e.z||0)){e.x=nx;e.y=ny;if(ML)e.z=mlGround(e.x,e.y,e.z||0,.12);return}}
- if(ML){const nx=e.x+Math.cos(b)*s,ny=e.y+Math.sin(b)*s;if(can(nx,ny,.13,e.z||0)){e.x=nx;e.y=ny;e.z=mlGround(e.x,e.y,e.z||0,.12)}}   // klemmt an einer Ecke: mit kleinem Radius rausrutschen
+  if(can(nx,ny,e.r*.8,e.z||0)){e.x=nx;e.y=ny;if(ML)e.z=mlGround(e.x,e.y,e.z||0,.04);return}}
+ if(ML){const nx=e.x+Math.cos(b)*s,ny=e.y+Math.sin(b)*s;if(can(nx,ny,.13,e.z||0)){e.x=nx;e.y=ny;e.z=mlGround(e.x,e.y,e.z||0,.04)}}   // klemmt an einer Ecke: mit kleinem Radius rausrutschen
 }
 function mk(t,at){if(t==90||t==91)return mkBird(t,at);const s=at||ESP[Math.random()*4|0];if(t>=20){const o=storyEnemy(t,s);o.id=++EID;E.push(o);return}const w=wave,T={0:[40+w*3,.35,1.7],1:[90+w*5,.45,3],9:[25+w*2,.3,4.6],10:[500+w*45,.6,1.3],19:[800+w*70,.62,1.5],13:[70+w*4,.4,3.6],14:[35+w*2,.32,4.4],15:[65+w*4,.34,1.9],16:[80+w*4,.36,2.1],17:[130+w*7,.4,2.4]}[t];
  E.push({id:++EID,x:s[0],y:s[1],t,hp:T[0]*dif,r:T[1],sp:T[2],fl:0,cd:1,dead:0,ph:Math.random()*6,mh:T[0]*dif})}
@@ -854,7 +854,7 @@ function drawSp(s,now){for(const _o of[0]){
   if(s.t==='G'){drawGib(s,sz,cxr,gy);continue}
   if(s.t==='P'){const q=s.q,ci=cxr|0;if(ci<0||ci>=VW||Z[ci]<s.ty)continue;const d=Math.max(1,q.s*sz);x.globalAlpha=Math.min(1,q.l/q.m*1.6);x.fillStyle=q.c;x.fillRect(cxr-d/2,gy-q.z*sz-d/2,d,d);x.globalAlpha=1;continue}
   const T=ST[s.t];if(!T)continue;
-  if(T.dec){if(s.o&&GQ>0&&typeof drawObj=="function"&&drawObj(s))continue;drawDeco(s,T,sz,gy);continue}
+  if(T.dec){if(s.o&&(GQ>0||T.m3)&&typeof drawObj=="function"&&drawObj(s))continue;drawDeco(s,T,sz,gy);continue}
   if(T.fx){drawFx(s,T,sz,cxr,gy,now);continue}
   if(T.img){
    const I=IMG[s.t];if(!I)continue;
@@ -888,10 +888,13 @@ function drawSp(s,now){for(const _o of[0]){
 // Mehrstockwerk: Figur nur dort zeichnen, wo nichts Naeheres davor ist
 function mlSprite(s,now){
  const sz=PV/s.ty,cxr=VW/2*(1+s.tx/s.ty);
+ if(s.o&&s.o.M&&ST[s.t]&&(GQ>0||ST[s.t].m3)){const o=s.o;if(o.vx==null){let m=0;for(const f of o.M)for(const p of f.v){const q=Math.hypot(p[0]-o.x,p[1]-o.y);if(q>m)m=q}o.vx=m}
+  if(s.ty>(GQ==0?22:30)+o.vx*6)return;   // kleine Dinge weit weg weglassen
+  SZB=0;drawSp(s,now);return}   // 3D-Modelle verdecken sich selbst pro Flaeche (drawModel3)
  if(s.t==='P'){const q=s.q;if(!mlVisPt(cxr,HZ+(EY-q.z)*sz,s.ty))return;SZB=0;drawSp(s,now);return}
  const T=ST[s.t],stand=s.pl||s.pk||s.t==='C'||(T&&(T.img||T.dec))||(s.en!==undefined&&s.mv!==undefined);
  SZB=stand?(s.z||0):0;const gy=HZ+(EY-SZB)*sz;let w,h,dep=.3;
- if(s.o){const o=s.o,ext=o.rr||Math.hypot(o.hl||.5,o.hw||.5);w=sz*ext*2.6+4;h=sz*((o.h||1)+.4);dep=ext+.15}
+ if(s.o){const o=s.o;if(o.vx==null&&o.M){let m=0;for(const f of o.M)for(const p of f.v){const q=Math.hypot(p[0]-o.x,p[1]-o.y);if(q>m)m=q}o.vx=m}const ext=Math.max(o.vx||0,o.rr||Math.hypot(o.hl||.5,o.hw||.5));w=sz*ext*2.6+4;h=sz*((o.h||1)+.4);dep=ext+.15}
  else if(s.t==='C'||s.t==='G'){w=sz*1.8+4;h=sz*1.6}
  else{const ss=T?T.s:1,ww=T?(T.w||1):1;h=sz*(ss+((T&&T.z)||0)+.5)*1.35;w=Math.max(sz*ss*ww*1.9,sz*.8)+4}
  const top=gy-((s.z||0)-SZB)*sz-h,bot=gy+sz*.25;

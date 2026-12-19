@@ -73,7 +73,7 @@ function mlClip(x0,x1,y0,y1,t){x0=Math.max(0,Math.floor(x0));x1=Math.min(VW-1,Ma
 // ---------- Mehrstockwerk: Hilfen fuer Spiellogik ----------
 // Geschoss gegen Welt: Waende, Bruestungen, Decken (auch beim Durchfliegen), Glas zerspringt
 function mlProjHit(j,jz){if(j.x<0||j.y<0||j.x>=N||j.y>=N||jz<0)return true;const pz=j.pz==null?jz:j.pz;j.pz=jz;const c=(j.y|0)*N+(j.x|0),l=Math.floor(jz);
- if(l<ML.nl&&ML.W[l][c]){const zl=jz-l,b=ML.PB[l][c],t=ML.PT[l][c];if(b>=1||zl<b||zl>=t)return true;if(ML.GS[l][c]==1)mlBreak(l*ML.NN+c)}
+ if(l<ML.nl&&ML.W[l][c]){const zl=jz-l,b=ML.PB[l][c],t=ML.PT[l][c];if(b>=1||zl<b||zl>=t||ML.GS[l][c]==3)return true;if(ML.GS[l][c]==1)mlBreak(l*ML.NN+c)}
  const lo=Math.min(pz,jz),hi=Math.max(pz,jz);for(let h=Math.ceil(lo-1e-6);h<=Math.floor(hi);h++)if(h>0&&h<=ML.nl&&ML.SL[h][c]&&lo<h&&hi>=h)return true;
  return false}
 function mlPadAt(x,y,z){const l=Math.floor((z||0)+.05);if(l<0||l>=ML.nl||x<0||y<0||x>=N||y>=N)return 0;return ML.PAD[l][(y|0)*N+(x|0)]}
