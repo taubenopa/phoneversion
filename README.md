@@ -179,6 +179,16 @@ Deutsch und Englisch, umschaltbar im Hauptmenü, in den Einstellungen und im Spi
 
 Alle 5 Wellen kommt ein Boss, der Reihe nach: Lil M, Drachenlord, SehrJamal, Jermaine, Raphael, Jxhn2K, Slimee Rebel. Danach beginnt die Runde von vorn, nur stärker.
 
+## Karte Taubenstudios
+Die größte Karte im Spiel (64 x 64 Felder) und die erste mit **echten Stockwerken**. Nachts, mit Neon.
+- **Tonstudio** über drei Etagen plus Dach: Lobby mit Empfang und Goldenen Schallplatten, Live-Raum A über zwei Etagen mit Schlagzeug, Flügel, Amps und Galerie, Regieräume mit großem Mischpult hinter Glas, Podcast-Studio (ON AIR), Hall of Fame, Mastering, Beat-Labor mit Synth-Wand, Lounge mit DJ-Pult und leuchtender Tanzfläche, Serverraum, Küche, Büro.
+- **Treppenhaus** vom Erdgeschoss bis aufs Dach, außen eine **Feuertreppe**.
+- **Fenster zum Zerschießen**: Scheibe kaputt schießen, dann durchlaufen oder aus dem 2. Stock auf die Straße springen. Online sieht jeder dieselben kaputten Scheiben.
+- **Parkhaus** mit vier Decks, Rampen, Säulen und Autos. Auf dem obersten Deck schießt dich ein Sprungfeld rüber aufs Studiodach.
+- **Straße** mit Autos, Laternen, Ampeln, Zebrastreifen und Bushaltestelle, dazu Hinterhof mit Basketballplatz, Gasse und Späti mit Tankstelle.
+- Gegner finden über Treppen, Rampen und Feuertreppe zu dir, auch aufs Dach.
+Code: `js/ml.js` (Stockwerk-Engine: Physik, Schüsse, Glas, Wegsuche), `js/mlrender.js` (Grafik), `js/studio.js` (die Karte selbst).
+
 ## Aufbau
 
 ```
@@ -200,6 +210,9 @@ js/sandbox.js         Sandbox-Modus (frei spielen, Gegner/Bosse spawnen, Unverwu
 js/mappick.js         Kartenauswahl mit Vorschaubildern (Bilder in assets/maps)
 js/touch.js           Handy-Steuerung (Stick, Knöpfe, Vollbild, Zielhilfe)
 js/hafen.js           Karte Hafen Grill (Nacht): Fassaden, Deko, Lichter, Nachthimmel
+js/studio.js          Karte Taubenstudios: Studio, Parkhaus, Straße, 3D-Modelle (Mikros, Mischpult usw.)
+js/ml.js              Stockwerk-Engine: Ebenen, Treppen, Glas, Physik, Wegsuche über Etagen
+js/mlrender.js        Grafik für Karten mit Stockwerken (Tiefenpuffer, Figuren richtig verdeckt)
 js/vm.js              Waffe in der Ego-Ansicht (3D-Modelle, Arme, Zielen)
 js/story.js           Story-Modus: Level, Bosse, Wellen, Case Opening, Slimes Texte
 js/menu.js            Menü, Spielmenü (Esc), Feuer-Logo, Kamerafahrt im Hintergrund

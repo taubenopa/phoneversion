@@ -32,18 +32,18 @@ function buildObj(){OBJ=[];OBC=new Array(N*N);
   else if(S.k=='cross'){const hl=L/2;o.F=[{a:P(-hl,0),b:P(hl,0),tex:T.c,H,two:1},{a:P(0,-hl),b:P(0,hl),tex:T.c,H,two:1}];o.rr=S.r}
   else o.rr=S.r;
   // Hoehe: wer hoeher ist (Sprungfeld), kommt drueber oder landet oben drauf
-  o.h=o.M&&o.M.length?Math.max(...o.M.map(f=>Math.max(...f.v.map(p=>p[2])))):H;
+  o.z0=d.z||0;o.h=o.M&&o.M.length?Math.max(...o.M.map(f=>Math.max(...f.v.map(p=>p[2])))):o.z0+H;
   d.o=o;OBJ.push(o);
   const ext=o.rr||Math.hypot(o.hl,o.hw);for(let j=Math.floor(d.y-ext);j<=Math.floor(d.y+ext);j++)for(let i=Math.floor(d.x-ext);i<=Math.floor(d.x+ext);i++){if(i<0||j<0||i>=N||j>=N)continue;const k=j*N+i;(OBC[k]||(OBC[k]=[])).push(o)}}
 }
 // Punkt in einem Objekt? (fuer Geschosse usw.)
-function objAt(a,b,z){if(!OBC)return false;const k=(b|0)*N+(a|0),L=OBC[k];if(!L)return false;for(const o of L)if(!(z>0&&o.h<=z+.02)&&inObj(o,a,b,0))return true;return false}
+function objAt(a,b,z){if(!OBC)return false;const k=(b|0)*N+(a|0),L=OBC[k];if(!L)return false;for(const o of L)if(!(z>0&&o.h<=z+.02)&&!(o.z0>(z||0)+.8)&&inObj(o,a,b,0))return true;return false}
 function inObj(o,a,b,rad){const dx=a-o.x,dy=b-o.y;if(o.rr)return dx*dx+dy*dy<(o.rr+rad)*(o.rr+rad);const u=dx*o.ca+dy*o.sa,v=-dx*o.sa+dy*o.ca;
  const cu=Math.max(-o.hl,Math.min(o.hl,u)),cv=Math.max(-o.hw,Math.min(o.hw,v));if(rad<=0)return u===cu&&v===cv;return (u-cu)**2+(v-cv)**2<rad*rad}
 // Kreis (Spieler/Gegner) gegen Objekte
-function objHit(a,b,rad,z){if(!OBC)return false;for(let j=Math.floor(b-rad-.01);j<=Math.floor(b+rad+.01);j++)for(let i=Math.floor(a-rad-.01);i<=Math.floor(a+rad+.01);i++){if(i<0||j<0||i>=N||j>=N)continue;const L=OBC[j*N+i];if(L)for(const o of L)if(!(z>0&&o.h<=z+.02)&&inObj(o,a,b,rad))return true}return false}
+function objHit(a,b,rad,z){if(!OBC)return false;for(let j=Math.floor(b-rad-.01);j<=Math.floor(b+rad+.01);j++)for(let i=Math.floor(a-rad-.01);i<=Math.floor(a+rad+.01);i++){if(i<0||j<0||i>=N||j>=N)continue;const L=OBC[j*N+i];if(L)for(const o of L)if(!(z>0&&o.h<=z+.02)&&!(o.z0>(z||0)+.8)&&inObj(o,a,b,rad))return true}return false}
 // Boden unter einem Punkt: Dach des hoechsten Objekts, das nicht hoeher als z ist (0 = Strasse)
-function groundAt(a,b,z){if(!OBC||!(z>0))return 0;let g=0;for(let j=Math.floor(b-.2);j<=Math.floor(b+.2);j++)for(let i=Math.floor(a-.2);i<=Math.floor(a+.2);i++){if(i<0||j<0||i>=N||j>=N)continue;const L=OBC[j*N+i];
+function groundAt(a,b,z){const gm=typeof ML!='undefined'&&ML?mlGround(a,b,z||0):0;if(!OBC||!(z>0))return gm;let g=gm;for(let j=Math.floor(b-.2);j<=Math.floor(b+.2);j++)for(let i=Math.floor(a-.2);i<=Math.floor(a+.2);i++){if(i<0||j<0||i>=N||j>=N)continue;const L=OBC[j*N+i];
  if(L)for(const o of L)if(o.h>g&&o.h<=z+.06&&o.h<2.5&&inObj(o,a,b,.12))g=o.h}return g}
 // Hoehe ueber dem Boden (fuer Ausweichen durch Springen)
 const airZ=p=>Math.max(0,(p.z||0)-(typeof groundAt=='function'?groundAt(p.x,p.y,p.z||0):0));
@@ -65,7 +65,7 @@ function drawObj(s){const o=s.o;if(!o)return false;if(o.M){drawModel3(o,s);retur
 // ===================== Echte 3D-Modelle =====================
 // Lokale Koordinaten: u = Laengsrichtung, v = quer, z = Hoehe (Boden 0). Flaechen gegen den Uhrzeigersinn von aussen gesehen.
 const hx=c=>{c=c.replace('#','');if(c.length==3)c=c.split('').map(q=>q+q).join('');return[0,2,4].map(i=>parseInt(c.slice(i,i+2),16))};
-function MB(){const F=[];const q=(vs,c)=>F.push({v:vs,c:typeof c=='string'?hx(c):c});
+function MB(){const F=[];const q=(vs,c)=>F.push({v:vs,c:typeof c=='string'?hx(c):c,e:!!(c&&c.e)});
  // Kasten mit unterschiedlicher Groesse oben/unten (Pyramidenstumpf): b=[u0,u1,v0,v1] unten, t=[u0,u1,v0,v1] oben
  const fr=(b,t,z0,z1,c,cs)=>{const B=[[b[0],b[2],z0],[b[1],b[2],z0],[b[1],b[3],z0],[b[0],b[3],z0]],T=[[t[0],t[2],z1],[t[1],t[2],z1],[t[1],t[3],z1],[t[0],t[3],z1]],S=cs||{};
   q([T[0],T[1],T[2],T[3]],S.top||c);q([B[0],B[1],T[1],T[0]],S.s1||c);q([B[1],B[2],T[2],T[1]],S.fr||c);q([B[2],B[3],T[3],T[2]],S.s2||c);q([B[3],B[0],T[0],T[3]],S.bk||c)};
@@ -124,19 +124,19 @@ const MODFOR={41:()=>MODELS.car('#b9bcc0'),42:()=>MODELS.car('#1d2238'),43:()=>M
  57:()=>MODELS.fence(),47:()=>MODELS.barrier(),59:()=>MODELS.aboard(),55:()=>MODELS.table(),46:()=>MODELS.bin(),53:()=>MODELS.bollard(),54:()=>MODELS.cone(),40:v=>MODELS.tree(v),48:v=>MODELS.bush(v)};
 const VARS={40:3,48:3};   // Baeume und Buesche gibt es in mehreren Varianten
 const MCACHE={};
-function buildModel(t,P,d){const vr=VARS[t]?Math.abs(((d.x*7.3+d.y*13.1)|0))%VARS[t]:0,key=t+':'+vr,F=MCACHE[key]||(MCACHE[key]=MODFOR[t](vr));   // lokale Flaechen -> Welt
- return F.map(f=>{const v=f.v.map(p=>{const w=P(p[0],p[1]);return[w[0],w[1],p[2]]});const a=v[0],b=v[1],c=v[2],ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=c[0]-a[0],wy=c[1]-a[1],wz=c[2]-a[2];
-  let n=[uy*wz-uz*wy,uz*wx-ux*wz,ux*wy-uy*wx];const l=Math.hypot(...n)||1;n=n.map(q=>q/l);return{v,c:f.c,n,cx:v.reduce((s,p)=>s+p[0],0)/v.length,cy:v.reduce((s,p)=>s+p[1],0)/v.length,cz:v.reduce((s,p)=>s+p[2],0)/v.length}})}
+function buildModel(t,P,d){const vr=VARS[t]?Math.abs(((d.x*7.3+d.y*13.1)|0))%VARS[t]:0,key=t+':'+vr,F=MCACHE[key]||(MCACHE[key]=MODFOR[t](vr)),z0=d.z||0;   // lokale Flaechen -> Welt (z0 = Stockwerk)
+ return F.map(f=>{const v=f.v.map(p=>{const w=P(p[0],p[1]);return[w[0],w[1],p[2]+z0]});const a=v[0],b=v[1],c=v[2],ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=c[0]-a[0],wy=c[1]-a[1],wz=c[2]-a[2];
+  let n=[uy*wz-uz*wy,uz*wx-ux*wz,ux*wy-uy*wx];const l=Math.hypot(...n)||1;n=n.map(q=>q/l);return{v,c:f.c,e:f.e,n,cx:v.reduce((s,p)=>s+p[0],0)/v.length,cy:v.reduce((s,p)=>s+p[1],0)/v.length,cz:v.reduce((s,p)=>s+p[2],0)/v.length}})}
 const SUN=(()=>{const v=[.45,.3,.85],l=Math.hypot(...v);return v.map(q=>q/l)})();
 function drawModel3(o,s){const C=CAM,inv=1/(C.plx*C.dy-C.dx*C.ply),NZ=.06,ez=EY;
  const T=p=>{const ax=p[0]-C.px,ay=p[1]-C.py;return[inv*(C.dy*ax-C.dx*ay),inv*(-C.ply*ax+C.plx*ay),p[2]]};
- const night=!!LMI,lv=night?nlv(Math.max(1,Math.min(8,(8/(1+s.ty*FOG))|0)),s.x,s.y)/8:1,amb=night?.55:.62,dif=night?.25:.5;
+ const night=!!LMI||!!ML,lv=ML?Math.min(1.15,mlBright(s.x,s.y,(o.z0||0)+.3)*1.25)/(1+s.ty*FOG*.6):night?nlv(Math.max(1,Math.min(8,(8/(1+s.ty*FOG))|0)),s.x,s.y)/8:1,amb=night?.55:.62,dif=night?.25:.5;
  const vis=[];let x0=1e9,x1=-1e9;
  for(const f of o.M){const vx=C.px-f.cx,vy=C.py-f.cy,vz=ez-f.cz;if(f.n[0]*vx+f.n[1]*vy+f.n[2]*vz<=0)continue;   // Rueckseite
   let P=f.v.map(T);if(P.every(p=>p[1]<NZ))continue;
   if(P.some(p=>p[1]<NZ)){const R=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ia=a[1]>=NZ,ib=b[1]>=NZ;if(ia)R.push(a);if(ia!=ib){const t=(NZ-a[1])/(b[1]-a[1]);R.push([a[0]+(b[0]-a[0])*t,NZ,a[2]+(b[2]-a[2])*t])}}P=R;if(P.length<3)continue}
   const S=P.map(p=>[VW/2*(1+p[0]/p[1]),HZ+(EY-p[2])*PV/p[1]]);for(const p of S){if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0]}
-  const d=P.reduce((a,p)=>a+p[1],0)/P.length,k=(amb+dif*Math.max(0,f.n[0]*SUN[0]+f.n[1]*SUN[1]+f.n[2]*SUN[2]))*lv;vis.push({S,d,col:'rgb('+shadeC(f.c,k).join(',')+')'})}
+  const d=P.reduce((a,p)=>a+p[1],0)/P.length,k=f.e?1:(amb+dif*Math.max(0,f.n[0]*SUN[0]+f.n[1]*SUN[1]+f.n[2]*SUN[2]))*lv;vis.push({S,d,col:'rgb('+shadeC(f.c,k).join(',')+')'})}
  if(!vis.length)return;if(x1<0||x0>=VW)return;
  if(!clipCols(x0-1,x1+1,s.ty))return;x.save();x.clip();vis.sort((a,b)=>b.d-a.d);
  for(const f of vis){x.fillStyle=f.col;x.strokeStyle=f.col;x.lineWidth=.6;x.beginPath();x.moveTo(f.S[0][0],f.S[0][1]);for(let i=1;i<f.S.length;i++)x.lineTo(f.S[i][0],f.S[i][1]);x.closePath();x.fill();x.stroke()}

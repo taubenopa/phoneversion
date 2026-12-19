@@ -150,14 +150,15 @@ function storyKill(e){
 }
 function storyCoin(p){p.sc+=5;if(++SS.coins>=50){SS.coins-=50;SS.lives++;ev(7)}}
 // ----- Wegfindung: Abstandsfeld von allen lebenden Spielern (damit kein Gegner haengen bleibt) -----
-const FD=new Int16Array(N*N),D4=[[1,0],[-1,0],[0,1],[0,-1]];
+let FD=new Int16Array(N*N);const D4=[[1,0],[-1,0],[0,1],[0,-1]];
 function flow(){
- FD.fill(-1);const q=[];
+ if(typeof ML!='undefined'&&ML)return mlFlow();
+ if(FD.length!==N*N)FD=new Int16Array(N*N);FD.fill(-1);const q=[];
  for(const p of players)if(p.on&&p.al){const c=(p.y|0)*N+(p.x|0);if(FD[c]<0){FD[c]=0;q.push(c)}}
  for(let h=0;h<q.length;h++){const c=q[h],cx=c%N,cy=c/N|0;for(const d of D4){const nx=cx+d[0],ny=cy+d[1];if(nx<0||ny<0||nx>=N||ny>=N)continue;const n=ny*N+nx;if(FD[n]>=0||G[n]||B[n])continue;FD[n]=FD[c]+1;q.push(n)}}
 }
 function chase(e,ux,uy,los,s){
- if(!los){const cx=e.x|0,cy=e.y|0;let bd=FD[cy*N+cx]<0?1e9:FD[cy*N+cx],bx=0,by=0,f=0;
+ if(!los&&!ML){const cx=e.x|0,cy=e.y|0;let bd=FD[cy*N+cx]<0?1e9:FD[cy*N+cx],bx=0,by=0,f=0;
   for(const d of D4){const n=(cy+d[1])*N+cx+d[0],v=FD[n];if(v>=0&&v<bd){bd=v;bx=cx+d[0]+.5-e.x;by=cy+d[1]+.5-e.y;f=1}}
   if(f){const l=Math.hypot(bx,by)||1;ux=bx/l;uy=by/l}}
  move(e,ux,uy,s);

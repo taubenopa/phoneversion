@@ -1,5 +1,5 @@
 // TAUBENGAME - Kartenauswahl mit Vorschaubild, Beschreibung und Merkmalen (Koop & Deathmatch)
-// Die Bilder liegen in assets/maps/m0.jpg ... m8.jpg. Die eigentliche Auswahl steckt weiter im versteckten <select id="mp">.
+// Die Bilder liegen in assets/maps/m0.jpg ... m9.jpg. Die eigentliche Auswahl steckt weiter im versteckten <select id="mp">.
 const MAPINFO=[
  {de:'Offene Halle mit Säulen und einem Block in der Mitte. Gut zum Einsteigen.',en:'Open hall with pillars and a block in the middle. Good for starters.',t:[['Halle','Hall'],['Mittel','Medium']]},
  {de:'Zwei Ringe aus Wänden um einen Kern. Hinter jeder Ecke kann einer warten.',en:'Two rings of walls around a core. Someone could be waiting behind every corner.',t:[['Halle','Hall'],['Eng','Tight']]},
@@ -9,7 +9,8 @@ const MAPINFO=[
  {de:'Ein Weg, der sich in Schlangenlinien durch die ganze Karte zieht.',en:'One path winding through the whole map like a snake.',t:[['Halle','Hall'],['Gänge','Corridors']]},
  {de:'Grüne Straße in Dortmund mit Bäumen, Autos und Backsteinhäusern.',en:'Green street in Dortmund with trees, cars and brick houses.',t:[['Draußen','Outdoor'],['Tag','Day'],['Sprungfelder','Jump pads']]},
  {de:'Neon-Arena unter freiem Himmel mit Scheinwerfern und Feuerschalen.',en:'Open-air neon arena with spotlights and fire bowls.',t:[['Draußen','Outdoor'],['Nacht','Night'],['Sprungfelder','Jump pads']]},
- {de:'Nachts an der Feldherrnstraße vor dem Hafen Restaurant. Offen, mit Laternenlicht.',en:'Night at Feldherrnstraße outside the Hafen Restaurant. Open, lit by street lamps.',t:[['Draußen','Outdoor'],['Nacht','Night'],['Sprungfelder','Jump pads']]}];
+ {de:'Nachts an der Feldherrnstraße vor dem Hafen Restaurant. Offen, mit Laternenlicht.',en:'Night at Feldherrnstraße outside the Hafen Restaurant. Open, lit by street lamps.',t:[['Draußen','Outdoor'],['Nacht','Night'],['Sprungfelder','Jump pads']]},
+ {de:'Riesiges Tonstudio über drei Etagen, Fenster zum Zerschießen, Parkhaus mit vier Decks.',en:'Huge three-floor recording studio, breakable windows, a four-deck parking garage.',t:[['Riesig','Huge'],['Stockwerke','Floors'],['Nacht','Night']]}];
 function mapPickInit(){
  const box=$('maps'),sel=$('mp');if(!box||!sel)return;
  let cur=+(()=>{try{return localStorage.hfMap}catch(e){}})()||0;if(!sel.options[cur])cur=0;sel.value=cur;

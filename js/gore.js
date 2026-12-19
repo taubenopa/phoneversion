@@ -30,24 +30,24 @@ function goreDeath(e,q,now){if(ST[e.t]&&ST[e.t].bird){birdDeath(e,q,now);return}
  spray(q.x,q.y,.5,ka,boss?50:style=='gib'?40:22,boss?2.4:style=='gib'?3:2);if(typeof deathSnd=='function')deathSnd(q.x,q.y,style,boss,e.t);
  if(style=='gib'&&I&&T){gibs(e,q,I,T,ka);for(let k=0;k<7;k++)decal(q.x+Math.cos(ka+(Math.random()-.5)*2)*Math.random()*1.4,q.y+Math.sin(ka+(Math.random()-.5)*2)*Math.random()*1.4,.08+Math.random()*.14);pool(q.x,q.y,.5);shk=Math.max(shk,1.5);return}
  if(!I||!T)return;
- const C={t:e.t,x:q.x,y:q.y,x0:q.x,y0:q.y,ka,style,b:now,side:Math.random()<.5?-1:1,s:e.id};GORE.corp.push(C);if(GORE.corp.length>24)GORE.corp.shift();
+ const C={t:e.t,x:q.x,y:q.y,z:e.z||0,x0:q.x,y0:q.y,ka,style,b:now,side:Math.random()<.5?-1:1,s:e.id};GORE.corp.push(C);if(GORE.corp.length>24)GORE.corp.shift();
  setTimeout(()=>pool(C.x,C.y,boss?1.1:.55),style=='back'?450:250)}
 // Zerplatzen: Bild in 6 Stuecke schneiden, die wegfliegen, sich drehen und liegen bleiben
 function gibs(e,q,I,T,ka){const rows=3,cols=2;
  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const a=ka+(Math.random()-.5)*2.2,v=1.6+Math.random()*2.6,sw=I.w/cols,sh=I.h/rows;
-  GORE.gib.push({t:e.t,sx:c*sw,sy:r*sh,sw,sh,x:q.x+(c-.5)*.15,y:q.y,z:.85-r*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:1.5+Math.random()*2.5,rot:0,vr:(Math.random()-.5)*16,hh:T.s/rows,ww:T.s*T.w/cols,l:CORPLIFE,b:performance.now()/1000,tr:0})}
- for(let k=0;k<6;k++){const a=ka+(Math.random()-.5)*2.6,v=1.5+Math.random()*3;GORE.gib.push({blob:1,x:q.x,y:q.y,z:.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:1+Math.random()*2.5,rot:0,vr:0,sc:.035+Math.random()*.04,l:CORPLIFE,b:performance.now()/1000,tr:0})}
+  GORE.gib.push({t:e.t,sx:c*sw,sy:r*sh,sw,sh,x:q.x+(c-.5)*.15,y:q.y,gz:e.z||0,z:(e.z||0)+.85-r*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:1.5+Math.random()*2.5,rot:0,vr:(Math.random()-.5)*16,hh:T.s/rows,ww:T.s*T.w/cols,l:CORPLIFE,b:performance.now()/1000,tr:0})}
+ for(let k=0;k<6;k++){const a=ka+(Math.random()-.5)*2.6,v=1.5+Math.random()*3;GORE.gib.push({blob:1,x:q.x,y:q.y,gz:e.z||0,z:(e.z||0)+.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:1+Math.random()*2.5,rot:0,vr:0,sc:.035+Math.random()*.04,l:CORPLIFE,b:performance.now()/1000,tr:0})}
  if(GORE.gib.length>90)GORE.gib.splice(0,GORE.gib.length-90)}
 // Physik der Stuecke + Leichen-Bewegung; Sprite-Eintraege fuer die Tiefensortierung
 function goreSprites(sp,now){
  const G=GORE.gib;for(let i=G.length-1;i>=0;i--){const g=G[i];g.l-=dt;if(g.l<=0){G.splice(i,1);continue}
-  if(g.z>0||g.vz>0){const nx=g.x+g.vx*dt,ny=g.y+g.vy*dt;if(sol(nx,g.y))g.vx*=-.4;else g.x=nx;if(sol(g.x,ny))g.vy*=-.4;else g.y=ny;g.vz-=9*dt;g.z+=g.vz*dt;g.rot+=g.vr*dt;
+  if(g.z>(g.gz||0)||g.vz>0){const nx=g.x+g.vx*dt,ny=g.y+g.vy*dt;if(sol(nx,g.y,g.z-.25))g.vx*=-.4;else g.x=nx;if(sol(g.x,ny,g.z-.25))g.vy*=-.4;else g.y=ny;g.vz-=9*dt;g.z+=g.vz*dt;g.rot+=g.vr*dt;
    g.tr-=dt;if(g.tr<=0&&WPT.length<WCAP()+100){g.tr=.03;WPT.push({x:g.x,y:g.y,z:g.z,vx:0,vy:0,vz:0,g:6,l:.5,m:.5,c:BLOOD[Math.random()*5|0],s:.03,bl:1})}
-   if(g.z<0){g.z=0;if(Math.abs(g.vz)>1.2){g.vz*=-.3;g.vx*=.5;g.vy*=.5;decal(g.x,g.y,.05+Math.random()*.05)}else{g.vz=0;g.vx=g.vy=0;g.vr=0;decal(g.x,g.y,.09+Math.random()*.06)}}}
-  sp.push({x:g.x,y:g.y,t:'G',g})}
+   if(g.z<(g.gz||0)){g.z=g.gz||0;if(Math.abs(g.vz)>1.2){g.vz*=-.3;g.vx*=.5;g.vy*=.5;decal(g.x,g.y,.05+Math.random()*.05)}else{g.vz=0;g.vx=g.vy=0;g.vr=0;decal(g.x,g.y,.09+Math.random()*.06)}}}
+  sp.push({x:g.x,y:g.y,z:g.z,t:'G',g})}
  const C=GORE.corp;for(let i=C.length-1;i>=0;i--){const c=C[i],a=now-c.b;if(a>CORPLIFE){C.splice(i,1);continue}
-  if(c.style=='back'||c.style=='boss'){const k=Math.min(1,a/.45),e=1-(1-k)*(1-k),d=c.style=='boss'?.3:.75;c.x=c.x0+Math.cos(c.ka)*d*e;c.y=c.y0+Math.sin(c.ka)*d*e;if(sol(c.x,c.y)){c.x=c.x0;c.y=c.y0}}
-  sp.push({x:c.x,y:c.y,t:'C',c})}}
+  if(c.style=='back'||c.style=='boss'){const k=Math.min(1,a/.45),e=1-(1-k)*(1-k),d=c.style=='boss'?.3:.75;c.x=c.x0+Math.cos(c.ka)*d*e;c.y=c.y0+Math.sin(c.ka)*d*e;if(sol(c.x,c.y,c.z||0)){c.x=c.x0;c.y=c.y0}}
+  sp.push({x:c.x,y:c.y,z:c.z||0,t:'C',c})}}
 // Liste der sichtbaren Spalten einer Breite als Clip-Pfad (damit Waende davor die Figur verdecken)
 function clipCols(x0,x1,ty){let any=0,st=-1;x.beginPath();for(let i=Math.max(0,x0|0);i<=Math.min(VW-1,x1|0)+1;i++){const vis=i<=Math.min(VW-1,x1|0)&&Z[i]>ty;if(vis&&st<0)st=i;if(!vis&&st>=0){x.rect(st,0,i-st,VH);any=1;st=-1}}return any}
 function goreLv(s){return nlv(Math.max(2,Math.min(8,(8/(1+s.ty*FOG))|0)),s.x,s.y)}
