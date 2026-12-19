@@ -86,8 +86,8 @@ function logoTick(){
 }
 
 // ---------- Vorschau: Kamerafahrt durch die Karten, waehrend das Menue offen ist ----------
-const ATT={maps:[0,6,8,7,4],k:-1,t:0,s:0,fade:1,cam:{x:2.5,y:2.5,a:0,pt:0,z:0},S:null,len:0,seg:null,
- path:{0:[[16.5,12.0],[15.18,15.18],[12.0,16.5],[8.82,15.18],[7.5,12.0],[8.82,8.82],[12.0,7.5],[15.18,8.82]],6:[[5.5,3.4],[5.5,20.6],[12,21.6],[18.3,20.6],[18.3,3.4],[12,2.6]],7:[[5.5,9.2],[18.5,9.2],[18.5,14.8],[5.5,14.8]],8:[[16.8,7.9],[9,7.9],[3.5,7.9],[3.5,14],[3.5,20.5],[5,22.5],[10,22.5],[15.5,22.5],[16.8,20],[16.8,13]],4:[[10,3.5],[14,3.5],[14,20.5],[10,20.5]]}};
+const ATT={maps:[6,8,7],k:-1,t:0,s:0,fade:1,cam:{x:2.5,y:2.5,a:0,pt:0,z:0},S:null,len:0,seg:null,
+ path:{6:[[5.5,3.4],[5.5,20.6],[12,21.6],[18.3,20.6],[18.3,3.4],[12,2.6]],7:[[5.5,9.2],[18.5,9.2],[18.5,14.8],[5.5,14.8]],8:[[16.8,7.9],[9,7.9],[3.5,7.9],[3.5,14],[3.5,20.5],[5,22.5],[10,22.5],[15.5,22.5],[16.8,20],[16.8,13]]}};
 const still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Weiche Kamerafahrt: geschlossene Catmull-Rom-Kurve durch die Wegpunkte, gleichmaessiges Tempo, ruhiger Blick nach vorne
 const ATT_DUR=15,ATT_FADE=1.3,ATT_SPD=1.05;

@@ -125,6 +125,7 @@ function mlSync(gb){if(!ML||!gb)return;for(const k of gb)if(!ML.gbSet.has(k))mlB
 
 // ---------- Wegsuche ueber alle Ebenen (Treppen, Rampen) ----------
 function mlSurfCell(l,c){const NN=ML.NN,x=c%N+.5,y=(c/N|0)+.5;let h=-1;const w=ML.W[l][c],b=ML.PB[l][c],g=ML.GS[l][c];ML.H[l*NN+c]=-1;
+ if(l==0&&ML.LAVA&&ML.LAVA[c])return;   // Lava meiden
  if(w&&b>=1)return;if(w&&(g==3||g==1))return;   // Wand, unsichtbare Grenze, heile Scheibe
  if(w&&b>0)h=l+b;else if(l==0||ML.SL[l][c])h=l;if(h<0)return;
  if(mlCeilPt(x,y,h)-h<.8)return;if(typeof objHit=="function"&&objHit(x,y,.25,h))return;ML.H[l*NN+c]=h;ML.CC[l*NN+c]=mlCeilPt(x,y,h)}

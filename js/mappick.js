@@ -1,12 +1,12 @@
 // TAUBENGAME - Kartenauswahl mit Vorschaubild, Beschreibung und Merkmalen (Koop & Deathmatch)
 // Die Bilder liegen in assets/maps/m0.jpg ... m11.jpg. Die eigentliche Auswahl steckt weiter im versteckten <select id="mp">.
 const MAPINFO=[
- {de:'Offene Halle mit Säulen und einem Block in der Mitte. Gut zum Einsteigen.',en:'Open hall with pillars and a block in the middle. Good for starters.',t:[['Halle','Hall'],['Mittel','Medium']]},
- {de:'Zwei Ringe aus Wänden um einen Kern. Hinter jeder Ecke kann einer warten.',en:'Two rings of walls around a core. Someone could be waiting behind every corner.',t:[['Halle','Hall'],['Eng','Tight']]},
- {de:'Glühende Höllenhalle mit neun dicken Pfeilern zum Deckung suchen.',en:'Glowing hell hall with nine thick pillars to take cover behind.',t:[['Halle','Hall'],['Deckung','Cover']]},
- {de:'Vier Räume, getrennt durch dicke Mauern, verbunden in der Mitte.',en:'Four rooms split by thick walls, connected in the middle.',t:[['Halle','Hall'],['Räume','Rooms']]},
- {de:'Langes Kirchenschiff mit Säulenreihen und Seitenschiffen.',en:'Long nave with rows of columns and side aisles.',t:[['Halle','Hall'],['Weit','Long']]},
- {de:'Ein Weg, der sich in Schlangenlinien durch die ganze Karte zieht.',en:'One path winding through the whole map like a snake.',t:[['Halle','Hall'],['Gänge','Corridors']]},
+ {de:'Große Lagerhalle mit begehbaren Hochregalen, Laufsteg rundherum, Brücke quer durch und Glasbüro. Sprungfelder bringen dich nach oben.',en:'Big warehouse with walkable high racks, a catwalk all around, a bridge across and a glass office. Jump pads take you up.',t:[['Stockwerke','Floors'],['Halle','Hall'],['Sprungfelder','Jump pads']]},
+ {de:'Neon-Labyrinth aus zwei Mauerringen, auf denen man laufen kann. In der Mitte ein Turm mit Glaskabine und Brücke.',en:'Neon maze of two wall rings you can walk on. A tower with a glass booth and a bridge in the middle.',t:[['Stockwerke','Floors'],['Neon','Neon'],['Eng','Tight']]},
+ {de:'Halle voller Lava: nur Steinwege, Pfeiler und der Altar sind sicher. Oben verbinden Steinbrücken die Pfeiler.',en:'Hall full of lava: only stone paths, pillars and the altar are safe. Stone bridges link the pillars up top.',t:[['Lava','Lava'],['Stockwerke','Floors'],['Sprungfelder','Jump pads']]},
+ {de:'Militärbunker mit Raumraster und Kommandoraum, begehbarem Dach und vier Wachtürmen mit Suchscheinwerfern.',en:'Military bunker with a grid of rooms and a command room, a walkable roof and four watchtowers with searchlights.',t:[['Draußen','Outdoor'],['Nacht','Night'],['Räume','Rooms']]},
+ {de:'Kathedrale mit Emporen, Säulengängen, bunten Glasfenstern, Altar und Orgelempore. Draußen ein Friedhof.',en:'Cathedral with galleries, colonnades, stained glass, an altar and an organ loft. A graveyard outside.',t:[['Stockwerke','Floors'],['Halle','Hall'],['Weit','Long']]},
+ {de:'Nachts über den Dächern: zehn Häuser, verbunden mit Planken und Rampen, Neonschilder und Gassen darunter.',en:'Rooftops at night: ten buildings linked by planks and ramps, neon signs and alleys below.',t:[['Draußen','Outdoor'],['Nacht','Night'],['Dächer','Rooftops']]},
  {de:'Grüne Straße in Dortmund mit Bäumen, Autos und Backsteinhäusern.',en:'Green street in Dortmund with trees, cars and brick houses.',t:[['Draußen','Outdoor'],['Tag','Day'],['Sprungfelder','Jump pads']]},
  {de:'Neon-Arena unter freiem Himmel mit Scheinwerfern und Feuerschalen.',en:'Open-air neon arena with spotlights and fire bowls.',t:[['Draußen','Outdoor'],['Nacht','Night'],['Sprungfelder','Jump pads']]},
  {de:'Nachts an der Feldherrnstraße vor dem Hafen Restaurant. Offen, mit Laternenlicht.',en:'Night at Feldherrnstraße outside the Hafen Restaurant. Open, lit by street lamps.',t:[['Draußen','Outdoor'],['Nacht','Night'],['Sprungfelder','Jump pads']]},
@@ -15,7 +15,9 @@ const MAPINFO=[
  {de:'Dortmunder Hauptbahnhof nach Satellitenbild: Bahnsteige auf dem Damm, Tunnel, Empfangshalle mit Glasbildern, Fußballmuseum, Weihnachtsmarkt. Züge fahren ein und ab.',en:'Dortmund main station from satellite view: platforms on the embankment, tunnel, hall with stained glass, football museum, Christmas market. Trains come and go.',t:[['Riesig','Huge'],['Echt','Real'],['Züge','Trains']]}];
 function mapPickInit(){
  const box=$('maps'),sel=$('mp');if(!box||!sel)return;
- let cur=+(()=>{try{return localStorage.hfMap}catch(e){}})()||0;if(!sel.options[cur])cur=0;sel.value=cur;
+ const ORDER=[11,10,9,8,7,6,0,1,2,3,4,5];   // neue große Karten zuerst, dann die Arenen
+ const opts=[...sel.options];opts.sort((a,b)=>{const ia=ORDER.indexOf(+a.value),ib=ORDER.indexOf(+b.value);return(ia<0?99:ia)-(ib<0?99:ib)});for(const o of opts)sel.appendChild(o);
+ const sv=(()=>{try{return localStorage.hfMap}catch(e){}})();let cur=sv!=null&&sv!==''?+sv:ORDER[0];if(!opts.some(o=>+o.value===cur))cur=ORDER[0];sel.value=cur;
  box.innerHTML='';
  for(const o of sel.options){const i=+o.value,inf=MAPINFO[i]||{de:'',en:'',t:[]},b=document.createElement('button');b.type='button';b.className='mapc'+(i===cur?' on':'');b.dataset.i=i;
   const nmDe=o.dataset.de||o.textContent,nmEn=o.dataset.en||nmDe,en=typeof LANG!='undefined'&&LANG=='en';

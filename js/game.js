@@ -208,16 +208,19 @@ function boom2(j){
  if(dm)for(const q of players){if(!q.on||!q.al)continue;const d=Math.hypot(q.x-j.x,q.y-j.y)+dz3(q);if(d<R)hitP(q,D*(1-d/R)*(q.i==j.o?.5:1),j.o)}
  ev(2);NJ.push({x:j.x,y:j.y,vx:0,vy:0,t:5,o:j.o,l:.35,zz:ML?(j.zz||0):undefined});
 }
+// Lava-Karte: Gegner laufen nicht freiwillig vom Boden in die Lava
+const lavaBad=(e,nx,ny)=>ML&&ML.LAVA&&!e.bird&&!ML.LAVA[(e.y|0)*N+(e.x|0)]&&ML.LAVA[(ny|0)*N+(nx|0)]&&mlGround(nx,ny,(e.z||0)+.18,.04)<.08;
 function move(e,ux,uy,s){
  if(e.sl>0)s*=.3;
  const b=Math.atan2(uy,ux);
  for(const k of[0,.7,-.7,1.4,-1.4]){const nx=e.x+Math.cos(b+k)*s,ny=e.y+Math.sin(b+k)*s;
   const ez=ML?(e.z||0)+.18:(e.z||0);   // Gegner klettern auf Mehrstockwerk-Karten auch ueber Kanten bis knapp ueber Kniehoehe
-  if(can(nx,ny,e.r*.8,ez,.72)){e.x=nx;e.y=ny;if(ML)e.z=mlGround(e.x,e.y,ez,.04);return}}
- if(ML){const ez=(e.z||0)+.18;for(const k of[0,1.57,-1.57]){const nx=e.x+Math.cos(b+k)*s,ny=e.y+Math.sin(b+k)*s;if(can(nx,ny,.13,ez,.72)){e.x=nx;e.y=ny;e.z=mlGround(e.x,e.y,ez,.04);return}}}   // klemmt an einer Ecke: mit kleinem Radius rausrutschen
+  if(can(nx,ny,e.r*.8,ez,.72)&&!lavaBad(e,nx,ny)){e.x=nx;e.y=ny;if(ML)e.z=mlGround(e.x,e.y,ez,.04);return}}
+ if(ML){const ez=(e.z||0)+.18;for(const k of[0,1.57,-1.57]){const nx=e.x+Math.cos(b+k)*s,ny=e.y+Math.sin(b+k)*s;if(can(nx,ny,.13,ez,.72)&&!lavaBad(e,nx,ny)){e.x=nx;e.y=ny;e.z=mlGround(e.x,e.y,ez,.04);return}}
+  if(!can(e.x,e.y,.13,ez,.72)){const q=Math.max(s,.09);for(const k of[0,.7,-.7,1.4,-1.4]){const nx=e.x+Math.cos(b+k)*q,ny=e.y+Math.sin(b+k)*q;if(can(nx,ny,.02,ez,.72)&&!lavaBad(e,nx,ny)){e.x=nx;e.y=ny;e.z=mlGround(e.x,e.y,ez,.04);return}}}}   // steckt schon mit dem Rand in etwas: Mittelpunkt frei genuegt   // klemmt an einer Ecke: mit kleinem Radius rausrutschen
 }
 function mk(t,at){if(t==90||t==91)return mkBird(t,at);const s=at||ESP[Math.random()*4|0];if(t>=20){const o=storyEnemy(t,s);o.id=++EID;E.push(o);return}const w=wave,T={0:[40+w*3,.35,1.7],1:[90+w*5,.45,3],9:[25+w*2,.3,4.6],10:[500+w*45,.6,1.3],19:[800+w*70,.62,1.5],13:[70+w*4,.4,3.6],14:[35+w*2,.32,4.4],15:[65+w*4,.34,1.9],16:[80+w*4,.36,2.1],17:[130+w*7,.4,2.4]}[t];
- E.push({id:++EID,x:s[0],y:s[1],t,hp:T[0]*dif,r:T[1],sp:T[2],fl:0,cd:1,dead:0,ph:Math.random()*6,mh:T[0]*dif})}
+ E.push({id:++EID,x:s[0],y:s[1],z:s[2]||0,t,hp:T[0]*dif,r:T[1],sp:T[2],fl:0,cd:1,dead:0,ph:Math.random()*6,mh:T[0]*dif})}
 function sim(dt){
  for(const p of players){if(!p.on)continue;p.cd-=dt;if(p.pb>0)p.pb-=dt;
   if(p.iv>0)p.iv-=dt;
@@ -249,7 +252,7 @@ function sim(dt){
   for(const p of players)if(p.on&&p.al){const d=Math.hypot(p.x-e.x,p.y-e.y)+(ML?Math.abs((p.z||0)-(e.z||0))*4:0);if(d<bd){bd=d;tp=p}}
   if(!tp)continue;
   const d2=Math.hypot(tp.x-e.x,tp.y-e.y)||1e-6;let ux=(tp.x-e.x)/d2,uy=(tp.y-e.y)/d2;const los=ML?mlLos(e.x,e.y,(e.z||0)+.6,tp.x,tp.y,(tp.z||0)+.6):cast(e.x,e.y,ux,uy).d>bd;const nJ=J.length;
-  if(ML&&(!los||Math.abs((tp.z||0)-(e.z||0))>.4)){const st=mlStep(e);if(st){ux=st[0];uy=st[1]}}   // Mehrstockwerk: Weg ueber Treppen
+  if(ML&&(!los||ML.LAVA||Math.abs((tp.z||0)-(e.z||0))>.4)){const st=mlStep(e);if(st){ux=st[0];uy=st[1]}}   // Mehrstockwerk: Weg ueber Treppen
   const ox=e.x,oy=e.y,pcd=e.cd;e.at=Math.max(0,(e.at||0)-dt);
   if(e.bird)birdAI(e,tp,bd,ux,uy,los,dt);
   else if(e.t>=20)storyAI(e,tp,bd,ux,uy,los,dt);
@@ -863,7 +866,7 @@ function drawSp(s,now){for(const _o of[0]){
    const br=.012*Math.sin(now*3+s.x*3),sq=1+br+.1*atk+(s.f?.05:0);
    const h=sz*T.s*sq*(.35+.65*gr)*(1-.74*fe),w=sz*T.s*T.w*(1+.08*atk)*(2-sq)*(1+.55*fe),cx=cxr+(s.f?Math.sin(now*90)*1.5:0),bot=gy-((s.z||0)-SZB)*sz,top=bot-h,ci=cxr|0,vis=ci>=0&&ci<VW&&Z[ci]>s.ty;
    if(vis){x.fillStyle='rgba(0,0,0,.36)';x.beginPath();x.ellipse(cxr,gy,Math.max(.5,w*.48*(1-Math.min(1,((s.z||0)-SZB)*.7))),Math.max(1,sz*.03),0,0,6.3);x.fill()}
-   const lv=nlv(Math.max(2,Math.min(8,(8/(1+s.ty*FOG))|0)),s.x,s.y),src=s.f?I.fl:dd>.25?I.sh[Math.max(2,lv-2)]:I.sh[lv];
+   const lv=nlv(Math.max(2,Math.min(8,(8/(1+s.ty*FOG))|0)),s.x,s.y),src=s.f?I.fl:dd>.25?I.sh[Math.max(2,lv-2)]:I.sh[Math.max(2,lv)];
    const sw=Math.sin(ph),bb=Math.abs(Math.cos(ph))*sz*.04*mv,lean=sw*h*.05*mv-atk*h*.05+(s.f?h*.04:0),stride=sz*.11*mv,SPL=.62,uh=h*SPL,lh=h*(1-SPL),sy=I.h*SPL;
    const x0=Math.max(0,(cx-w/2)|0),x1=Math.min(VW-1,(cx+w/2)|0);
    if(s.en&&!dd&&I.rd){const k=1.1+.03*Math.sin(now*9),aw=w*k,ah=h*k;x.globalAlpha=.4+.2*Math.sin(now*7);   // Wut-Aura der Bosse

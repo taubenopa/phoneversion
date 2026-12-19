@@ -145,13 +145,14 @@
   g.fillStyle='rgba(255,60,200,.08)';g.fillRect(0,h*.75,w,h*.25);return c})();
 
  // ======================= Karte bauen =======================
+ const MI=MAPS.length;
  MAPS.push({nm:'Taubenstudios',n:64,ml:1,bt:24,es:[],ps:[],jp:[],o:{sky:3,fog:.035,nt:.62,tint:'#a6a0d8'},lights:[],
  b(){
   let sd=777;const R2=()=>(sd=(sd*16807)%2147483647)/2147483647;   // fester Zufall: jeder Spieler baut dieselbe Karte
   const L=mlInit(4);for(const id in TEX)mlTex(+id,TEX[id][0],TEX[id][1]);
   L.TOPDEF=52;L.CEILDEF=81;L.ROOFT=59;L.EDGE=84;L.WALLTOP=34;L.amb=.3;
-  const ESPx=MAPS[MAPS.length-1].es,PS=MAPS[MAPS.length-1].ps;ESPx.length=0;PS.length=0;
-  const LG=MAPS[MAPS.length-1].lights;LG.length=0;
+  const ESPx=MAPS[MI].es,PS=MAPS[MI].ps;ESPx.length=0;PS.length=0;   // eigene Karte (nicht die zuletzt geladene!)
+  const LG=MAPS[MI].lights;LG.length=0;
   const NL=4,W=mlWall,P=mlPart,S=mlSlab,H=mlHole,F=mlFloor,C=mlCeil,CL=mlClear;
   const dc=(t,x,y,z,r)=>DECO.push({x,y,z:z||0,t,r:r||0});
   const glow=(x,y,z,r,c)=>LG.push([x,y,0,0,z,r||.5,c||'255,214,140']);
@@ -314,5 +315,5 @@
   // keine Autos auf Spawnpunkten
   const SPN=[...PS,...ESPx];DECO=DECO.filter(d=>!(d.t>=41&&d.t<=45&&SPN.some(p=>Math.hypot(p[0]-d.x,p[1]-d.y)<1.6&&Math.abs((p[2]||0)-(d.z||0))<.5)));
  }});
- const sel=document.getElementById('mp');if(sel){const o=document.createElement('option');o.value=MAPS.length-1;o.textContent='Taubenstudios';sel.appendChild(o)}
+ const sel=document.getElementById('mp');if(sel){const o=document.createElement('option');o.value=MI;o.textContent='Taubenstudios';sel.appendChild(o)}
 })();

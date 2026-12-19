@@ -17,10 +17,10 @@ Koop-Shooter (Raycaster) für den Browser. Koop und Deathmatch sind wie vorher, 
 
 | Level | Karte | Wellen | Boss | Song |
 |---|---|---|---|---|
-| 1 | Arena | 3 | Lil M | Fühle mich wie Chief Keef 2012 |
-| 2 | Ringlabyrinth | 6 | Drachenlord | Skrrr Skrrr |
-| 3 | Bunker | 9 | SehrJamal | 17 |
-| 4 | Kathedrale | 12 | Jermaine | Cracker |
+| 1 | Taubenstudios | 3 | Lil M | Fühle mich wie Chief Keef 2012 |
+| 2 | Taubenflughafen | 6 | Drachenlord | Skrrr Skrrr |
+| 3 | Hafen Grill | 9 | SehrJamal | 17 |
+| 4 | Dortmund Hbf | 12 | Jermaine | Cracker |
 | 5 | Präsidentenstraße | 15 | Raphael | ballack |
 | 6 | Ultimative Kampf Arena Bonn | 18 | Slimee Rebel | fur.jacket.swag.for.real |
 
@@ -212,6 +212,16 @@ Der Dortmunder Hauptbahnhof mit Umgebung, nach Satellitenbild nachgebaut (96 x 9
 - **Züge**: ICE, RE und S-Bahn fahren regelmäßig ein, halten 20 Sekunden und fahren weiter (mit Signalhorn). Wer auf dem Gleis steht, wird überrollt, Gegner auch. Vom Gleis kommt man nur mit Springen wieder auf den Bahnsteig.
 Code: `js/hbf.js`.
 
+## Arenen (neu gebaut)
+Die sechs alten Karten sind jetzt richtige Arenen mit Stockwerken (32 x 32 Felder). In der Kartenauswahl stehen zuerst die großen Karten (Hbf, Flughafen, Studios, Hafen Grill, Arena Bonn, Präsidentenstraße), danach die Arenen.
+- **Lagerhalle:** Hochregale, auf denen man laufen kann, Laufsteg rundherum mit zwei Treppen, Brücke quer durch, Glasbüro, Stapler, Sprungfelder.
+- **Ringlabyrinth:** Neon, zwei Mauerringe (der äußere ist oben begehbar), Turm in der Mitte mit Glaskabine und Brücke.
+- **Höllenhalle:** Lava auf dem Boden (macht Schaden), sicher sind nur die Steinwege, die neun Pfeiler und der Altar. Oben verbinden Steinbrücken die Pfeiler (hoch kommt man mit den Sprungfeldern). Gegner laufen nicht freiwillig in die Lava.
+- **Bunker:** Raumraster mit Kommandoraum, Dach über eine Rampe begehbar, vier Wachtürme mit Suchscheinwerfern, Sandsäcke, Container.
+- **Kathedrale:** Emporen in beiden Seitenschiffen mit Treppen, bunte Glasfenster, erhöhter Altar, Orgelempore, Friedhof vor dem Eingang.
+- **Dächer:** zehn Häuser, verbunden mit Planken und Rampen, Neonschilder, Gassen darunter.
+Code: `js/arenas.js`.
+
 ## Aufbau
 
 ```
@@ -233,6 +243,7 @@ js/sandbox.js         Sandbox-Modus (frei spielen, Gegner/Bosse spawnen, Unverwu
 js/mappick.js         Kartenauswahl mit Vorschaubildern (Bilder in assets/maps)
 js/touch.js           Handy-Steuerung (Stick, Knöpfe, Vollbild, Zielhilfe)
 js/hafen.js           Karte Hafen Grill (Nacht): Fassaden, Deko, Lichter, Nachthimmel
+js/arenas.js          Die sechs Arenen (Lagerhalle, Ringlabyrinth, Höllenhalle, Bunker, Kathedrale, Dächer)
 js/hbf.js             Karte Dortmund Hbf: Bahnhof, Tunnel, Empfangsgebäude, Umgebung, fahrende Züge
 js/airport.js         Karte Taubenflughafen: Terminal, Flugzeuge (auch das startende), Tower, Hangar, Parkplatz
 js/studio.js          Karte Taubenstudios: Studio, Parkhaus, Straße, 3D-Modelle (Mikros, Mischpult usw.)

@@ -3,10 +3,10 @@
 
 // ================= DATEN (hier kannst du alles anpassen) =================
 const LEVELS=[null,
- {map:0,nm:'ARENA',mus:'level1_chief_keef',song:'Fühle mich wie Chief Keef 2012'},
- {map:1,nm:'RINGLABYRINTH',mus:'level2_skrrr_skrrr',song:'Skrrr Skrrr'},
- {map:3,nm:'BUNKER',mus:'level3_17',song:'17'},
- {map:4,nm:'KATHEDRALE',mus:'level4_cracker',song:'Cracker'},
+ {map:9,nm:'TAUBENSTUDIOS',mus:'level1_chief_keef',song:'Fühle mich wie Chief Keef 2012'},
+ {map:10,nm:'TAUBENFLUGHAFEN',mus:'level2_skrrr_skrrr',song:'Skrrr Skrrr'},
+ {map:8,nm:'HAFEN GRILL',mus:'level3_17',song:'17'},
+ {map:11,nm:'DORTMUND HBF',mus:'level4_cracker',song:'Cracker'},
  {map:6,nm:'PRÄSIDENTENSTRASSE',mus:'level5_ballack',song:'ballack'},
  {map:7,nm:'ULTIMATIVE KAMPF ARENA BONN',mus:'level6_fur_jacket_swag',song:'fur.jacket.swag.for.real'}];
 const BOSS_HELPERS=false;           // true = Bosse rufen wieder Helfer dazu (deutlich schwerer)
@@ -38,16 +38,16 @@ const DLG={
   'Passwort raten, Fake-Mails, meine Leute auf euch hetzen... mir ist jedes Mittel recht.',
   'Sechs Level, sechs Bosse. Ganz am Ende warte ich selbst: in der Ultimativen Kampf Arena Bonn.',
   'Ihr kriegt eine Pistole. Mehr nicht. Viel Glück - ihr werdet es brauchen.'],
- 1:['Lil M in der Arena umgehauen? Okay. Anfängerglück.',
+ 1:['Lil M im Taubenstudio umgehauen? Okay. Anfängerglück.',
   'Während ihr da rumgeballert habt, hab ich schon dreimal "Passwort vergessen" bei LIFESTYLECRAZY gedrückt.',
-  'Im Ringlabyrinth wartet der Drachenlord. {n} Wellen. Verlauft euch nicht.'],
- 2:['Durchs Ringlabyrinth gekommen... Respekt. Da verlauf ich mich selber jedes Mal.',
+  'Am Flughafen wartet der Drachenlord. {n} Wellen. Verpasst euren Flug nicht.'],
+ 2:['Den Flughafen überlebt... Respekt. Da verlauf ich mich selber jedes Mal.',
   'Egal. Ich hab dem Insta-Support geschrieben, dass der Account mir gehört. Mit ganz vielen Ausrufezeichen!!!',
-  'Nächster Halt: der Bunker. {n} Wellen. SehrJamal lässt da keinen wieder raus.'],
- 3:['Den Bunker habt ihr auch geknackt?! SehrJamal, du hattest EINE Aufgabe!',
+  'Nächster Halt: der Hafen Grill. {n} Wellen. SehrJamal lässt da keinen wieder raus.'],
+ 3:['Den Hafen Grill habt ihr auch geknackt?! SehrJamal, du hattest EINE Aufgabe!',
   'Macht nichts. Ich hab 5.000 Bots gekauft, die melden LIFESTYLECRAZY jetzt rund um die Uhr.',
-  'In der Kathedrale wartet Jermaine. {n} Wellen. Betet schon mal.'],
- 4:['Jermaine ist in der Kathedrale gefallen... langsam nervt ihr richtig.',
+  'Am Dortmunder Hauptbahnhof wartet Jermaine. {n} Wellen. Passt auf die Züge auf.'],
+ 4:['Jermaine ist am Hauptbahnhof gefallen... langsam nervt ihr richtig.',
   'Ich hab jetzt einen Fake-Account gemacht: LIFESTYLECRAZYY mit zwei Y. Merkt keiner. Die Follower kommen schon rüber.',
   'Kommt in die Präsidentenstraße. Raphael wartet zwischen den Bäumen. {n} Wellen - das schafft ihr nie.'],
  5:['Raphael?! In der Präsidentenstraße?! Vor allen Nachbarn?!',
@@ -90,7 +90,9 @@ function setPh(p){SS.ph=p;SS.t=0;SS.cf=0;SS.dl=0}
 function storyAmmo(p){for(let w=2;w<WP.length;w++)if(p.lo>>w&1)p.am[w]=Math.max(p.am[w]||0,Math.ceil(MX[w]*.4))}
 function startLevel(){
  const s=SS;loadMap(LEVELS[s.lv].map);E=[];J=[];PK=[];NJ=[];s.wm=s.lv*WAVES_PER_LEVEL;s.wv=Math.min(s.wm,Math.max(0,s.ck-1));wave=s.wv;s.boss=0;toSpawn=0;spawnT=0;waitT=2.5;s.lives=Math.max(startLives(),s.lives);
- for(const p of players){p.x=SP[p.i][0];p.y=SP[p.i][1];p.a=A0[p.i];p.rc++;p.al=true;p.hp=100;p.ar=0;p.iv=2;p.lo=s.lo;storyAmmo(p)}
+ const MP=MAPS[cur],S0=MP.ps&&MP.ps.length?MP.ps[0]:null;   // große Karten: alle starten zusammen am ersten Spawnpunkt
+ for(const p of players){if(S0){const o=[[0,0],[.7,0],[0,.7],[.7,.7]][p.i];let x0=S0[0]+o[0],y0=S0[1]+o[1];if(!can(x0,y0,.3,S0[2]||0)){x0=S0[0];y0=S0[1]}p.x=x0;p.y=y0;p.z=S0[2]||0}else{p.x=SP[p.i][0];p.y=SP[p.i][1];p.z=0}p.a=A0[p.i];p.rc++;p.al=true;p.hp=100;p.ar=0;p.iv=2;p.lo=s.lo;storyAmmo(p)}
+ if(S0&&players[0]===me){me.z=players[0].z}
  flow();saveGame();setPh('play');
 }
 function openCase(){
@@ -129,7 +131,11 @@ function storyWaves(dt,np){
   if(s.wv<s.wm){s.wv++;wave=s.wv;for(const p of players)if(p.on&&p.al)p.hp=Math.min(100,p.hp+25);for(const p of players)if(p.on)for(let w=2;w<WP.length;w++)if(p.lo>>w&1)p.am[w]=Math.max(p.am[w]||0,w==6?1:Math.ceil(MX[w]*.25));if((s.wv-1)%WAVES_PER_LEVEL==0){s.ck=s.wv;saveGame()}toSpawn=2+Math.ceil(s.lv/2)+Math.min(4,s.wv/5|0)+np;waitT=2.5}
   else if(!s.boss){s.boss=1;s.ck=s.wm+1;saveGame();E=[];J=J.filter(j=>j.o>=0);for(const p of players)if(p.on&&p.al){p.hp=100;p.ar=Math.max(p.ar,50)}mk(29+s.lv,farSpawn());ev(5);waitT=2.5}}}
 }
-function farSpawn(){const L=ESP.filter(q=>players.every(p=>!p.on||!p.al||Math.hypot(p.x-q[0],p.y-q[1])>5));const P=L.length?L:ESP;return P[Math.random()*P.length|0]}
+function farSpawn(){const L=ESP.filter(q=>players.every(p=>!p.on||!p.al||Math.hypot(p.x-q[0],p.y-q[1])>5));
+ if(ML){   // große Karten: Gegner nicht am anderen Ende der Welt spawnen, sondern 6-26 Felder entfernt
+  const nd=q=>{let d=1e9;for(const p of players)if(p.on&&p.al)d=Math.min(d,Math.hypot(p.x-q[0],p.y-q[1])+Math.abs((p.z||0)-(q[2]||0))*4);return d};
+  const M=L.filter(q=>nd(q)<26);if(M.length)return M[Math.random()*M.length|0];const S2=(L.length?L:ESP).slice().sort((a,b)=>nd(a)-nd(b));return S2[Math.random()*Math.min(3,S2.length)|0]}
+ const P=L.length?L:ESP;return P[Math.random()*P.length|0]}
 function storySpawn(){
  const s=SS;if(spawnT>0||E.length>=4+s.lv+nPl())return;
  const L=[20,21];if(s.lv>1||s.wv>=3)L.push(22);if(s.lv>=3)L.push(20,22);
@@ -139,8 +145,9 @@ function storyEnemy(t,at){
  const L=LV(),np=players.filter(p=>p.on).length;let hp,r,sp;
  if(t>=30){const c=BOSS[t-29];hp=story?c.hp*(1+.3*(np-1)):(c.hp*1.3+wave*45)*(1+.3*(np-1));r=.6;sp=c.sp}
  else{const k=story?1+(L-1)*.28+SS.wv*.012:1+wave*.07,T={20:[26,.3,2.5+L*.12],21:[60,.42,1.6+L*.07],22:[36,.34,2+L*.08]}[t];hp=T[0]*k;r=T[1];sp=T[2]}
- let ex=at[0]+(Math.random()-.5)*.8,ey=at[1]+(Math.random()-.5)*.8;if(!can(ex,ey,.5)){ex=at[0];ey=at[1]}
- return{x:ex,y:ey,t,hp:hp*dif,mh:hp*dif,r,sp,fl:0,cd:1,dead:0,ph:Math.random()*6};
+ const z0=at[2]||0;let ex=at[0]+(Math.random()-.5)*.8,ey=at[1]+(Math.random()-.5)*.8;
+ if(!can(ex,ey,.4,z0)){ex=at[0];ey=at[1];if(!can(ex,ey,.4,z0))for(let k=0;k<24;k++){const a=k*.785,d=.35+(k>>3)*.4,qx=at[0]+Math.cos(a)*d,qy=at[1]+Math.sin(a)*d;if(can(qx,qy,.4,z0)){ex=qx;ey=qy;break}}}   // nicht in Zaun oder Auto spawnen
+ return{x:ex,y:ey,z:z0,t,hp:hp*dif,mh:hp*dif,r,sp,fl:0,cd:1,dead:0,ph:Math.random()*6};
 }
 function storyKill(e){
  SS.kills++;
@@ -154,21 +161,24 @@ let FD=new Int16Array(N*N);const D4=[[1,0],[-1,0],[0,1],[0,-1]];
 function flow(){
  if(typeof ML!='undefined'&&ML)return mlFlow();
  if(FD.length!==N*N)FD=new Int16Array(N*N);FD.fill(-1);const q=[];
+ if(flow.mp!==cur||!flow.ob||flow.ob.length!==N*N){flow.mp=cur;flow.ob=new Uint8Array(N*N);if(typeof objHit=='function')for(let c=0;c<N*N;c++)if(objHit(c%N+.5,(c/N|0)+.5,.25,0))flow.ob[c]=1}   // Feld mit Deko-Objekt (Auto, Tisch ...) meiden
  for(const p of players)if(p.on&&p.al){const c=(p.y|0)*N+(p.x|0);if(FD[c]<0){FD[c]=0;q.push(c)}}
- for(let h=0;h<q.length;h++){const c=q[h],cx=c%N,cy=c/N|0;for(const d of D4){const nx=cx+d[0],ny=cy+d[1];if(nx<0||ny<0||nx>=N||ny>=N)continue;const n=ny*N+nx;if(FD[n]>=0||G[n]||B[n])continue;FD[n]=FD[c]+1;q.push(n)}}
+ for(let h=0;h<q.length;h++){const c=q[h],cx=c%N,cy=c/N|0;for(const d of D4){const nx=cx+d[0],ny=cy+d[1];if(nx<0||ny<0||nx>=N||ny>=N)continue;const n=ny*N+nx;if(FD[n]>=0||G[n]||B[n]||flow.ob[n])continue;if(typeof objHit=='function'&&objHit((cx+nx)/2+.5,(cy+ny)/2+.5,.2,0))continue;FD[n]=FD[c]+1;q.push(n)}}
 }
 function chase(e,ux,uy,los,s){
- if(!los&&!ML){const cx=e.x|0,cy=e.y|0;let bd=FD[cy*N+cx]<0?1e9:FD[cy*N+cx],bx=0,by=0,f=0;
+ const px=e.x,py=e.y;   // klemmt der Gegner trotz Sicht fest (Zaun, Auto)? dann dem Weg-Feld folgen
+ if((!los||(e.stk||0)>.35)&&!ML){const cx=e.x|0,cy=e.y|0;let bd=FD[cy*N+cx]<0?1e9:FD[cy*N+cx],bx=0,by=0,f=0;
   for(const d of D4){const n=(cy+d[1])*N+cx+d[0],v=FD[n];if(v>=0&&v<bd){bd=v;bx=cx+d[0]+.5-e.x;by=cy+d[1]+.5-e.y;f=1}}
   if(f){const l=Math.hypot(bx,by)||1;ux=bx/l;uy=by/l}}
  move(e,ux,uy,s);
+ if(Math.hypot(e.x-px,e.y-py)<s*.3)e.stk=Math.min(3,(e.stk||0)+dt);else e.stk=Math.max(0,(e.stk||0)-dt*.5);
 }
 const shot=(e,ux,uy,k,v,t,d,l)=>{const c=Math.cos(k),s=Math.sin(k);J.push({x:e.x,y:e.y,vx:(ux*c-uy*s)*v,vy:(ux*s+uy*c)*v,t,o:-1,l:l||4,d})};
 // ----- Gegner-KI -----
 function storyAI(e,tp,bd,ux,uy,los,dt){
  const L=LV();
  if(e.t==20){ // Messer-Typ: rennt im Zickzack, sticht zu
-  if(bd>.9){if(los){const z=Math.sin(e.ph*.6)*.7,c=Math.cos(z),s=Math.sin(z);move(e,ux*c-uy*s,ux*s+uy*c,e.sp*dt)}else chase(e,ux,uy,los,e.sp*dt)}
+  if(bd>.9){if(los&&!(ML&&(ML.LAVA||Math.abs((tp.z||0)-(e.z||0))>.4))){const z=Math.sin(e.ph*.6)*.7,c=Math.cos(z),s=Math.sin(z);move(e,ux*c-uy*s,ux*s+uy*c,e.sp*dt)}else chase(e,ux,uy,los,e.sp*dt)}
   else if(e.cd<=0){hurtP(tp,5+L);e.cd=.8}
   return}
  if(e.t==21){ // Becher-Typ: zaeh, wirft seinen Becher
@@ -194,7 +204,7 @@ function storyAI(e,tp,bd,ux,uy,los,dt){
  if(los&&e.cd<=0){for(const k of c.fan)shot(e,ux,uy,k,c.pt==29?3.4:5+L*.25,c.pt||2,7+L*1.2,c.pt==29?6:4);e.cd=c.fcd*q;ev(4)}
  if(c.dash){e.t2=(e.t2===undefined?c.dash.cd:e.t2)-dt;if(e.t2<=0&&los&&bd>2.5){e.dash=.75;e.dx=ux;e.dy=uy;e.dh=0;e.t2=c.dash.cd*q;e.at=.3;ev(5)}}
  if(c.bomb){e.t3=(e.t3===undefined?c.bomb.cd:e.t3)-dt;if(e.t3<=0&&los&&bd<14){J.push({x:e.x,y:e.y,vx:ux*7,vy:uy*7,t:24,o:-1,l:Math.max(.25,bd/7),d:c.bomb.d});e.t3=c.bomb.cd*q}}
- if(c.tele){e.t4=(e.t4===undefined?c.tele:e.t4)-dt;if(e.t4<=0){const p=farSpawn();NJ.push({x:e.x,y:e.y,vx:0,vy:0,t:5,o:-1,l:.3});e.x=p[0];e.y=p[1];e.t4=c.tele*q;ev(5)}}
+ if(c.tele){e.t4=(e.t4===undefined?c.tele:e.t4)-dt;if(e.t4<=0){const p=farSpawn();NJ.push({x:e.x,y:e.y,vx:0,vy:0,t:5,o:-1,l:.3});e.x=p[0];e.y=p[1];e.z=p[2]||0;e.t4=c.tele*q;ev(5)}}
  if(c.spiral&&e.en){e.t5=(e.t5||0)-dt;if(e.t5<=0){e.sa=(e.sa||0)+.42;for(const a of[e.sa,e.sa+3.1416])J.push({x:e.x,y:e.y,vx:Math.cos(a)*5,vy:Math.sin(a)*5,t:23,o:-1,l:4,d:9});e.t5=e.hp<e.mh*.2?.16:.24}}
 }
 
