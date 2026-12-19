@@ -539,10 +539,11 @@ function local(){
  if((TOUCH||GP.pad)&&(me.f||me.ads)&&P.al)vAssist(dt);   // Handy/Controller: Hoehe sanft auf Gegner im Fadenkreuz ziehen
  const f=(ky[KB.fw]||ky.ArrowUp?1:0)-(ky[KB.bk]||ky.ArrowDown?1:0)+GP.f+TC.f,sd=(ky[KB.rt]?1:0)-(ky[KB.lf]?1:0)+GP.s+TC.s,c=Math.cos(me.a),s=Math.sin(me.a);
  let vx=c*f-s*sd,vy=s*f+c*sd;const l=Math.hypot(vx,vy);if(l>1){vx/=l;vy/=l}
- const V=(ky[KB.run]||GP.run||TC.run?5:3.4)*(P.ua>0&&P.uk==4?1.45:1)*(me.ads&&me.w?.62:1);bob+=l>0&&!(me.z>0)?dt*(V>4?13:9):0;const cx2=me.pad&&me.z>0?me.pad.x:0,cy2=me.pad&&me.z>0?me.pad.y:0,nx=me.x+(vx*V+cx2)*dt,ny=me.y+(vy*V+cy2)*dt;const mz=me.z||0;if(can(nx,me.y,.25,mz))me.x=nx;if(can(me.x,ny,.25,mz))me.y=ny;
+ const V=(ky[KB.run]||GP.run||TC.run?5:3.4)*(P.ua>0&&P.uk==4?1.45:1)*(me.ads&&me.w?.62:1);bob+=l>0&&!(me.z>0)?dt*(V>4?13:9):0;const cx2=me.pad&&me.z>0?me.pad.x:0,cy2=me.pad&&me.z>0?me.pad.y:0,nx=me.x+(vx*V+cx2)*dt,ny=me.y+(vy*V+cy2)*dt;const mz=me.z||0,fr=can(me.x,me.y,.25,mz);if(can(nx,me.y,.25,mz)||(!fr&&can(nx,me.y,.1,mz,.6)))me.x=nx;if(can(me.x,ny,.25,mz)||(!fr&&can(me.x,ny,.1,mz,.6)))me.y=ny;
+ if(l>0&&me.x===nx-(vx*V+cx2)*dt&&me.y===ny-(vy*V+cy2)*dt){const ox=me.x,oy=me.y;for(const r of[.6,-.6,1.15,-1.15]){const c3=Math.cos(r),s3=Math.sin(r),qx=ox+(vx*c3-vy*s3)*V*dt*.8,qy=oy+(vx*s3+vy*c3)*V*dt*.8;if(can(qx,qy,.25,mz)){me.x=qx;me.y=qy;break}}}   // Rutschhilfe an Ecken und Kanten
  // Springen (Leertaste / A): ueber Geschosse am Boden kommt man so drueber
  const gz=groundAt(me.x,me.y,me.z||0),onG=!(me.vz>0)&&(me.z||0)<=gz+.001;   // steht auf Strasse oder Dach
- if(onG&&gz>(me.z||0))me.z=gz;   // Stufe hoch
+ if(onG&&gz>(me.z||0)&&(!ML||can(me.x,me.y,.25,gz)||!can(me.x,me.y,.25,me.z||0)))me.z=gz;   // Stufe hoch (nur wenn der Kopf oben Platz hat: sonst klemmt man an Treppenecken unter der Decke fest)
  const pk=ML?(onG?mlPadAt(me.x,me.y,me.z||0):0):(OUT&&!(me.z>0)&&!(me.vz>0)&&FG[(me.y|0)*N+(me.x|0)]==8?1:0);
  if(pk){const pv=pk>2?8.4:pk>1?6.2:3.4;me.vz=pk>2?8.6:pk>1?7.2:5.6;me.pad={x:Math.cos(me.a)*pv,y:Math.sin(me.a)*pv};shk=Math.max(shk,1.5);tone(160,900,.4,'sawtooth',.12);tone(320,1500,.35,'triangle',.1);nz(.3,'highpass',1200,4000,.1)}   // Sprungfeld
  if((ky[KB.jump]||GP.jump||TC.jump)&&onG){me.vz=3.1;tone(200,340,.1,'triangle',.07)}
