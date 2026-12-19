@@ -821,7 +821,7 @@ function render(){
   if(f.hn==null)f.hn=e.hn|0;else if((e.hn|0)>f.hn){f.hn=e.hn|0;if(!attractOn)goreHit(e,q,f,now)}
   if(e.dead){if(!f.d){f.d=1;if(!attractOn)goreDeath(e,q,now)}return}
   const hk=f.ht?Math.max(0,1-(now-f.ht)/.16):0,hx=hk?Math.cos(f.ha)*hk*.12:0,hy=hk?Math.sin(f.ha)*hk*.12:0;
-  sp.push({x:q.x+hx,y:q.y+hy,z:e.z||0,t:e.t,sn:e.sn>0,br:e.br>0,sl:e.sl>0,bl:e.bl>0,f:e.fl>0,ph:e.ph||0,mv:e.mv,at:e.at||0,dd:e.dd||0,en:e.en,age:now-f.b})});
+  sp.push({x:q.x+hx,y:q.y+hy,z:e.z||0,t:e.t,sn:e.sn>0,br:e.br>0,sl:e.sl>0,bl:e.bl>0,f:e.fl>0,ph:e.ph||0,mv:e.mv,at:e.at||0,dd:e.dd||0,en:e.en,age:now-f.b,id:e.id})});
  S.j.forEach(j=>{sp.push({x:j.x,y:j.y,t:j.t,l:j.l,z:j.fz||j.zz||0});if(j.t==92){poopFx(j);return}
   if(j.t==5){const k='x'+j.x.toFixed(1)+j.y.toFixed(1);if(!FXS[k]){puff(j.x,j.y,.45,26,['#fd6','#f80','#fff','#555'],3.4,{s:.04});puff(j.x,j.y,.3,10,['#444','#666'],1,{g:-1.2,l:.9,m:.9,s:.09})}(FXS[k]=FXS[k]||{}).u=frameN;return}
   const tr=TRL[j.t];if(tr&&Math.random()<tr[0]*dt*60)WPT.push({x:j.x,y:j.y,z:(tr[3]||.42)+(j.zz||0),vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,vz:tr[4]||.2,g:tr[5]||0,l:tr[2],m:tr[2],c:tr[1][Math.random()*tr[1].length|0],s:tr[6]||.035})});
@@ -829,7 +829,7 @@ function render(){
  for(const d of DECO)sp.push(d);
  S.p.forEach(p=>{if(S.dm&&p.on&&p.i!=id&&!p.al&&GORE.al&&GORE.al[p.i]){GORE.al[p.i]=0;deathSnd(p.x,p.y,'back',0,0)}if(!(p.on&&p.al&&p.i!=id))return;const q=smo('p'+p.i,p);if(S.dm)goreP(p,q);const a=PAN[p.i]||(PAN[p.i]={x:q.x,y:q.y,ph:0,t:0});
   const d=Math.hypot(q.x-a.x,q.y-a.y);a.x=q.x;a.y=q.y;a.ph+=d*4;if(d>.0015)a.t=.15;else a.t-=dt;
-  sp.push({x:q.x,y:q.y,z:p.z||0,t:IMG['c'+p.ch]?'c'+p.ch:8,pl:1,c:PC[p.i],ph:a.ph,mv:a.t>0?1:0,at:0,dd:0,f:0,i:p.i,n:p.nm||'P'+(p.i+1)})});
+  sp.push({x:q.x,y:q.y,z:p.z||0,t:IMG['c'+p.ch]?'c'+p.ch:8,pl:1,c:PC[p.i],ph:a.ph,mv:a.t>0?1:0,at:0,dd:0,f:0,i:p.i,n:p.nm||'P'+(p.i+1),w:p.w,a:p.a,pt:p.pt,fi:p.f})});
  ultRender(sp,now);goreSprites(sp,now);
  for(const q of JP)if(Math.random()<.7)WPT.push({x:q[0]+.15+Math.random()*.7,y:q[1]+.15+Math.random()*.7,z:q[2]||0,vx:0,vy:0,vz:1.2+Math.random()*1.2,g:-.5,l:.7,m:.7,c:Math.random()<.3?'#fff':'#3df4ff',s:.035});
  for(let i=WPT.length-1;i>=0;i--){const q=WPT[i];q.l-=dt;if(q.l<=0){WPT.splice(i,1);continue}q.x+=q.vx*dt;q.y+=q.vy*dt;q.vz-=q.g*dt;q.z+=q.vz*dt;const qf=ML?mlGroundPt(q.x,q.y,q.z+.02):0;if(q.z<qf){q.z=qf;if(q.bl)bloodLand(q);q.vz*=-.3;q.vx*=.5;q.vy*=.5}sp.push({x:q.x,y:q.y,t:'P',q})}
@@ -862,6 +862,7 @@ function drawSp(s,now){for(const _o of[0]){
   if(T.dec){if(s.o&&(GQ>0||T.m3)&&typeof drawObj=="function"&&drawObj(s))continue;drawDeco(s,T,sz,gy);continue}
   if(T.fx){drawFx(s,T,sz,cxr,gy,now);continue}
   if(T.img){
+   if(typeof drawFig=='function'&&drawFig(s,now,sz,cxr,gy))continue;
    const I=IMG[s.t];if(!I)continue;
    const dd=s.dd||0,fa=Math.min(1,dd/.6),fe=fa*fa*(3-2*fa),mv=s.mv&&!dd?1:0,atk=Math.min(1,s.at/.3),ph=s.ph,gr=Math.min(1,(s.age==null?1:s.age)/.35);
    const br=.012*Math.sin(now*3+s.x*3),sq=1+br+.1*atk+(s.f?.05:0);
@@ -901,7 +902,7 @@ function mlSprite(s,now){
  SZB=stand?(s.z||0):0;const gy=HZ+(EY-SZB)*sz;let w,h,dep=.3;
  if(s.o){const o=s.o;if(o.vx==null&&o.M){let m=0;for(const f of o.M)for(const p of f.v){const q=Math.hypot(p[0]-o.x,p[1]-o.y);if(q>m)m=q}o.vx=m}const ext=Math.max(o.vx||0,o.rr||Math.hypot(o.hl||.5,o.hw||.5));w=sz*ext*2.6+4;h=sz*((o.h||1)+.4);dep=ext+.15}
  else if(s.t==='C'||s.t==='G'){w=sz*1.8+4;h=sz*1.6}
- else{const ss=T?T.s:1,ww=T?(T.w||1):1;h=sz*(ss+((T&&T.z)||0)+.5)*1.35;w=Math.max(sz*ss*ww*1.9,sz*.8)+4}
+ else{const ss=T?T.s:1,ww=T?(T.w||1):1;h=sz*(ss+((T&&T.z)||0)+.5)*1.35;w=Math.max(sz*ss*ww*1.9,sz*(T&&T.img?1.7:.8))+4}
  const top=gy-((s.z||0)-SZB)*sz-h,bot=gy+sz*.25;
  x.save();if(!mlClip(cxr-w/2,cxr+w/2,top,bot,s.ty-dep)){x.restore();SZB=0;return}x.clip();try{drawSp(s,now)}finally{x.restore();SZB=0}}
 // Nacht: Welt blaeulich abdunkeln, dann Lichthoefe der Lampen und Schilder addieren

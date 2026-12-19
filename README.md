@@ -240,6 +240,13 @@ Die Präsidentenstraße in Dortmund, nach Satellitenbild und Straßenansicht nac
 - **Nr. 7 ist begehbar:** Treppenhaus mit echten Fenstern bis in den 4. Stock. Dort ist die leergeräumte Wohnung mit dem Klingelschild „Hoppek“ (ein paar Umzugskartons, Matratze, Leiter, Kühlschrank) mit Blick auf die Kaiserstraße und die Gasse.
 Code: `js/praesi.js`.
 
+## 3D-Figuren
+Gegner, Story-Bosse und Mitspieler sind 3D-Pixelfiguren aus ihren Sprites (`js/figures.js`, Teile in `js/figdata.js`, erzeugt mit `tools/vox_seg.py`).
+- Jede Figur besteht aus Kopf, Rumpf, Armen und Beinen. Vorne und hinten zeigen das Originalbild, die Seiten die Umrisspixel, der Hinterkopf die Haarfarbe.
+- Beim Laufen schwingen Beine und Arme, die Figur dreht sich in Laufrichtung. Beim Angriff gehen die Arme hoch, wütende Bosse leuchten rot.
+- Mitspieler halten ihre aktuelle Waffe mit beiden Händen nach vorn (Pistole, Gewehr, Raketenwerfer, Minigun ...), beim Schießen blitzt das Mündungsfeuer.
+- Weit entfernte Figuren bleiben flache Sprites (Handy-Leistung). Mehrkosten mit 12 Gegnern in der Nähe: etwa 1 ms pro Bild.
+
 ## Aufbau
 
 ```
@@ -261,6 +268,8 @@ js/sandbox.js         Sandbox-Modus (frei spielen, Gegner/Bosse spawnen, Unverwu
 js/mappick.js         Kartenauswahl mit Vorschaubildern (Bilder in assets/maps)
 js/touch.js           Handy-Steuerung (Stick, Knöpfe, Vollbild, Zielhilfe)
 js/hafen.js           Karte Hafen Grill (Nacht): Fassaden, Deko, Lichter, Nachthimmel
+js/figures.js         3D-Pixelfiguren (Gegner, Bosse, Mitspieler) mit Lauf-Animation und Waffen
+js/figdata.js         Körperteile je Sprite (automatisch erzeugt)
 js/praesi.js          Karte Präsidentenstraße: Straßenzug, Nr. 7 mit Treppenhaus, Verkehr auf der Kaiserstraße
 js/bonn.js            Karte Ultimative Kampf Arena Bonn: Stadion, Pyro-Show, Partyschiff
 js/arenas.js          Die sechs Arenen (Lagerhalle, Ringlabyrinth, Höllenhalle, Bunker, Kathedrale, Dächer)

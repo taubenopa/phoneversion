@@ -1,0 +1,140 @@
+// TAUBENGAME - Figuren als 3D-Pixelmodelle (Gegner, Bosse, Mitspieler)
+// Jede Figur wird aus ihrem Pixel-Sprite gebaut: Kopf, Rumpf, Arme und Beine sind Quader, deren Vorder- und
+// Rückseite das Originalbild zeigen (Seiten = Randpixel gestreckt). Beine und Arme schwingen beim Laufen,
+// Angriff hebt die Arme, beim Tod kippt die Figur um. Mitspieler halten ihre aktuelle Waffe.
+// Weit entfernte Figuren bleiben flache Sprites (spart Leistung auf dem Handy).
+(function(){
+ const FS={};          // Zustand je Figur (Blickrichtung)
+ const BH={};          // Rückseite des Kopfes (Haarfarbe) je Bild und Helligkeit
+ const DEPTH={head:.85,torso:.55,arm:1,leg:.9};
+ const lerpA=(a,b,t)=>{let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*t};
+ // Waffen als einfache Klötze: [Länge, Dicke, Farbe, Extra]
+ const GUN=w=>{if(w==null||w==0)return null;
+  if([1,8,11,17].includes(w))return[.17,.05,[40,40,44]];
+  if([2,18].includes(w))return[.42,.055,[90,60,40],'pump'];
+  if([4,10,26,28,29].includes(w))return[.46,.08,[60,80,50],'tube'];
+  if([5,6,22].includes(w))return[.34,.07,[60,70,90],'glow'];
+  if([9,23].includes(w))return[.4,.06,[110,110,116],'tank'];
+  if(w==16)return[.46,.085,[50,50,54],'mini'];
+  if(w==15)return[.3,.05,[110,80,50],'bow'];
+  if(w==24||w==30)return[.16,.04,[180,180,190]];
+  if(w==25)return[.14,.05,[60,140,60],'bottle'];
+  if(w==27)return[.55,.04,[150,150,156]];
+  if(w==7||w==12||w==20)return[.55,.05,[45,48,44],'scope'];
+  return[.38,.055,[44,44,48]]};
+ // Hilfsbilder je Sprite und Helligkeit: Hinterkopf in Haarfarbe, Seiten/Oberseiten aus den Umrisspixeln
+ const PD={};
+ function pdata(n,src,lv){const k=n+':'+lv;if(PD[k])return PD[k];let d=null;try{const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const g=c.getContext('2d');g.drawImage(src,0,0);d=g.getImageData(0,0,c.width,c.height)}catch(e){}return PD[k]=d}
+ const AUX={};
+ function aux(n,D,src,lv,pi,kind){const key=n+':'+lv+':'+pi+':'+kind;if(AUX[key]!==undefined)return AUX[key];const d=pdata(n,src,lv);if(!d)return AUX[key]=null;
+  const P=D.parts[pi],r=P.r,w=d.width,a=d.data,px=(x,y)=>(y*w+x)*4,op=i=>a[i+3]>40;
+  const cw=kind=='L'||kind=='R'?1:kind=='bh'?w:r[2]-r[0],ch=kind=='T'?1:kind=='bh'?d.height:r[3]-r[1];
+  const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d'),o=g.createImageData(cw,ch),b=o.data;
+  const put=(j,i)=>{b[j]=a[i];b[j+1]=a[i+1];b[j+2]=a[i+2];b[j+3]=255};
+  if(kind=='L'||kind=='R'){let last=-1;for(let y=r[1];y<r[3];y++){let f=-1;if(kind=='L'){for(let x=r[0];x<r[2];x++)if(op(px(x,y))){f=px(Math.min(r[2]-1,x+1),y);if(!op(f))f=px(x,y);break}}else{for(let x=r[2]-1;x>=r[0];x--)if(op(px(x,y))){f=px(Math.max(r[0],x-1),y);if(!op(f))f=px(x,y);break}}
+    if(f<0)f=last;if(f>=0){put((y-r[1])*4,f);last=f}}}
+  else if(kind=='T'){for(let x=r[0];x<r[2];x++){for(let y=r[1];y<r[3];y++)if(op(px(x,y))){put((x-r[0])*4,px(x,Math.min(r[3]-1,y+1)));break}}}
+  else if(kind=='bh'){   // Hinterkopf: Haarfarbe = Mittel der oberen Kopfzeilen, Rand dunkler
+   let R=0,G=0,B=0,nn=0;const yH=r[1]+Math.max(2,((r[3]-r[1])*.3)|0);for(let y=r[1];y<yH;y++)for(let x=r[0];x<r[2];x++){const i=px(x,y);if(op(i)){R+=a[i];G+=a[i+1];B+=a[i+2];nn++}}
+   if(nn){R/=nn;G/=nn;B/=nn}for(let y=r[1];y<r[3];y++)for(let x=r[0];x<r[2];x++){const i=px(x,y);if(!op(i))continue;const edge=!op(px(Math.max(0,x-1),y))||!op(px(Math.min(w-1,x+1),y))||!op(px(x,Math.max(0,y-1)));const q=edge?.6:.92+.08*(((x*7+y*13)%5)/5);const j=i;b[j]=R*q;b[j+1]=G*q;b[j+2]=B*q;b[j+3]=255}}
+  g.putImageData(o,0,0);return AUX[key]=c}
+ // Dreieck mit Bildausschnitt (affine Abbildung)
+ function tri(img,s0,s1,s2,d0,d1,d2){
+  const du1=s1[0]-s0[0],dv1=s1[1]-s0[1],du2=s2[0]-s0[0],dv2=s2[1]-s0[1],den=du1*dv2-du2*dv1;if(Math.abs(den)<1e-9)return;
+  const x1=d1[0]-d0[0],y1=d1[1]-d0[1],x2=d2[0]-d0[0],y2=d2[1]-d0[1];
+  const a=(x1*dv2-x2*dv1)/den,b=(y1*dv2-y2*dv1)/den,c=(x2*du1-x1*du2)/den,d=(y2*du1-y1*du2)/den,e=d0[0]-a*s0[0]-c*s0[1],f=d0[1]-b*s0[0]-d*s0[1];
+  const mx=(d0[0]+d1[0]+d2[0])/3,my=(d0[1]+d1[1]+d2[1])/3,G=p=>{const dx=p[0]-mx,dy=p[1]-my,l=Math.hypot(dx,dy)||1;return[p[0]+dx/l*.6,p[1]+dy/l*.6]};
+  const p0=G(d0),p1=G(d1),p2=G(d2);
+  x.save();x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.lineTo(p2[0],p2[1]);x.closePath();x.clip();x.transform(a,b,c,d,e,f);
+  const su0=Math.max(0,Math.floor(Math.min(s0[0],s1[0],s2[0]))),sv0=Math.max(0,Math.floor(Math.min(s0[1],s1[1],s2[1]))),su1=Math.min(img.width,Math.ceil(Math.max(s0[0],s1[0],s2[0]))),sv1=Math.min(img.height,Math.ceil(Math.max(s0[1],s1[1],s2[1])));
+  if(su1>su0&&sv1>sv0)x.drawImage(img,su0,sv0,su1-su0,sv1-sv0,su0,sv0,su1-su0,sv1-sv0);x.restore()}
+ window.drawFig=function(s,now,sz,cxr,gy){
+  if(typeof FIGD=='undefined'||attractOn)return false;
+  const sp=SPR[s.t];if(!sp)return false;const D=FIGD[sp[0]],I=IMG[s.t],Tt=ST[s.t];if(!D||!I||!Tt)return false;
+  if(s.ty>(GQ==0?7:12))return false;   // weit weg: flaches Sprite reicht
+  const C=CAM,inv=1/(C.plx*C.dy-C.dx*C.ply),NZ=.12;
+  const k=Tt.s/I.h,zb=(s.z||0),dd=s.dd||0,fa=Math.min(1,dd/.6),fe=fa*fa*(3-2*fa);
+  // Blickrichtung
+  const key=s.pl?'p'+s.i:'e'+(s.id!=null?s.id:s.x.toFixed(0)+s.y.toFixed(0));let st=FS[key];
+  if(!st)st=FS[key]={x:s.x,y:s.y,yaw:Math.atan2(C.py-s.y,C.px-s.x),u:0};
+  const mdx=s.x-st.x,mdy=s.y-st.y,md=Math.hypot(mdx,mdy);st.u=frameN;
+  let want=st.yaw;if(s.pl&&s.a!=null)want=s.a;else if(md>.004&&!s.at)want=Math.atan2(mdy,mdx);else want=Math.atan2(C.py-s.y,C.px-s.x);
+  if(!dd)st.yaw=lerpA(st.yaw,want,Math.min(1,(typeof dt=='number'?dt:.016)*9));if(window.FIGDBG!=null)st.yaw=Math.atan2(C.py-s.y,C.px-s.x)+window.FIGDBG;st.x=s.x;st.y=s.y;
+  const yaw=st.yaw,Fx=Math.cos(yaw),Fy=Math.sin(yaw),Lx=Math.sin(yaw),Ly=-Math.cos(yaw);
+  const mv=window.FIGPH!=null?1:s.mv&&!dd?1:0,ph=window.FIGPH!=null?window.FIGPH:s.ph||0,sw=Math.sin(ph)*mv,atk=Math.min(1,(s.at||0)/.3),bob=Math.abs(Math.cos(ph))*.025*mv;
+  const gun=s.pl?GUN(s.w):null,aimP=s.pl?-(s.pt||0)/95*.9:0;
+  // Helligkeit
+  const lv=Math.max(2,Math.min(8,nlv(Math.max(2,Math.min(8,(8/(1+s.ty*FOG))|0)),s.x,s.y)));
+  const src=(d)=>s.f?I.fl:I.sh[Math.max(2,Math.min(8,lv-d))];
+  const cxp=D.cx+.5,base=I.h;
+  const faces=[];
+  const T=p=>{const ax=p[0]-C.px,ay=p[1]-C.py;return[inv*(C.dy*ax-C.dx*ay),inv*(-C.ply*ax+C.plx*ay),p[2]]};
+  // Modellpunkt (u seitlich, v vorwärts, z hoch) -> Welt, mit Umfallen nach hinten
+  const fall=fe*1.45;const cf=Math.cos(fall),sf=Math.sin(fall);
+  const W=(u,v,z)=>{const v2=v*cf-z*sf,z2=v*sf+z*cf;return[s.x+Lx*u+Fx*v2,s.y+Ly*u+Fy*v2,zb+z2+bob]};
+  let bad=false;
+  for(const P of D.parts){
+   const r=P.r,wpx=r[2]-r[0];let dep=Math.max(3,wpx*DEPTH[P.k]);if(P.k=='torso')dep=Math.max(6,Math.min(dep,wpx*.55));if(P.k=='arm')dep=Math.max(3,Math.min(8,wpx));
+   const u0=(r[0]-cxp)*k,u1=(r[2]-cxp)*k,zt=(base-r[1])*k,zbt=(base-r[3])*k,hv=dep*k/2,pu=(P.p[0]-cxp)*k,pz=(base-P.p[1])*k;
+   let th=0;
+   if(P.k=='leg')th=(P.s=='L'?1:-1)*sw*.55;
+   else if(P.k=='arm'){const right=P.s=='L';   // Bild-links = rechte Hand der Figur
+    th=-(P.s=='L'?1:-1)*sw*.45;
+    if(gun){th=right?1.45+aimP:1.15+aimP}
+    else if(atk>0)th=th*(1-atk)+atk*(SHOOTER[s.t]?1.4:(right?2.2*Math.sin(Math.min(1,atk)*3.1):.6))}
+   const cth=Math.cos(th),sth=Math.sin(th);
+   const R=(u,v,z)=>{const dz=z-pz;return W(u,v*cth-dz*sth,pz+v*sth+dz*cth)};
+   const c=[[u0,-hv,zbt],[u1,-hv,zbt],[u1,hv,zbt],[u0,hv,zbt],[u0,-hv,zt],[u1,-hv,zt],[u1,hv,zt],[u0,hv,zt]].map(q=>R(q[0],q[1],q[2]));
+   const add=(ix,img,tx,shade)=>faces.push({v:ix.map(i=>c[i]),img,tx,sh:shade});
+   const x0=r[0],x1=r[2],y0=r[1],y1=r[3];
+   const pi=D.parts.indexOf(P),hh=y1-y0,ww=x1-x0;
+   add([7,6,2,3],0,[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],0);                                     // vorne
+   if(P.k=='head')add([5,4,0,1],['bh',pi],[[x1,y0],[x0,y0],[x0,y1],[x1,y1]],1);               // Hinterkopf
+   else add([5,4,0,1],0,[[x1,y0],[x0,y0],[x0,y1],[x1,y1]],1);                                // hinten
+   add([4,7,3,0],['L',pi],[[0,0],[1,0],[1,hh],[0,hh]],1);                                      // links
+   add([6,5,1,2],['R',pi],[[0,0],[1,0],[1,hh],[0,hh]],1);                                      // rechts
+   add([4,5,6,7],['T',pi],[[0,0],[ww,0],[ww,1],[0,1]],-1);                                    // oben
+   if(P.k=='arm'&&gun&&P.s=='L'){   // Waffe in der rechten Hand (zeigt nach vorn)
+    const hz=zbt+.02,hu=(u0+u1)/2,col=gun[2],ex=gun[3],L=gun[0]*.55*Tt.s/.9,t=gun[1]*.6*Tt.s/.9;
+    const B=(a0,a1,b0,b1,c0,c1,cc,e)=>{const g=[[a0,b0,c0],[a1,b0,c0],[a1,b1,c0],[a0,b1,c0],[a0,b0,c1],[a1,b0,c1],[a1,b1,c1],[a0,b1,c1]].map(q=>R(q[0],q[1],q[2]));
+     for(const ix of[[7,6,2,3],[5,4,0,1],[4,7,3,0],[6,5,1,2],[4,5,6,7],[3,2,1,0]])faces.push({v:ix.map(i=>g[i]),col:cc,e})};
+    // Die Hand hängt bei th=1.45 vorne: Waffe liegt entlang -z des Armes (vom Schultergelenk weg)
+    B(hu-t/2,hu+t/2,-t/2,t/2,hz-L,hz+.02,col);
+    if(ex=='tube')B(hu-t*.7,hu+t*.7,-t*.7,t*.7,hz-L*.8,hz-L*.1,[70,90,60]);
+    if(ex=='mini')for(const o of[-.025,.025])B(hu+o-.012,hu+o+.012,-.012,.012,hz-L-.08,hz-L,[80,80,84]);
+    if(ex=='glow')B(hu-t*.3,hu+t*.3,-t*.6,-t*.4,hz-L*.7,hz-L*.2,[80,220,255],1);
+    if(ex=='tank')B(hu-.05,hu+.05,t/2,t/2+.09,hz-L*.5,hz-L*.15,[180,60,40]);
+    if(ex=='scope')B(hu-.018,hu+.018,t/2,t/2+.04,hz-L*.55,hz-L*.25,[20,20,22]);
+    if(ex=='bow')B(hu-.18,hu+.18,-.015,.015,hz-L+.02,hz-L+.05,[120,90,60]);
+    if(s.fi&&(now*30|0)%2==0)B(hu-.025,hu+.025,-.025,.025,hz-L-.06,hz-L,[255,210,90],1);   // Mündungsfeuer
+   }
+  }
+  // Projektion, Rückseiten weg, Tiefe sortieren
+  const vis=[];let X0=1e9,X1=-1e9,Y0=1e9,Y1=-1e9,mn=1e9;
+  for(const f of faces){const P=f.v.map(T);if(P.some(p=>p[1]<NZ)){bad=true;break}
+   const S=P.map(p=>[VW/2*(1+p[0]/p[1]),HZ+(EY-p[2])*PV/p[1]]);
+   const ar=(S[1][0]-S[0][0])*(S[2][1]-S[0][1])-(S[2][0]-S[0][0])*(S[1][1]-S[0][1]);if(ar<=0)continue;   // zeigt weg
+   let d=0;for(const p of P){d+=p[1];if(p[1]<mn)mn=p[1]}for(const q of S){if(q[0]<X0)X0=q[0];if(q[0]>X1)X1=q[0];if(q[1]<Y0)Y0=q[1];if(q[1]>Y1)Y1=q[1]}
+   f.S=S;f.d=d/P.length;vis.push(f)}
+  if(bad)return false;   // ganz nah an der Kamera: Sprite zeichnen
+  if(!vis.length||X1<0||X0>=VW)return true;
+  vis.sort((a,b)=>b.d-a.d);
+  x.save();
+  if(ML){if(!mlClip(X0-1,X1+1,Y0-1,Y1+1,mn-.1)){x.restore();return true}x.clip()}else{if(!clipCols(X0-1,X1+1,s.ty)){x.restore();return true}x.clip()}
+  // Schatten
+  const sh0=gy-(zb-(typeof SZB=='number'?SZB:0))*sz;x.fillStyle='rgba(0,0,0,'+(.34*(1-fe*.5))+')';x.beginPath();x.ellipse(cxr,sh0,Math.max(1,sz*Tt.s*Tt.w*.5),Math.max(1,sz*.03),0,0,6.3);x.fill();
+  if(s.en&&!dd){const cy=sh0-sz*Tt.s*.5,rr=sz*Tt.s*.75,g=x.createRadialGradient(cxr,cy,0,cxr,cy,rr);g.addColorStop(0,'rgba(255,40,40,'+(.35+.15*Math.sin(now*7))+')');g.addColorStop(1,'rgba(255,40,40,0)');x.fillStyle=g;x.fillRect(cxr-rr,cy-rr,rr*2,rr*2)}   // Wut-Schein der Bosse
+  x.globalAlpha=1-.85*Math.max(0,(dd-.9)/.6);
+  const lvc=Math.max(.25,lv/8);
+  for(const f of vis){
+   if(f.col){const kk=f.e?1:lvc;x.fillStyle='rgb('+(f.col[0]*kk|0)+','+(f.col[1]*kk|0)+','+(f.col[2]*kk|0)+')';x.beginPath();x.moveTo(f.S[0][0],f.S[0][1]);for(let i=1;i<4;i++)x.lineTo(f.S[i][0],f.S[i][1]);x.closePath();x.fill();continue}
+   let img=src(f.sh);if(f.img){if(s.f)img=I.fl;else{const lvv=Math.max(2,Math.min(8,lv-f.sh));img=aux(sp[0],D,I.sh[lvv],lvv,f.img[1],f.img[0]);if(!img)continue}}
+   const t=f.tx,S=f.S;tri(img,t[0],t[1],t[2],S[0],S[1],S[2]);tri(img,t[0],t[2],t[3],S[0],S[2],S[3])}
+  x.globalAlpha=1;x.restore();
+  // Mündungsfeuer schießender Gegner, Markierungen (Frost, Brand ...)
+  const top=gy-(zb-(typeof SZB=='number'?SZB:0))*sz-sz*Tt.s;
+  if(atk>.55&&SHOOTER[s.t]&&!dd&&typeof star=='function')star(cxr+Fx*0+((Lx*C.dx+Ly*C.dy)>0?-1:1)*sz*.12,top+sz*Tt.s*.42,Math.max(2,sz*.07));
+  if((s.sn||s.br||s.sl||s.bl)&&typeof enemyMarks=='function')enemyMarks(s,cxr,top,sz,now);
+  if(frameN%600==0)for(const q in FS)if(FS[q].u<frameN-300)delete FS[q];
+  return true};
+})();
