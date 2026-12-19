@@ -26,14 +26,25 @@
  const PD={};
  function pdata(n,src,lv){const k=n+':'+lv;if(PD[k])return PD[k];let d=null;try{const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const g=c.getContext('2d');g.drawImage(src,0,0);d=g.getImageData(0,0,c.width,c.height)}catch(e){}return PD[k]=d}
  const AUX={};
- function aux(n,D,src,lv,pi,kind){const key=n+':'+lv+':'+pi+':'+kind;if(AUX[key]!==undefined)return AUX[key];const d=pdata(n,src,lv);if(!d)return AUX[key]=null;
-  const P=D.parts[pi],r=P.r,w=d.width,a=d.data,px=(x,y)=>(y*w+x)*4,op=i=>a[i+3]>40;
-  const cw=kind=='L'||kind=='R'?1:kind=='bh'?w:r[2]-r[0],ch=kind=='T'?1:kind=='bh'?d.height:r[3]-r[1];
+ function aux(n,D,src,lv,pi,kind,DW){const key=n+':'+lv+':'+pi+':'+kind+':'+DW;if(AUX[key]!==undefined)return AUX[key];const d=pdata(n,src,lv);if(!d)return AUX[key]=null;
+  const P=D.parts[pi],r=P.r,w=d.width,a=d.data,px=(x,y)=>(y*w+x)*4,op=i=>a[i+3]>40,lum=i=>a[i]*.3+a[i+1]*.59+a[i+2]*.11;
+  const hh=r[3]-r[1],ww=r[2]-r[0];
+  // Farbe am Rand (ein paar Pixel nach innen, dunkle Kontur auslassen) je Zeile bzw. Spalte
+  const edgeCol=(cells)=>{let R=0,G=0,B=0,n=0,all=[];for(const i of cells)if(op(i))all.push(i);if(!all.length)return null;const m=all.reduce((q,i)=>q+lum(i),0)/all.length;
+   for(const i of all){if(lum(i)<m*.55&&all.length>1)continue;R+=a[i];G+=a[i+1];B+=a[i+2];n++}if(!n){for(const i of all){R+=a[i];G+=a[i+1];B+=a[i+2];n++}}return[R/n,G/n,B/n]};
+  const smooth=(arr,rad)=>arr.map((c,k)=>{if(!c)return null;let R=0,G=0,B=0,n=0;for(let q=k-rad;q<=k+rad;q++){const e=arr[q];if(e){R+=e[0];G+=e[1];B+=e[2];n++}}return[R/n,G/n,B/n]});
+  let cw,ch,col;
+  if(kind=='L'||kind=='R'){col=[];for(let y=r[1];y<r[3];y++){const cells=[];const off=P.k=='torso'?Math.max(2,Math.round(ww*.18)):0,len=P.k=='torso'?Math.max(4,Math.round(ww*.15)):4;   // Rumpf: Farbe weiter innen (Shirt statt Arm)
+   if(kind=='L'){let f=-1;for(let x=r[0];x<r[2];x++)if(op(px(x,y))){f=x;break}if(f>=0)for(let x=f+off;x<Math.min(r[2],f+off+len);x++)cells.push(px(x,y))}else{let f=-1;for(let x=r[2]-1;x>=r[0];x--)if(op(px(x,y))){f=x;break}if(f>=0)for(let x=f-off;x>Math.max(r[0]-1,f-off-len);x--)cells.push(px(x,y))}col.push(edgeCol(cells))}
+   {let f=col.findIndex(c=>c),l=col.length-1;while(l>=0&&!col[l])l--;if(f>=0){if(P.k=='arm'||P.k=='leg')for(let k=0;k<f;k++)col[k]=col[f];let last=col[f];for(let k=f;k<=l;k++){if(col[k])last=col[k];else col[k]=last}}}   // Luecken fuellen (Oberarm liegt im Bild ueber dem Rumpf)
+   col=smooth(col,2);cw=DW;ch=hh}
+  else if(kind=='T'){col=[];for(let x=r[0];x<r[2];x++){const cells=[];let f=-1;for(let y=r[1];y<r[3];y++)if(op(px(x,y))){f=y;break}if(f>=0)for(let y=f;y<Math.min(r[3],f+4);y++)cells.push(px(x,y));col.push(edgeCol(cells))}col=smooth(col,1);cw=ww;ch=DW}
+  else if(kind=='bh'){cw=w;ch=d.height}
   const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d'),o=g.createImageData(cw,ch),b=o.data;
-  const put=(j,i)=>{b[j]=a[i];b[j+1]=a[i+1];b[j+2]=a[i+2];b[j+3]=255};
-  if(kind=='L'||kind=='R'){let last=-1;for(let y=r[1];y<r[3];y++){let f=-1;if(kind=='L'){for(let x=r[0];x<r[2];x++)if(op(px(x,y))){f=px(Math.min(r[2]-1,x+1),y);if(!op(f))f=px(x,y);break}}else{for(let x=r[2]-1;x>=r[0];x--)if(op(px(x,y))){f=px(Math.max(r[0],x-1),y);if(!op(f))f=px(x,y);break}}
-    if(f<0)f=last;if(f>=0){put((y-r[1])*4,f);last=f}}}
-  else if(kind=='T'){for(let x=r[0];x<r[2];x++){for(let y=r[1];y<r[3];y++)if(op(px(x,y))){put((x-r[0])*4,px(x,Math.min(r[3]-1,y+1)));break}}}
+  const set=(x,y,cc,q)=>{const j=(y*cw+x)*4;b[j]=cc[0]*q;b[j+1]=cc[1]*q;b[j+2]=cc[2]*q;b[j+3]=255};
+  if(kind=='L'||kind=='R'){for(let y=0;y<ch;y++){const cc=col[y];if(!cc)continue;const up=y>0&&col[y-1],dn=y<ch-1&&col[y+1];
+    for(let x=0;x<cw;x++){const fr=kind=='L'?x/(cw-1):1-x/(cw-1);let q=(.8+.18*fr)+.03*(((x*5+y*3)%4)/4);if(x==0||x==cw-1)q=.6;else if(!up||!dn)q*=.8;set(x,y,cc,q)}}}
+  else if(kind=='T'){for(let x=0;x<cw;x++){const cc=col[x];if(!cc)continue;for(let y=0;y<ch;y++){let q=1;if(y==0||y==ch-1||!col[x-1]||!col[x+1])q=.7;set(x,y,cc,q)}}}
   else if(kind=='bh'){   // Hinterkopf: Haarfarbe = Mittel der oberen Kopfzeilen, Rand dunkler
    let R=0,G=0,B=0,nn=0;const yH=r[1]+Math.max(2,((r[3]-r[1])*.3)|0);for(let y=r[1];y<yH;y++)for(let x=r[0];x<r[2];x++){const i=px(x,y);if(op(i)){R+=a[i];G+=a[i+1];B+=a[i+2];nn++}}
    if(nn){R/=nn;G/=nn;B/=nn}for(let y=r[1];y<r[3];y++)for(let x=r[0];x<r[2];x++){const i=px(x,y);if(!op(i))continue;const edge=!op(px(Math.max(0,x-1),y))||!op(px(Math.min(w-1,x+1),y))||!op(px(x,Math.max(0,y-1)));const q=edge?.6:.92+.08*(((x*7+y*13)%5)/5);const j=i;b[j]=R*q;b[j+1]=G*q;b[j+2]=B*q;b[j+3]=255}}
@@ -74,7 +85,7 @@
   const W=(u,v,z)=>{const v2=v*cf-z*sf,z2=v*sf+z*cf;return[s.x+Lx*u+Fx*v2,s.y+Ly*u+Fy*v2,zb+z2+bob]};
   let bad=false;
   for(const P of D.parts){
-   const r=P.r,wpx=r[2]-r[0];let dep=Math.max(3,wpx*DEPTH[P.k]);if(P.k=='torso')dep=Math.max(6,Math.min(dep,wpx*.55));if(P.k=='arm')dep=Math.max(3,Math.min(8,wpx));
+   const r=P.r,wpx=r[2]-r[0];let dep=Math.max(3,wpx*DEPTH[P.k]);if(P.k=='torso')dep=Math.max(7,wpx*.62);if(P.k=='arm')dep=Math.max(3,Math.min(8,wpx));
    const u0=(r[0]-cxp)*k,u1=(r[2]-cxp)*k,zt=(base-r[1])*k,zbt=(base-r[3])*k,hv=dep*k/2,pu=(P.p[0]-cxp)*k,pz=(base-P.p[1])*k;
    let th=0;
    if(P.k=='leg')th=(P.s=='L'?1:-1)*sw*.55;
@@ -91,9 +102,10 @@
    add([7,6,2,3],0,[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],0);                                     // vorne
    if(P.k=='head')add([5,4,0,1],['bh',pi],[[x1,y0],[x0,y0],[x0,y1],[x1,y1]],1);               // Hinterkopf
    else add([5,4,0,1],0,[[x1,y0],[x0,y0],[x0,y1],[x1,y1]],1);                                // hinten
-   add([4,7,3,0],['L',pi],[[0,0],[1,0],[1,hh],[0,hh]],1);                                      // links
-   add([6,5,1,2],['R',pi],[[0,0],[1,0],[1,hh],[0,hh]],1);                                      // rechts
-   add([4,5,6,7],['T',pi],[[0,0],[ww,0],[ww,1],[0,1]],-1);                                    // oben
+   const DW=Math.max(2,Math.round(dep));
+   add([4,7,3,0],['L',pi,DW],[[0,0],[DW,0],[DW,hh],[0,hh]],1);                                 // links
+   add([6,5,1,2],['R',pi,DW],[[0,0],[DW,0],[DW,hh],[0,hh]],1);                                 // rechts
+   add([4,5,6,7],['T',pi,DW],[[0,0],[ww,0],[ww,DW],[0,DW]],-1);                                // oben
    if(P.k=='arm'&&gun&&P.s=='L'){   // Waffe in der rechten Hand (zeigt nach vorn)
     const hz=zbt+.02,hu=(u0+u1)/2,col=gun[2],ex=gun[3],L=gun[0]*.55*Tt.s/.9,t=gun[1]*.6*Tt.s/.9;
     const B=(a0,a1,b0,b1,c0,c1,cc,e)=>{const g=[[a0,b0,c0],[a1,b0,c0],[a1,b1,c0],[a0,b1,c0],[a0,b0,c1],[a1,b0,c1],[a1,b1,c1],[a0,b1,c1]].map(q=>R(q[0],q[1],q[2]));
@@ -128,7 +140,7 @@
   const lvc=Math.max(.25,lv/8);
   for(const f of vis){
    if(f.col){const kk=f.e?1:lvc;x.fillStyle='rgb('+(f.col[0]*kk|0)+','+(f.col[1]*kk|0)+','+(f.col[2]*kk|0)+')';x.beginPath();x.moveTo(f.S[0][0],f.S[0][1]);for(let i=1;i<4;i++)x.lineTo(f.S[i][0],f.S[i][1]);x.closePath();x.fill();continue}
-   let img=src(f.sh);if(f.img){if(s.f)img=I.fl;else{const lvv=Math.max(2,Math.min(8,lv-f.sh));img=aux(sp[0],D,I.sh[lvv],lvv,f.img[1],f.img[0]);if(!img)continue}}
+   let img=src(f.sh);if(f.img){if(s.f)img=I.fl;else{const lvv=Math.max(2,Math.min(8,lv-f.sh));img=aux(sp[0],D,I.sh[lvv],lvv,f.img[1],f.img[0],f.img[2]||0);if(!img)continue}}
    const t=f.tx,S=f.S;tri(img,t[0],t[1],t[2],S[0],S[1],S[2]);tri(img,t[0],t[2],t[3],S[0],S[2],S[3])}
   x.globalAlpha=1;x.restore();
   // Mündungsfeuer schießender Gegner, Markierungen (Frost, Brand ...)

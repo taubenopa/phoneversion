@@ -49,7 +49,7 @@ def seg(name):
         px=[(x,y) for y in range(sh,abot) for x in rows[y] if cond(x)]
         if len(px)<12:continue
         xs=[q[0] for q in px];yy=[q[1] for q in px]
-        x0,x1=min(xs),max(xs)+1
+        x0,x1=int(np.percentile(xs,8)),int(np.percentile(xs,92))+1
         if side=='L':x1=cl
         else:x0=cr+1
         if x1-x0<2:continue
