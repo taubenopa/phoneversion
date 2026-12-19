@@ -222,6 +222,15 @@ Die sechs alten Karten sind jetzt richtige Arenen mit Stockwerken (32 x 32 Felde
 - **Dächer:** zehn Häuser, verbunden mit Planken und Rampen, Neonschilder, Gassen darunter.
 Code: `js/arenas.js`.
 
+## Karte Ultimative Kampf Arena Bonn
+Nacht-Stadion am Rhein (64 x 64 Felder, echte Stockwerke), Story-Level 6 gegen Slimee Rebel.
+- **Innenraum:** Boxring mit Seilen in der Mitte, darüber ein **LED-Würfel** (wechselt Schrift und Farbe), VIP-Stühle, Kommentatorentisch, Boxentürme, Sprungfelder.
+- **Tribünen auf zwei Ebenen**, von unten bis oben begehbar, mit Mundlöchern zum Umlauf und zum oberen Gang. Darüber ein Dachring mit Flutlichtmasten.
+- **Umlauf** unter den Tribünen mit Currywurst-Buden, Bars, Fanshop, WC und dem Gürtel in der Vitrine. Vier Treppen führen in den **oberen Gang** mit Fenstern nach draußen.
+- **Pyro-Show:** alle 45 Sekunden. Erst sprühen Funken (Warnung), dann schießen Feuersäulen an acht Stellen um den Ring hoch. Wer drinsteht, nimmt Schaden, Gegner auch.
+- **Außen:** Vorplatz mit Kassen, Absperrgittern, Imbisswagen und dem Schriftzug über dem Haupteingang, **Parkplatz** im Westen, **Backstage** mit Tourbussen und dem LED-**Einlauftunnel** im Norden, **Rheinpromenade** im Osten. Auf dem Rhein fährt regelmäßig ein **Partyschiff** vorbei, gegenüber leuchtet Beuel, am Himmel Siebengebirge und Post Tower.
+Code: `js/bonn.js`.
+
 ## Aufbau
 
 ```
@@ -243,6 +252,7 @@ js/sandbox.js         Sandbox-Modus (frei spielen, Gegner/Bosse spawnen, Unverwu
 js/mappick.js         Kartenauswahl mit Vorschaubildern (Bilder in assets/maps)
 js/touch.js           Handy-Steuerung (Stick, Knöpfe, Vollbild, Zielhilfe)
 js/hafen.js           Karte Hafen Grill (Nacht): Fassaden, Deko, Lichter, Nachthimmel
+js/bonn.js            Karte Ultimative Kampf Arena Bonn: Stadion, Pyro-Show, Partyschiff
 js/arenas.js          Die sechs Arenen (Lagerhalle, Ringlabyrinth, Höllenhalle, Bunker, Kathedrale, Dächer)
 js/hbf.js             Karte Dortmund Hbf: Bahnhof, Tunnel, Empfangsgebäude, Umgebung, fahrende Züge
 js/airport.js         Karte Taubenflughafen: Terminal, Flugzeuge (auch das startende), Tower, Hangar, Parkplatz
