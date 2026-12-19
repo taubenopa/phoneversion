@@ -240,6 +240,10 @@ Die Präsidentenstraße in Dortmund, nach Satellitenbild und Straßenansicht nac
 - **Nr. 7 ist begehbar:** Treppenhaus mit echten Fenstern bis in den 4. Stock. Dort ist die leergeräumte Wohnung mit dem Klingelschild „Hoppek“ (ein paar Umzugskartons, Matratze, Leiter, Kühlschrank) mit Blick auf die Kaiserstraße und die Gasse.
 Code: `js/praesi.js`.
 
+## Gegner finden
+- Sind nur noch 5 oder weniger Gegner übrig, oder hat man 4 Sekunden lang keinen gesehen, zeigen rote Pfeile um das Fadenkreuz zu den 3 nächsten Gegnern, die man gerade nicht sieht (Bosse lila). Daneben steht die Entfernung, ↑ oder ↓ wenn der Gegner ein Stockwerk höher oder tiefer ist.
+- Auf dem Radar erscheinen Gegner außerhalb der Reichweite als Punkt am Rand, in ihrer Richtung.
+
 ## 3D-Figuren
 Gegner, Story-Bosse und Mitspieler sind 3D-Pixelfiguren aus ihren Sprites (`js/figures.js`, Teile in `js/figdata.js`, erzeugt mit `tools/vox_seg.py`).
 - 3D bis etwa 14 Felder (Grafik niedrig: 8). Nahe Figuren (die 5 nächsten, bis etwa 10 Felder; Grafik niedrig: 3 bis 6 Felder) haben runde Körperteile: achteckige Querschnitte, deren Breite Zeile für Zeile dem Umriss folgt, das Pixelbild ist vorne herumgelegt. Beine und Arme haben Knie und Ellbogen, die Gelenke überlappen, damit keine Spalten entstehen. Arme sind gleichmäßig dick. Weitere nahe Figuren sind einfache Klötze, weit entfernte bleiben flache Sprites.

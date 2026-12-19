@@ -715,7 +715,7 @@ function mini(){if(!showMap||!S)return;const GM=ML?mlMini():G;const P=S.p[id],me
  const half=Math.atan(FOVK),R=RS*.62,gr=x.createRadialGradient(cx,cy,2,cx,cy,R);gr.addColorStop(0,'rgba(255,255,255,.38)');gr.addColorStop(1,'rgba(255,255,255,0)');
  x.fillStyle=gr;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,-Math.PI/2-half,-Math.PI/2+half);x.closePath();x.fill();
  // Gegner
- S.e.forEach(e=>{if(e.dead)return;const[X,Y]=scr(e.x,e.y);if(X<rx0||Y<ry0||X>rx0+RS||Y>ry0+RS)return;x.fillStyle=ecol(e);x.beginPath();x.arc(X,Y,bossT(e.t)?3:1.8,0,6.3);x.fill()});
+ S.e.forEach(e=>{if(e.dead)return;let[X,Y]=scr(e.x,e.y);const out=X<rx0+3||Y<ry0+3||X>rx0+RS-3||Y>ry0+RS-3;if(out){const dx=X-cx,dy=Y-cy,k=Math.min((RS/2-3)/Math.abs(dx||1e-6),(RS/2-3)/Math.abs(dy||1e-6));X=cx+dx*k;Y=cy+dy*k;x.globalAlpha=.75}x.fillStyle=ecol(e);x.beginPath();x.arc(X,Y,bossT(e.t)?3:out?1.4:1.8,0,6.3);x.fill();x.globalAlpha=1});   // ausserhalb: am Rand in seiner Richtung
  x.restore();
  // Mitspieler (ausserhalb: am Rand, damit man sieht, in welcher Richtung sie sind)
  S.p.forEach(p=>{if(!p.on||!p.al||p.i===id)return;let[X,Y]=scr(p.x,p.y);const out=X<rx0+4||Y<ry0+4||X>rx0+RS-4||Y>ry0+RS-4;
@@ -913,6 +913,26 @@ function nightFx(px,py,dx,dy,plx,ply,inv){
   const r=Math.max(3,L.r*sz),q=x.createRadialGradient(sx,sy,0,sx,sy,r);q.addColorStop(0,'rgba('+L.c+',.55)');q.addColorStop(.35,'rgba('+L.c+',.18)');q.addColorStop(1,'rgba('+L.c+',0)');
   x.fillStyle=q;x.fillRect(sx-r,sy-r,2*r,2*r)}
  x.globalCompositeOperation='source-over'}
+// Gegner-Finder: Pfeile um das Fadenkreuz zeigen zu den naechsten Gegnern, die man nicht sieht
+// (sobald nur noch wenige uebrig sind oder man eine Weile keinen gesehen hat)
+const EF={seen:0,t:0,vis:{},lst:[],a:0};
+function enemyFinder(P,gx,now){if(!S||!S.e||!P||!P.al)return;
+ const al=S.e.filter(e=>!e.dead);if(!al.length){EF.a=0;EF.seen=now;return}
+ const ca=Math.cos(me.a),sa=Math.sin(me.a),mz=me.z||0,half=Math.atan(FOVK)*.95;
+ if(now-EF.t>.25){EF.t=now;   // Sichtpruefung nur 4x pro Sekunde, nur fuer die 6 naechsten
+  const L=al.map(e=>[Math.hypot(e.x-me.x,e.y-me.y),e]).sort((p,q)=>p[0]-q[0]).slice(0,6);EF.lst=[];let any=false;
+  for(const[d,e]of L){const ez=e.z||0,dx=e.x-me.x,dy=e.y-me.y,f=dx*ca+dy*sa,sd=-dx*sa+dy*ca,rel=Math.atan2(sd,f);
+   let see=false;if(d<22&&Math.abs(rel)<half){if(ML)see=mlLos(me.x,me.y,mz+.6,e.x,e.y,ez+.6);else{const r=cast(me.x,me.y,dx/(d||1e-6),dy/(d||1e-6));see=r.d>d-.3}}
+   if(see)any=true;else EF.lst.push(e)}
+  if(any)EF.seen=now}
+ const need=al.length<=5||now-EF.seen>4;EF.a+=((need&&EF.lst.length?1:0)-EF.a)*Math.min(1,dt*4);if(EF.a<.03)return;
+ const R=Math.min(VW,VH)*.24,cy=VH/2;x.save();x.textAlign='center';x.font='bold 9px monospace';
+ for(const e of EF.lst.slice(0,3)){if(e.dead)continue;const dx=e.x-me.x,dy=e.y-me.y,d=Math.hypot(dx,dy),f=dx*ca+dy*sa,sd=-dx*sa+dy*ca,rel=Math.atan2(sd,f),ang=rel-Math.PI/2;
+  const X=gx+Math.cos(ang)*R,Y=cy+Math.sin(ang)*R,col=bossT(e.t)?'#f4f':'#ff4040',pu=1+.12*Math.sin(now*6);
+  x.globalAlpha=EF.a*(.55+.35*Math.max(0,1-d/30));mArrow(X,Y,ang,6*pu,col,'#000');
+  const dz=(e.z||0)-(me.z||0),tx=X+Math.cos(ang)*-14,ty=Y+Math.sin(ang)*-14+3,lab=Math.round(d)+'m'+(dz>.8?' \u2191':dz<-.8?' \u2193':'');
+  x.fillStyle='#000';x.fillText(lab,tx+.6,ty+.6);x.fillStyle='#fff';x.fillText(lab,tx,ty)}
+ x.restore();x.globalAlpha=1}
 function hud(){
  const P=S.p[id],w=WP[me.w],gx=VW/2,now=performance.now()/1000;
  x.fillStyle=vg;x.fillRect(0,0,VW,VH);if(fl>0){x.fillStyle='rgba(255,190,80,.08)';x.fillRect(0,0,VW,VH)}mini();
@@ -921,6 +941,7 @@ function hud(){
  drawTr();
  drawWeapon(P,now);
  killMark(P,gx);
+ enemyFinder(P,gx,now);
  if(hm>0){x.strokeStyle='#f33';x.lineWidth=1.5;x.beginPath();for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){x.moveTo(gx+a*4,VH/2+b*4);x.lineTo(gx+a*9,VH/2+b*9)}x.stroke()}
  if(VM.ak<.4){const g=(2.5+rec*4+(me.z>0?2:0))*(WP[me.w]&&WP[me.w].sp>.06?1.5:1);x.fillStyle='#000a';x.fillRect(gx-1,VH/2-g-4.5,2,5);x.fillRect(gx-1,VH/2+g-.5,2,5);x.fillRect(gx-g-4.5,VH/2-1,5,2);x.fillRect(gx+g-.5,VH/2-1,5,2);
   x.fillStyle='#fff';x.fillRect(gx-.5,VH/2-g-4,1,4);x.fillRect(gx-.5,VH/2+g,1,4);x.fillRect(gx-g-4,VH/2-.5,4,1);x.fillRect(gx+g,VH/2-.5,4,1);x.fillRect(gx-.5,VH/2-.5,1,1)}
