@@ -111,9 +111,9 @@
  // Rund nur fuer die naechsten Figuren (Leistung): Grenze aus dem letzten Bild
  let NEAR=2.6,RF=-1,RD=[],RTH=6.5;
  window.drawFig=function(s,now,sz,cxr,gy){
-  if(typeof FIGD=='undefined'||attractOn)return false;
+  if(typeof FIGD=="undefined")return false;
   const sp=SPR[s.t];if(!sp)return false;const D=FIGD[sp[0]],I=IMG[s.t],Tt=ST[s.t];if(!D||!I||!Tt)return false;
-  if(s.ty>(GQ==0?4.5:8))return false;   // weiter weg: flaches Sprite (sauberer als Kloetze)
+  if(s.ty>(GQ==0?8:14))return false;   // weiter weg: flaches Sprite (sauberer als Kloetze)
   const C=CAM,inv=1/(C.plx*C.dy-C.dx*C.ply),NZ=.12;
   const k=Tt.s/I.h,zb=(s.z||0),dd=s.dd||0,fa=Math.min(1,dd/.6),fe=fa*fa*(3-2*fa);
   // Blickrichtung
@@ -155,7 +155,7 @@
    return[th,j]};
   const rot=(th,pz)=>{const c=Math.cos(th),sn=Math.sin(th);return(u,v,z)=>{const dz=z-pz;return[u,v*c-dz*sn,pz+v*sn+dz*c]}};
   let bad=false;
-  if(RF!==frameN){RF=frameN;const MAXR=GQ==0?3:5;RD.sort((p,q)=>p-q);RTH=Math.min(GQ==0?4.5:8,RD.length>MAXR?RD[MAXR-1]+.01:99);NEAR=Math.min(2.6,RD.length>1?RD[1]+.01:2.6);RD=[]}
+  if(RF!==frameN){RF=frameN;const MAXR=GQ==0?3:5;RD.sort((p,q)=>p-q);RTH=Math.min(GQ==0?6:10,RD.length>MAXR?RD[MAXR-1]+.01:99);NEAR=Math.min(2.6,RD.length>1?RD[1]+.01:2.6);RD=[]}
   RD.push(s.ty);const G=s.ty<RTH?geo(sp[0],D,I):null;
   if(G){   // ---- nah: runde Koerperteile (Achteck-Querschnitt, Bild vorne herumgelegt), Knie und Ellbogen ----
    const NS=8,TW=Math.PI*2/NS;

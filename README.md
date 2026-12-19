@@ -242,7 +242,7 @@ Code: `js/praesi.js`.
 
 ## 3D-Figuren
 Gegner, Story-Bosse und Mitspieler sind 3D-Pixelfiguren aus ihren Sprites (`js/figures.js`, Teile in `js/figdata.js`, erzeugt mit `tools/vox_seg.py`).
-- Nahe Figuren (die 5 nächsten, bis etwa 8 Felder; Grafik niedrig: 3 bis 4,5 Felder) haben runde Körperteile: achteckige Querschnitte, deren Breite Zeile für Zeile dem Umriss folgt, das Pixelbild ist vorne herumgelegt. Beine und Arme haben Knie und Ellbogen, die Gelenke überlappen, damit keine Spalten entstehen. Arme sind gleichmäßig dick. Weitere nahe Figuren sind einfache Klötze, weit entfernte bleiben flache Sprites.
+- 3D bis etwa 14 Felder (Grafik niedrig: 8). Nahe Figuren (die 5 nächsten, bis etwa 10 Felder; Grafik niedrig: 3 bis 6 Felder) haben runde Körperteile: achteckige Querschnitte, deren Breite Zeile für Zeile dem Umriss folgt, das Pixelbild ist vorne herumgelegt. Beine und Arme haben Knie und Ellbogen, die Gelenke überlappen, damit keine Spalten entstehen. Arme sind gleichmäßig dick. Weitere nahe Figuren sind einfache Klötze, weit entfernte bleiben flache Sprites.
 - Saubere Texturen: die dunkle Pixel-Kontur der Sprites wird entfernt und durch die Innenfarbe ersetzt, Ränder werden nach außen aufgefüllt (keine schwarzen Kanten oder Lichtsäume an den Nähten).
 - Licht: jede Fläche wird nach ihrer Ausrichtung zum Licht (schräg von oben) heller oder dunkler, so wirken Körper rund. 6 Helligkeitsstufen pro Figur, zwischengespeichert.
 - Die Seiten zeigen geglättete Farben vom Rand (Rumpf: Shirtfarbe, Beine: Hosenfarbe), der Hinterkopf die Haarfarbe. Bei den 2 nächsten Figuren werden die Vorderflächen verzerrungsfrei als Dreiecke gezeichnet.
