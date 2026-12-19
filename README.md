@@ -242,8 +242,9 @@ Code: `js/praesi.js`.
 
 ## 3D-Figuren
 Gegner, Story-Bosse und Mitspieler sind 3D-Pixelfiguren aus ihren Sprites (`js/figures.js`, Teile in `js/figdata.js`, erzeugt mit `tools/vox_seg.py`).
-- Jede Figur besteht aus Kopf, Rumpf, Armen und Beinen. Vorne und hinten zeigen das Originalbild, die Seiten die Umrisspixel, der Hinterkopf die Haarfarbe.
-- Beim Laufen schwingen Beine und Arme, die Figur dreht sich in Laufrichtung. Beim Angriff gehen die Arme hoch, wütende Bosse leuchten rot.
+- Nahe Figuren (die 5 nächsten, bis etwa 6 Felder) haben runde Körperteile: achteckige Querschnitte, deren Breite Zeile für Zeile dem Umriss folgt, das Pixelbild ist vorne herumgelegt. Beine und Arme haben Knie und Ellbogen. Mittelweite Figuren sind einfache Klötze, weit entfernte bleiben flache Sprites.
+- Die Seiten zeigen geglättete Farben vom Rand (Rumpf: Shirtfarbe), der Hinterkopf die Haarfarbe.
+- Beim Laufen schwingen Beine und Arme, Knie knicken ein, die Figur dreht sich in Laufrichtung. Beim Angriff gehen die Arme hoch, wütende Bosse leuchten rot.
 - Mitspieler halten ihre aktuelle Waffe mit beiden Händen nach vorn (Pistole, Gewehr, Raketenwerfer, Minigun ...), beim Schießen blitzt das Mündungsfeuer.
 - Weit entfernte Figuren bleiben flache Sprites (Handy-Leistung). Mehrkosten mit 12 Gegnern in der Nähe: etwa 1 ms pro Bild.
 
