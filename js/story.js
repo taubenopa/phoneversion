@@ -142,6 +142,7 @@ function storySpawn(){
  mk(L[Math.random()*L.length|0],farSpawn());toSpawn--;spawnT=Math.max(.7,1.5-s.lv*.1);
 }
 function storyEnemy(t,at){
+ if(!at)at=ESP[0]||[N/2+.5,N/2+.5,0];
  const L=LV(),np=players.filter(p=>p.on).length;let hp,r,sp;
  if(t>=30){const c=BOSS[t-29];hp=story?c.hp*(1+.3*(np-1)):(c.hp*1.3+wave*45)*(1+.3*(np-1));r=.6;sp=c.sp}
  else{const k=story?1+(L-1)*.28+SS.wv*.012:1+wave*.07,T={20:[26,.3,2.5+L*.12],21:[60,.42,1.6+L*.07],22:[36,.34,2+L*.08]}[t];hp=T[0]*k;r=T[1];sp=T[2]}

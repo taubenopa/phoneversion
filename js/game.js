@@ -219,7 +219,7 @@ function move(e,ux,uy,s){
  if(ML){const ez=(e.z||0)+.18;for(const k of[0,1.57,-1.57]){const nx=e.x+Math.cos(b+k)*s,ny=e.y+Math.sin(b+k)*s;if(can(nx,ny,.13,ez,.72)&&!lavaBad(e,nx,ny)){e.x=nx;e.y=ny;e.z=mlGround(e.x,e.y,ez,.04);return}}
   if(!can(e.x,e.y,.13,ez,.72)){const q=Math.max(s,.09);for(const k of[0,.7,-.7,1.4,-1.4]){const nx=e.x+Math.cos(b+k)*q,ny=e.y+Math.sin(b+k)*q;if(can(nx,ny,.02,ez,.72)&&!lavaBad(e,nx,ny)){e.x=nx;e.y=ny;e.z=mlGround(e.x,e.y,ez,.04);return}}}}   // steckt schon mit dem Rand in etwas: Mittelpunkt frei genuegt   // klemmt an einer Ecke: mit kleinem Radius rausrutschen
 }
-function mk(t,at){if(t==90||t==91)return mkBird(t,at);const s=at||ESP[Math.random()*4|0];if(t>=20){const o=storyEnemy(t,s);o.id=++EID;E.push(o);return}const w=wave,T={0:[40+w*3,.35,1.7],1:[90+w*5,.45,3],9:[25+w*2,.3,4.6],10:[500+w*45,.6,1.3],19:[800+w*70,.62,1.5],13:[70+w*4,.4,3.6],14:[35+w*2,.32,4.4],15:[65+w*4,.34,1.9],16:[80+w*4,.36,2.1],17:[130+w*7,.4,2.4]}[t];
+function mk(t,at){if(t==90||t==91)return mkBird(t,at);const s=at||ESP[Math.random()*Math.min(4,ESP.length)|0]||(MAPS[cur].ps&&MAPS[cur].ps[0])||[N/2+.5,N/2+.5,0];if(t>=20){const o=storyEnemy(t,s);o.id=++EID;E.push(o);return}const w=wave,T={0:[40+w*3,.35,1.7],1:[90+w*5,.45,3],9:[25+w*2,.3,4.6],10:[500+w*45,.6,1.3],19:[800+w*70,.62,1.5],13:[70+w*4,.4,3.6],14:[35+w*2,.32,4.4],15:[65+w*4,.34,1.9],16:[80+w*4,.36,2.1],17:[130+w*7,.4,2.4]}[t];
  E.push({id:++EID,x:s[0],y:s[1],z:s[2]||0,t,hp:T[0]*dif,r:T[1],sp:T[2],fl:0,cd:1,dead:0,ph:Math.random()*6,mh:T[0]*dif})}
 function sim(dt){
  for(const p of players){if(!p.on)continue;p.cd-=dt;if(p.pb>0)p.pb-=dt;
