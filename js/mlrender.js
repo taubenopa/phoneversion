@@ -87,5 +87,5 @@ const MLMINI={};function mlMini(){const l=Math.max(0,Math.min(ML.nl-1,Math.floor
 (function(){
  const _mk=mk;mk=function(t,at){if(!ML)return _mk(t,at);if(t==90)t=20;else if(t==91)t=30;if(!at)at=mlSpawnPick();
   const n=E.length;_mk(t,at);const z0=at&&at[2]!=null?at[2]:(players[0].z||0);for(let k=n;k<E.length;k++){const e=E[k];if(e.z==null||e.z===0)e.z=mlGround(e.x,e.y,z0+.1,.1)}};
- const _sim=sim;let MLFT=0;sim=function(dt){if(ML){CZ=(me.z||0)+.5;MLFT-=dt;if(MLFT<=0){MLFT=.3;try{mlFlow()}catch(e){}}for(const k of PK)if(k.z==null){let bz=null,bd=.8;for(const e of E){const d=Math.hypot(e.x-k.x,e.y-k.y);if(d<bd){bd=d;bz=e.z||0}}k.z=bz!=null?bz:mlGround(k.x,k.y,9,.05)}}return _sim(dt)};
+ const _sim=sim;let MLFT=0;sim=function(dt){if(ML){CZ=(me.z||0)+.5;MLFT-=dt;if(MLFT<=0){MLFT=.3;if(E.length&&E.some(e=>!e.dead))try{mlFlow()}catch(e){}}for(const k of PK)if(k.z==null){let bz=null,bd=.8;for(const e of E){const d=Math.hypot(e.x-k.x,e.y-k.y);if(d<bd){bd=d;bz=e.z||0}}k.z=bz!=null?bz:mlGround(k.x,k.y,9,.05)}}return _sim(dt)};
 })();

@@ -133,7 +133,7 @@ function mlSurf(){const{nl,NN}=ML;ML.H=new Float32Array(nl*NN).fill(-1);ML.CC=ne
  for(let l=0;l<nl;l++)for(let c=0;c<NN;c++)mlSurfCell(l,c)}
 function mlFlow(){const{nl,NN,H}=ML;const FD3=ML.FD;FD3.fill(-1);const q=[];
  for(const p of players)if(p.on&&p.al){const l=Math.max(0,Math.min(nl-1,Math.floor((p.z||0)+.05))),c=(p.y|0)*N+(p.x|0),k=l*NN+c;if(FD3[k]<0){FD3[k]=0;q.push(k)}}
- for(let h=0;h<q.length;h++){const k=q[h],l=k/NN|0,c=k%NN,cx=c%N,cy=c/N|0,hz=H[k]<0?l:H[k];
+ const cap=N>120?64:1e9;for(let h=0;h<q.length;h++){const k=q[h];if(FD3[k]>=cap)continue;const l=k/NN|0,c=k%NN,cx=c%N,cy=c/N|0,hz=H[k]<0?l:H[k];
   for(const d of D4){const nx=cx+d[0],ny=cy+d[1];if(nx<0||ny<0||nx>=N||ny>=N)continue;const n=ny*N+nx;
    for(let l2=Math.max(0,l-1);l2<=Math.min(nl-1,l+1);l2++){const k2=l2*NN+n;if(FD3[k2]>=0)continue;const h2=H[k2];if(h2<0)continue;
     if(hz-h2>MLSTEP+.2||h2-hz>1.05)continue;   // Gegner klettert bis ~.47 hoch und springt bis eine Etage runter

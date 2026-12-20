@@ -13,9 +13,10 @@ const MAPINFO=[
  {de:'Riesiges Tonstudio über drei Etagen, Fenster zum Zerschießen, Parkhaus mit vier Decks.',en:'Huge three-floor recording studio, breakable windows, a four-deck parking garage.',t:[['Riesig','Huge'],['Stockwerke','Floors'],['Nacht','Night']]},
  {de:'Riesiger Flughafen bei Tag: Terminal mit Läden und Sicherheitskontrolle, begehbarer Jumbo, Tower und Hangar. Alle 2 Minuten startet ein Flugzeug.',en:'Huge airport by day: terminal with shops and security, a walk-in jumbo jet, tower and hangar. A plane takes off every 2 minutes.',t:[['Riesig','Huge'],['Stockwerke','Floors'],['Tag','Day']]},
  {de:'Dortmunder Hauptbahnhof nach Satellitenbild: Bahnsteige auf dem Damm, Tunnel, Empfangshalle mit Glasbildern, Fußballmuseum, Weihnachtsmarkt. Züge fahren ein und ab.',en:'Dortmund main station from satellite view: platforms on the embankment, tunnel, hall with stained glass, football museum, Christmas market. Trains come and go.',t:[['Riesig','Huge'],['Echt','Real'],['Züge','Trains']]}];
+MAPINFO[12]={de:'Die Battle-Royale-Insel: alle Karten zu einer riesigen Welt verbunden, mit Straßen, Wiesen und Autos. Am besten für Sandbox und Deathmatch (Koop und Gun Game werden hier zur Sandbox).',en:'The Battle Royale island: every map joined into one huge world with roads, fields and cars. Best for sandbox and deathmatch (co-op and Gun Game turn into sandbox here).',t:[['Riesig','Huge'],['Alle Karten','All maps'],['Sandbox','Sandbox']]};
 function mapPickInit(){
  const box=$('maps'),sel=$('mp');if(!box||!sel)return;
- const ORDER=[11,10,9,8,7,6,0,1,2,3,4,5];   // neue große Karten zuerst, dann die Arenen
+ const ORDER=[11,10,9,8,7,6,0,1,2,3,4,5,12];   // neue große Karten zuerst, dann die Arenen
  const opts=[...sel.options];opts.sort((a,b)=>{const ia=ORDER.indexOf(+a.value),ib=ORDER.indexOf(+b.value);return(ia<0?99:ia)-(ib<0?99:ib)});for(const o of opts)sel.appendChild(o);
  const sv=(()=>{try{return localStorage.hfMap}catch(e){}})();let cur=sv!=null&&sv!==''?+sv:ORDER[0];if(!opts.some(o=>+o.value===cur))cur=ORDER[0];sel.value=cur;
  box.innerHTML='';

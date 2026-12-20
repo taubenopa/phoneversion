@@ -13,7 +13,8 @@ const TOUCH=matchMedia('(pointer:coarse)').matches||(('ontouchstart' in window)&
   <button class="tb" data-k="ult" id="tb-ult" data-en="ULT" aria-label="Ulti">ULTI</button>
   <button class="tb" data-k="jump" id="tb-jump" data-en="JUMP" aria-label="Springen">SPRUNG</button>
   <button class="tb" data-k="ads" id="tb-ads" data-en="AIM" aria-label="Zielen">ZIELEN</button>
-  <button class="tb" data-k="fire" id="tb-fire" data-en="FIRE" aria-label="Feuer">FEUER</button>`;
+  <button class="tb" data-k="fire" id="tb-fire" data-en="FIRE" aria-label="Feuer">FEUER</button>
+  <button class="tb" data-k="use" id="tb-use" aria-label="Einsteigen">E</button>`;
  document.body.appendChild(el);
  const rot=document.createElement('div');rot.id='rot';rot.innerHTML='<div><b>&#10227;</b><p data-en="Turn your phone sideways">Handy quer halten</p></div>';document.body.appendChild(rot);
  const stick=el.querySelector('#tc-stick'),knob=el.querySelector('#tc-knob'),T={};   // T: aktive Finger nach identifier
@@ -28,6 +29,7 @@ const TOUCH=matchMedia('(pointer:coarse)').matches||(('ontouchstart' in window)&
    if(k=='fire'){me.f=1;T[t.identifier]={k:'look',lx:t.clientX,ly:t.clientY,b}}
    else if(k=='ads'){me.ads=me.ads?0:1;T[t.identifier]={k,b}}
    else if(k=='jump'){TC.jump=1;T[t.identifier]={k,b}}
+   else if(k=='use'){TC.use=1;TC.useP=1;T[t.identifier]={k,b}}
    else if(k=='ult'){me.qn=(me.qn|0)+1;T[t.identifier]={k,b}}
    else if(k=='wpn'){swap();T[t.identifier]={k,b}}
    else if(k=='map'){mapCycle();T[t.identifier]={k,b}}
@@ -43,7 +45,7 @@ const TOUCH=matchMedia('(pointer:coarse)').matches||(('ontouchstart' in window)&
  },{passive:false});
  const end=e=>{e.preventDefault();for(const t of e.changedTouches){const q=T[t.identifier];if(!q)continue;delete T[t.identifier];if(q.b)q.b.classList.remove('on');
    if(q.k=='stick'){TC.f=TC.s=TC.run=0;stick.classList.remove('on','run')}
-   if(q.b&&q.b.dataset.k=='fire')me.f=0;if(q.k=='jump')TC.jump=0}};
+   if(q.b&&q.b.dataset.k=='fire')me.f=0;if(q.k=='jump')TC.jump=0;if(q.k=='use')TC.use=0}};
  el.addEventListener('touchend',end,{passive:false});el.addEventListener('touchcancel',end,{passive:false});
  // Vollbild und Querformat beim Spielstart (nur nach einem Tippen erlaubt)
  const fs=()=>{try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}};
@@ -52,7 +54,7 @@ const TOUCH=matchMedia('(pointer:coarse)').matches||(('ontouchstart' in window)&
  let last=performance.now();
  (function tick(){requestAnimationFrame(tick);const now=performance.now(),d=Math.min(.05,(now-last)/1000);last=now;
   const on=!!mode&&!pmOpen;document.body.classList.toggle('ingame',!!mode);el.classList.toggle('on',on);
-  if(!on){for(const k in T)delete T[k];TC.f=TC.s=TC.run=TC.jump=0;stick.classList.remove('on','run');el.querySelectorAll('.tb.on').forEach(b=>b.classList.remove('on'));return}
+  if(!on){for(const k in T)delete T[k];TC.f=TC.s=TC.run=TC.jump=TC.use=0;stick.classList.remove('on','run');el.querySelectorAll('.tb.on').forEach(b=>b.classList.remove('on'));return}
   el.querySelector('#tb-ads').classList.toggle('lit',!!me.ads);
   const P=S&&S.p&&S.p[id];el.querySelector('#tb-ult').classList.toggle('lit',!!(P&&!(P.qc>0)));
   if(me.f&&S&&S.e){let best=null,bd=.1;const tg=S.e.filter(q=>!q.dead).concat(dm?S.p.filter(q=>q.on&&q.al&&q.i!=id):[]);for(const q of tg){const dist=Math.hypot(q.x-me.x,q.y-me.y);if(dist>15)continue;let a=Math.atan2(q.y-me.y,q.x-me.x)-me.a;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)<bd){bd=Math.abs(a);best=a}}
