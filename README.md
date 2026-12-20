@@ -259,6 +259,15 @@ Code: `js/praesi.js`.
 - Blutige Waffe: Nach Kills aus nächster Nähe (besonders mit der Faust) ist die eigene Waffe blutverschmiert, das verblasst in 30 Sekunden.
 - Leichen reagieren: Schüsse auf Leichen lassen sie zucken und bluten, nach genug Schaden platzen sie.
 
+- Feuer: Flammenwerfer und Molotow setzen Gegner 3,5 s in Brand. Brennende Gegner rennen panisch herum (greifen nicht an), nehmen laufend Schaden, verkohlen schwarz und qualmen. Leichen brennen weiter. Bosse brennen kürzer und rennen nicht weg.
+- Eis: Der Frostwerfer friert Gegner nach etwa 10 Treffern 4,5 s komplett ein (blau, bewegungslos). Der nächste normale Treffer lässt sie in Eis- und Körperstücke zerspringen. Feuer taut sie wieder auf.
+- An die Wand nageln: Sniper, Railgun, Armbrust und Harpune schleudern den getöteten Gegner an die Wand dahinter (bis 4,5 Felder). Er hängt dort gut 2 Sekunden mit Blut an der Wand und rutscht dann herunter.
+- Gedärme: Explosionen und starke Bauchtreffer lassen Gedärme rausfliegen, die liegen bleiben. Manche Kriecher ziehen Gedärme hinter sich her.
+- Blutregen: Bei Explosions-Kills regnet Blut von oben herab.
+- Spieler-Gore: Mitspieler (Koop und Deathmatch) bekommen Wunden, bluten, spritzen Blut an Wände und sterben als 3D-Leiche, bei viel Schaden mit platzendem Kopf oder in Stücken.
+- Eigenes Blut: Wenn man getroffen wird, spritzt Blut auf den Bildschirm und es blitzt rot. Unter 45 Leben pulsiert der Bildschirmrand rot, unter 25 tropft Blut.
+- Extrem: mehr Spritzer, Blutflecken bleiben 75 s (bis 320 Stück), Leichen 16 s. Kein Ausschalter.
+
 ## Nicht stecken bleiben
 - Beim Wiedereinstieg werden nur Punkte genommen, an denen man in mindestens 4 von 8 Richtungen weglaufen kann und die nicht in Lava liegen.
 - Notausgang: Will man laufen, kommt aber in keine Richtung weg, wird man nach 0,7 Sekunden an die nächste freie Stelle gesetzt (Suche bis 4 Felder, auf passender Höhe). Gegen eine Wand laufen löst das nicht aus.

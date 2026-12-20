@@ -78,7 +78,7 @@ function ultTick(dt){
     if(dm)for(const q of players)if(q.on&&q.al&&q.i!==z.o&&Math.hypot(q.x-z.x,q.y-z.y)<z.r)hitP(q,4,z.o)}
    if(z.l<=0)boom({x:z.x,y:z.y,t:63,ex:3.2,xd:110,o:z.o})}
   else if(z.k==7){for(const e of E)if(!e.dead&&!(e.bl>0)&&Math.hypot(e.x-z.x,e.y-z.y)<z.r)blind(e)}
-  else if(z.k==8){if(z.tk<=0){z.tk=.25;for(const e of E)if(!e.dead&&!(e.br>0)&&Math.hypot(e.x-z.x,e.y-z.y)<z.r)hurtE(e,7,z.o,1);   // Molotow-Feuer
+  else if(z.k==8){if(z.tk<=0){z.tk=.25;for(const e of E)if(!e.dead&&!(e.br>0)&&Math.hypot(e.x-z.x,e.y-z.y)<z.r){HITW=FIREW;hurtE(e,7,z.o,1);HITW=null}   // Molotow-Feuer
     if(dm)for(const q of players)if(q.on&&q.al&&Math.hypot(q.x-z.x,q.y-z.y)<z.r)hitP(q,q.i===z.o?2:4,z.o)}}   // Graffiti blendet jeden, der hineinlaeuft
   else if(z.k==5&&z.tk<=0&&z.l>.25){z.tk=.17;const a=Math.random()*6.283,r=Math.sqrt(Math.random())*z.r;   // Steinhagel
    let rx=z.x+Math.cos(a)*r,ry=z.y+Math.sin(a)*r;if(sol(rx,ry)){rx=z.x;ry=z.y}J.push({x:rx,y:ry,vx:0,vy:0,t:26,o:z.o,l:9,fz:3.4,ex:1.5,xd:48})}

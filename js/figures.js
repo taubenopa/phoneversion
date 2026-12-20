@@ -130,7 +130,7 @@
   const sp=SPR[s.t];if(!sp)return false;const D=FIGD[sp[0]],I=IMG[s.t],Tt=ST[s.t];if(!D||!I||!Tt)return false;
   if(s.ty>(GQ==0?8:14))return false;   // weiter weg: flaches Sprite (sauberer als Kloetze)
   const C=CAM,inv=1/(C.plx*C.dy-C.dx*C.ply),NZ=.12;
-  const k=Tt.s/I.h,zb=(s.z||0),dd=s.dd||0;let fe;if(s.corpse&&s.cs=='prone')fe=1;else if(s.corpse){const kk=Math.min(1,dd/(s.cs=='crumple'?.75:.55));fe=kk<.8?(kk/.8)**2:1-.07*Math.sin((kk-.8)/.2*Math.PI)}else{const fa=Math.min(1,dd/.6);fe=fa*fa*(3-2*fa)}
+  const k=Tt.s/I.h,zb=(s.z||0),dd=s.dd||0;let fe;if(s.corpse&&s.cs=='prone')fe=1;else if(s.corpse&&s.cs=='pin')fe=0;else if(s.corpse&&s.cs=='pinfall'){const kk=Math.min(1,dd/.6);fe=kk*kk}else if(s.corpse){const kk=Math.min(1,dd/(s.cs=='crumple'?.75:.55));fe=kk<.8?(kk/.8)**2:1-.07*Math.sin((kk-.8)/.2*Math.PI)}else{const fa=Math.min(1,dd/.6);fe=fa*fa*(3-2*fa)}
   // Blickrichtung
   const key=s.pl?'p'+s.i:'e'+(s.id!=null?s.id:s.x.toFixed(0)+s.y.toFixed(0));let st=FS[key];
   if(!st)st=FS[key]={x:s.x,y:s.y,yaw:Math.atan2(C.py-s.y,C.px-s.x),u:0};
@@ -148,8 +148,8 @@
   const faces=[];
   const T=p=>{const ax=p[0]-C.px,ay=p[1]-C.py;return[inv*(C.dy*ax-C.dx*ay),inv*(-C.ply*ax+C.plx*ay),p[2]]};
   // Modellpunkt (u seitlich, v vorwärts, z hoch) -> Welt, mit Umfallen (Leiche: vom Schuetzen weg) und Zucken bei Treffern
-  const hk=s.hk>0&&!dd?s.hk:0,hsg=hk&&s.ha!=null?-(Fx*Math.cos(s.ha)+Fy*Math.sin(s.ha)):0,crum=s.corpse&&s.cs=='crumple',prone=(s.cw&&!s.corpse)||(s.corpse&&s.cs=='prone'),tw=s.tw?Math.max(0,1-(now-s.tw)/.3):0;
-  let fall=prone?-1.42:s.corpse?(crum?-1:1)*fe*1.5:fe*1.45;if(tw)fall+=Math.sin(now*60)*.06*tw;if(hk)fall+=hk*(s.hz==2?.2:s.hz==0?.08:.32)*hsg;const cf=Math.cos(fall),sf=Math.sin(fall),lift=Math.abs(sf)*(prone?.07:.09)*Tt.s+(tw?tw*.03:0)-(hk&&s.hz==0?hk*.05*Tt.s:0);
+  const hk=s.hk>0&&!dd?s.hk:0,hsg=hk&&s.ha!=null?-(Fx*Math.cos(s.ha)+Fy*Math.sin(s.ha)):0,crum=s.corpse&&(s.cs=='crumple'||s.cs=='pinfall'),pinS=s.corpse&&s.cs=='pin',prone=(s.cw&&!s.corpse)||(s.corpse&&s.cs=='prone'),tw=s.tw?Math.max(0,1-(now-s.tw)/.3):0;
+  let fall=prone?-1.42:s.corpse?(crum?-1:1)*fe*1.5:fe*1.45;if(tw)fall+=Math.sin(now*60)*.06*tw;if(pinS)fall=.1;if(hk)fall+=hk*(s.hz==2?.2:s.hz==0?.08:.32)*hsg;const cf=Math.cos(fall),sf=Math.sin(fall),lift=(pinS?.22:s.corpse&&s.cs=='pinfall'?.22*(1-fe):0)+Math.abs(sf)*(prone?.07:.09)*Tt.s+(tw?tw*.03:0)-(hk&&s.hz==0?hk*.05*Tt.s:0);
   const W=(u,v,z)=>{const v2=v*cf-z*sf,z2=v*sf+z*cf;return[s.x+Lx*u+Fx*v2,s.y+Ly*u+Fy*v2,zb+z2+bob+lift]};
   // Waffe in der rechten Hand: liegt entlang -z des (Unter-)Armes, R = Transformation dieses Armteils
   const addGun=(R,hu,hz)=>{const col=gun[2],ex=gun[3],L=gun[0]*.55*Tt.s/.9,t=gun[1]*.6*Tt.s/.9;
@@ -167,7 +167,8 @@
   const ang=P=>{let th=0,j=0;const side=P.s=='L'?1:-1;
    if(prone&&!s.corpse){if(P.k=='arm'){const q=Math.sin(ph*1.6+(P.s=='L'?0:Math.PI));th=2.65+.45*q;j=.25+.35*Math.max(0,-q)}else if(P.k=='leg'){th=.12*side;j=-.15-.1*Math.sin(ph*1.6)}return[th,j]}
    if(P.k=='leg'){th=side*sw*.55;const ps=P.s=='L'?ph:ph+Math.PI;j=-mv*.75*Math.max(0,Math.sin(ps+1.1));if(hk&&s.hz==0){j-=hk*.7;th+=hk*.25}if(crum){const kc=Math.min(1,dd/.3);j-=1.3*kc;th+=.5*kc}}
-   else if(P.k=='head'){if(hk&&s.hz==2)th=hk*.75*hsg}
+   else if(P.k=='head'){if(hk&&s.hz==2)th=hk*.75*hsg;if(pinS)th=-.45}
+   if(pinS){if(P.k=='leg'){th=side*.08;j=-.15}if(P.k=='arm'){th=.35;j=.25}return[th,j]}
    else if(P.k=='arm'){const right=P.s=='L';th=-side*sw*.45;j=.18+.25*mv*Math.max(0,-side*Math.sin(ph));
     if(gun){th=right?1.45+aimP:1.15+aimP;j=right?0:.35}
     else if(atk>0){th=th*(1-atk)+atk*(SHOOTER[s.t]?1.4:(right?2.2*Math.sin(Math.min(1,atk)*3.1):.6));j=j*(1-atk)+atk*.15}
@@ -239,11 +240,12 @@
   const sh0=gy-(zb-(typeof SZB=='number'?SZB:0))*sz;x.fillStyle='rgba(0,0,0,'+(.34*(1-fe*.5))+')';x.beginPath();x.ellipse(cxr,sh0,Math.max(1,sz*Tt.s*Tt.w*.5),Math.max(1,sz*.03),0,0,6.3);x.fill();
   if(s.en&&!dd){const cy=sh0-sz*Tt.s*.5,rr=sz*Tt.s*.75,g=x.createRadialGradient(cxr,cy,0,cxr,cy,rr);g.addColorStop(0,'rgba(255,40,40,'+(.35+.15*Math.sin(now*7))+')');g.addColorStop(1,'rgba(255,40,40,0)');x.fillStyle=g;x.fillRect(cxr-rr,cy-rr,rr*2,rr*2)}   // Wut-Schein der Bosse
   x.globalAlpha=s.corpse?(s.al==null?1:s.al):1-.85*Math.max(0,(dd-.9)/.6);
-  const lvc=Math.max(.25,lv/8);
+  const lvc=Math.max(.25,lv/8),ovl=s.ice?'rgba(150,215,255,.55)':(s.ch>.02?'rgba(18,10,6,'+Math.min(.88,s.ch*.88).toFixed(2)+')':null);
+  const ov=f=>{if(!ovl)return;x.fillStyle=ovl;x.beginPath();x.moveTo(f.S[0][0],f.S[0][1]);for(let i=1;i<f.S.length;i++)x.lineTo(f.S[i][0],f.S[i][1]);x.closePath();x.fill()};
   for(const f of vis){
-   if(f.col){const kk=f.e?1:f.b;x.fillStyle='rgb('+(f.col[0]*kk|0)+','+(f.col[1]*kk|0)+','+(f.col[2]*kk|0)+')';x.beginPath();x.moveTo(f.S[0][0],f.S[0][1]);for(let i=1;i<f.S.length;i++)x.lineTo(f.S[i][0],f.S[i][1]);x.closePath();x.fill();continue}
+   if(f.col){const kk=f.e?1:f.b;x.fillStyle='rgb('+(f.col[0]*kk|0)+','+(f.col[1]*kk|0)+','+(f.col[2]*kk|0)+')';x.beginPath();x.moveTo(f.S[0][0],f.S[0][1]);for(let i=1;i<f.S.length;i++)x.lineTo(f.S[i][0],f.S[i][1]);x.closePath();x.fill();ov(f);continue}
    const idx=Math.max(1,Math.min(11,1+2*Math.round((f.b*11-1)/2)));let img;if(s.f)img=I.fl;else if(f.img)img=aux(sp[0],D,idx,f.img[1],f.img[0],f.img[2]||0);else img=shadeMain(sp[0],idx);if(!img)continue;
-   if(f.ft&&s.ty<NEAR&&GQ>0){const t=f.tx,S=f.S;tri(img,t[0],t[1],t[2],S[0],S[1],S[2]);tri(img,t[0],t[2],t[3],S[0],S[2],S[3])}else quad(img,f.tx,f.S)}
+   if(f.ft&&s.ty<NEAR&&GQ>0){const t=f.tx,S=f.S;tri(img,t[0],t[1],t[2],S[0],S[1],S[2]);tri(img,t[0],t[2],t[3],S[0],S[2],S[3])}else quad(img,f.tx,f.S);ov(f)}
   x.globalAlpha=1;x.restore();
   // Mündungsfeuer schießender Gegner, Markierungen (Frost, Brand ...)
   const top=gy-(zb-(typeof SZB=='number'?SZB:0))*sz-sz*Tt.s;
