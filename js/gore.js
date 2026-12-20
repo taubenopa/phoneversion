@@ -38,7 +38,7 @@ function goreHit(e,q,f,now){if(ST[e.t]&&ST[e.t].bird){birdHit(e,q,f,now);return}
  if(Math.random()<(hz==2?.9:.6))wallSplat(q.x,q.y,zh,ha+(Math.random()-.5)*.3,1.9,.12+Math.random()*.1);
  {const dd=Math.hypot(q.x-me.x,q.y-me.y);if(e.hb===id&&dd<1.6)bloodyGun(.12)}
  // eigener Kopftreffer: Marker + Ton
- if(hz==2&&e.hb===id){GORE.hs=.4;hsSnd()}}
+ if(hz==2&&e.hb===id){GORE.hs=.4;hsSnd();if(typeof achEvent=='function')achEvent('hs')}}
 function hsSnd(){if(typeof tone!='function')return;tone(2600,1400,.05,'square',.07);tone(700,180,.16,'sawtooth',.09,.01);if(typeof nz=='function')nz(.14,'bandpass',2200,500,.18,0,1.5)}
 // Blut auf dem Bildschirm (Kill direkt vor einem)
 function screenBlood(n,pw){const L=GORE.scr||(GORE.scr=[]);for(let k=0;k<n;k++){const side=Math.random();let px,py;if(side<.35){px=Math.random()*VW;py=Math.random()*VH*.35}else if(side<.7){px=(Math.random()<.5?Math.random()*.25:1-Math.random()*.25)*VW;py=Math.random()*VH}else{px=VW*(.3+Math.random()*.4);py=VH*(.15+Math.random()*.6)}
@@ -51,6 +51,7 @@ function goreDeath(e,q,now){if(ST[e.t]&&ST[e.t].bird){birdDeath(e,q,now);return}
  {const dd=Math.hypot(q.x-me.x,q.y-me.y);if(dd<2.2&&e.hb===id)screenBlood(style=='gib'||pop?9:4,Math.max(.6,2.2-dd));if(dd<1.7&&e.hb===id)bloodyGun(me.w==0?.6:.35)}
  for(let k=0;k<(style=='gib'?6:pop?3:2);k++)wallSplat(q.x,q.y,(e.z||0)+H*(.3+Math.random()*.6),ka+(Math.random()-.5)*(style=='gib'?2.4:.6),style=='gib'?2.6:1.9,.09+Math.random()*.1);
  if(pop&&I&&T){headPop(e,q,I,T,ka,H)}
+ if(e.hb===id&&typeof achEvent=='function'){if(e.kx)achEvent('boom');if(boss)achEvent('boss')}
  if(e.shat&&I&&T){iceShards(e,q,I,T,ka);spray(q.x,q.y,(e.z||0)+H*.5,ka,24,2.2);pool(q.x,q.y,.45,e.z);if(e.hb===id)screenBlood(3,.8);return}
  if(style=='gib'){guts(q.x,q.y,e.z||0,ka,4);bloodRain(q.x,q.y,e.z||0,e.kx?70:40)}
  else if((e.fd||0)>=40&&hz==1&&!boss){guts(q.x,q.y,e.z||0,ka,2)}
@@ -161,7 +162,7 @@ function goreLive(e,q,f,now){if(f.lm==null)f.lm=e.lm|0;const T=ST[e.t];if(!T||T.
  if((e.lm|0)!==f.lm){const nw=(e.lm|0)&~f.lm;f.lm=e.lm|0;const ka=e.ha!=null?e.ha:Math.atan2(q.y-me.y,q.x-me.x);
   for(const b of[1,2,4,8])if(nw&b){const[kk,sd]=LMB[b],P=I&&partRects(e.t,I).find(p=>p.k==kk&&p.s==sd),zz=zb+H*(kk=='arm'?.62:.3);
    if(P)limbGib(e,q,I,T,P,ka+(Math.random()-.5)*1.2,2+Math.random()*2,1.5+Math.random()*1.5);spray(q.x,q.y,zz,ka,26,2.4);
-   for(let k=0;k<3;k++)decal(q.x+Math.cos(ka)*(.3+Math.random()*.9),q.y+Math.sin(ka)*(.3+Math.random()*.9),.07+Math.random()*.08,null,e.z);if(e.hb===id&&typeof tone=='function')tone(160,60,.18,'sawtooth',.12)}}
+   for(let k=0;k<3;k++)decal(q.x+Math.cos(ka)*(.3+Math.random()*.9),q.y+Math.sin(ka)*(.3+Math.random()*.9),.07+Math.random()*.08,null,e.z);if(e.hb===id){if(typeof tone=='function')tone(160,60,.18,'sawtooth',.12);if(typeof achEvent=='function')achEvent('limbs')}}}
  if(e.bn>0&&Math.random()<.9)fireFx(q.x,q.y,zb,H,3);else if((e.ch||0)>.3&&Math.random()<.15)smokeFx(q.x,q.y,zb+H*.6);
  // Stumpf blutet, Kriecher ziehen eine Blutspur
  if((e.lm|0)&&Math.random()<.35&&WPT.length<WCAP()+60){const b=[1,2,4,8].filter(b=>e.lm&b)[Math.random()*4|0];if(b){const arm=b<4;WPT.push({x:q.x,y:q.y,z:zb+(e.cw?.12:H*(arm?.62:.32)),vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6,vz:arm?.4:.1,g:6,l:.6,m:.6,c:BLOOD[Math.random()*5|0],s:.025+Math.random()*.03,bl:1})}}
@@ -208,7 +209,7 @@ function goreTrace(b){const[x0,y0,z0,x1,y1,z1,wi]=b,L=Math.hypot(x1-x0,y1-y0)||.
   break}}
 
 // ---- Spieler sterben als 3D-Leiche (andere Spieler, nicht man selbst) ----
-function goreDeathP(p){const t=IMG['c'+p.ch]?'c'+p.ch:8,T=ST[t],I=goreImg(t);if(!T||!I)return;const q={x:p.x,y:p.y},ka=Math.atan2(p.y-me.y,p.x-me.x)+(Math.random()-.5)*.6,dmg=(GORE.pd&&GORE.pd[p.i])||20,now=performance.now()/1000;
+function goreDeathP(p){const t=(p.cu&&typeof regDesign=='function'&&regDesign(p.cu))||(IMG['c'+p.ch]?'c'+p.ch:8),T=ST[t],I=goreImg(t);if(!T||!I)return;const q={x:p.x,y:p.y},ka=Math.atan2(p.y-me.y,p.x-me.x)+(Math.random()-.5)*.6,dmg=(GORE.pd&&GORE.pd[p.i])||20,now=performance.now()/1000;
  spray(q.x,q.y,(p.z||0)+.5,ka,40,2.6);pool(q.x,q.y,.7,p.z);for(let k=0;k<3;k++)wallSplat(q.x,q.y,(p.z||0)+.3+Math.random()*.6,ka+(Math.random()-.5)*.8,2,.12+Math.random()*.12);
  const e={t,z:p.z||0,id:'P'+p.i+'_'+now};
  if(dmg>=70){gibs(e,q,I,T,ka);guts(q.x,q.y,p.z||0,ka,4);bloodRain(q.x,q.y,p.z||0,40);pool(q.x,q.y,.8,p.z);return}

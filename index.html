@@ -1,13 +1,12 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>TAUBENGAME</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=202612201000"></head><body>
+<link rel="stylesheet" href="css/style.css?v=202612201100"></head><body>
 <div id="attcap"><small data-en="Preview">Vorschau</small><b></b></div>
 <canvas id="cv"></canvas>
 <div id="m">
- <div class="side">
-  <div class="brand"><canvas id="logo" width="156" height="46" aria-label="TAUBENGAME"></canvas>
-   <svg class="dove" viewBox="0 0 100 100" role="img" aria-label="Kleine Taube">
+ <header class="top">
+  <div class="brand"><canvas id="logo" width="156" height="46" aria-label="TAUBENGAME"></canvas><svg class="dove" viewBox="0 0 100 100" role="img" aria-label="Kleine Taube">
     <defs>
      <radialGradient id="dvB" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#f3ecff"/><stop offset=".55" stop-color="#d9c9ff"/><stop offset="1" stop-color="#b9a3f2"/></radialGradient>
      <linearGradient id="dvN" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8f0d8"/><stop offset="1" stop-color="#ffb3e1"/></linearGradient>
@@ -32,44 +31,88 @@
     <path class="dv-spark" d="M18 30 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 Z" fill="#fff6a8"/>
     <path class="dv-spark s2" d="M38 12 l1.4 3.4 l3.4 1.4 l-3.4 1.4 l-1.4 3.4 l-1.4 -3.4 l-3.4 -1.4 l3.4 -1.4 Z" fill="#bff3ff"/>
    </svg></div>
-  <p class="tag" data-en="Co-op shooter for 1 to 4 players. Waves, bosses and a story mode for up to four.">Koop-Shooter für 1 bis 4 Spieler. Wellen, Bosse und ein Story-Modus für bis zu vier.</p>
   <nav id="nav">
-   <button data-go="story"><b data-en="Story mode">Story-Modus</b><i data-en="Up to 4 against Slimee Rebel">Mit bis zu 4 gegen Slimee Rebel</i></button>
-   <button data-go="host"><b data-en="Co-op &amp; deathmatch">Koop &amp; Deathmatch</b><i data-en="Waves and bosses, alone or with friends">Wellen und Bosse, allein oder mit Freunden</i></button>
-   <button data-go="join"><b data-en="Join">Beitreten</b><i data-en="Open games or room code">Offene Spiele oder Raum-Code</i></button>
-   <button data-go="guns"><b data-en="Case shop">Case-Shop</b><i id="ls" class="dyn">Coins</i></button>
-   <button data-go="board"><b data-en="Leaderboard">Bestenliste</b><i data-en="Kills, waves, Gun Game wins">Kills, Wellen, Gun-Game-Siege</i></button>
-   <button data-go="acc"><b data-en="Account">Account</b><i class="dyn"><span id="accb">Gast</span></i></button>
-   <button data-go="opts"><b data-en="Settings">Einstellungen</b><i data-en="Volume, language, controls">Lautstärke, Sprache, Steuerung</i></button>
+   <button data-go="" class="on"><b data-en="Play">Spielen</b></button>
+   <button data-go="char"><b data-en="Character">Charakter</b></button>
+   <button data-go="shop"><b data-en="Item shop">Itemshop</b></button>
+   <button data-go="guns"><b data-en="Cases">Cases</b></button>
+   <button data-go="ach"><b data-en="Achievements">Erfolge</b></button>
+   <button data-go="board"><b data-en="Leaderboard">Bestenliste</b></button>
   </nav>
-  <div class="foot">
-   <label class="name"><span data-en="Player name">Spielername</span><input id="nm" maxlength="10" value="Spieler"></label>
-   <div class="langsw"><button data-lang="de">Deutsch</button><button data-lang="en">English</button></div>
+  <div class="tr">
+   <span class="coin dyn" id="coinTop">0</span>
+   <button class="ib" data-go="acc" title="Account"><span id="accb">Gast</span></button>
+   <button class="ib gear" data-go="opts" title="Einstellungen" aria-label="Einstellungen">⚙</button>
   </div>
- </div>
+ </header>
+ <main class="home">
+  <section class="me">
+   <canvas id="chPrev" width="210" height="300" aria-label="Dein Charakter"></canvas>
+   <div class="meinfo"><label class="name"><span data-en="Player name">Spielername</span><input id="nm" maxlength="10" value="Spieler"></label>
+    <p class="chn dyn" id="chName"></p>
+    <div class="row"><button class="pri" onclick="edOpen()" data-en="Edit character">Charakter bearbeiten</button><button data-go="char" data-en="Change">Wechseln</button></div>
+    <p class="hint" id="ls">Coins</p>
+    <div class="langsw"><button data-lang="de">Deutsch</button><button data-lang="en">English</button></div></div>
+  </section>
+  <section class="modes">
+   <button class="mode hero" data-go="br"><small data-en="NEW">NEU</small><b>BATTLE ROYALE</b><i data-en="Jump out of the plane onto an island made of every map. 30 players, one winner.">Spring aus dem Flugzeug auf eine Insel aus allen Maps. 30 Spieler, ein Sieger.</i></button>
+   <button class="mode m2" data-go="story"><b data-en="Story mode">Story-Modus</b><i data-en="Up to 8 against Slimee Rebel">Mit bis zu 8 gegen Slimee Rebel</i></button>
+   <button class="mode m3" data-go="host"><b data-en="Co-op &amp; deathmatch">Koop &amp; Deathmatch</b><i data-en="Waves, bosses, Gun Game, sandbox">Wellen, Bosse, Gun Game, Sandbox</i></button>
+   <button class="mode m4" data-go="join"><b data-en="Join">Beitreten</b><i data-en="Open games or room code">Offene Spiele oder Raum-Code</i></button>
+  </section>
+ </main>
  <div class="stage">
+  <section class="pane" id="p-br">
+   <button class="back" data-go="">‹ <span data-en="Back">Zurück</span></button>
+   <h2>Battle Royale</h2>
+   <p class="lead" data-en="All maps form one big island. Jump out of the plane, loot weapons, stay inside the zone and be the last one standing. Bots fill up to 30 players.">Alle Maps bilden eine große Insel. Spring aus dem Flugzeug, sammle Waffen, bleib in der Zone und überlebe als Letzter. Bots füllen auf 30 Spieler auf.</p>
+   <h3 data-en="Room code for friends">Raum-Code für Freunde</h3><div class="code" id="hc3">...</div>
+   <p id="pl3" class="hint dyn"></p>
+   <div class="row"><button class="pri big" onclick="startBR()" data-en="Start match">Match starten</button></div>
+   <ul class="tips"><li data-en="Space: jump out of the plane, steer with WASD while falling">Leertaste: aus dem Flugzeug springen, beim Fallen mit WASD lenken</li><li data-en="Walk over loot to pick it up. Colours show rarity: grey, green, blue, purple, gold">Über Loot laufen zum Aufheben. Farben zeigen die Seltenheit: grau, grün, blau, lila, gold</li><li data-en="M: map with the storm zone">M: Karte mit Sturmzone</li></ul>
+  </section>
+  <section class="pane" id="p-char">
+   <button class="back" data-go="">‹ <span data-en="Back">Zurück</span></button>
+   <h2 data-en="Character">Charakter</h2>
+   <p class="lead" data-en="Play as your own character or as one you unlocked and bought in the item shop.">Spiel mit deinem eigenen Charakter oder einem, den du freigeschaltet und im Itemshop gekauft hast.</p>
+   <div id="charList" class="charlist dyn"></div>
+   <p class="hint chdesc dyn"></p>
+  </section>
+  <section class="pane wide" id="p-shop">
+   <button class="back" data-go="">‹ <span data-en="Back">Zurück</span></button>
+   <h2><span data-en="Item shop">Itemshop</span> <span class="coin dyn" id="coinShop"></span></h2>
+   <p class="lead" data-en="Every character must first be unlocked with an achievement. Then you can buy it here with coins.">Jeder Charakter muss erst mit einem Erfolg freigeschaltet werden. Danach kannst du ihn hier mit Coins kaufen.</p>
+   <div id="shopList" class="shoplist dyn"></div>
+  </section>
+  <section class="pane wide" id="p-ach">
+   <button class="back" data-go="">‹ <span data-en="Back">Zurück</span></button>
+   <h2 data-en="Achievements">Erfolge</h2><p class="lead dyn" id="achSum"></p>
+   <div id="achList" class="achlist dyn"></div>
+  </section>
   <section class="pane" id="p-story">
+   <button class="back" data-go="">‹ <span data-en="Back">Zurück</span></button>
    <h2 data-en="Story mode">Story-Modus</h2>
    <p class="lead" data-en="Slimee Rebel wants the Insta account Lifestylecrazy back. Six levels, six bosses, and he's the last one.">Slimee Rebel will den Insta-Account Lifestylecrazy zurück. Sechs Level, sechs Bosse, am Ende er selbst.</p>
    <h3 data-en="Room code for your squad">Raum-Code für dein Squad</h3><div class="code" id="hc2">...</div><div id="lobsw2" class="lobsw dyn"></div>
    <p id="pl2" class="hint dyn"></p>
-   <h3 data-en="Your character">Dein Charakter</h3><div class="chars dyn" id="cg"></div>
+   <div class="chars dyn" id="cg" hidden></div>
    <div class="grid3"><label><span data-en="Difficulty">Schwierigkeit</span><select id="sdf"><option value="0" data-en="Easy">Leicht</option><option value="1" selected>Normal</option><option value="2" data-en="Hard">Hart</option></select></label></div>
    <div class="row"><button class="pri big" onclick="startStory(0)" data-en="Start new game">Neues Spiel starten</button><button class="big dyn" id="scont" onclick="startStory(1)">Fortsetzen</button></div>
    <p class="hint" data-en="You start with just a pistol. After every level there is a case opening with a new weapon. Up to 3 friends enter the code under “Join”, even after the game has started. Playing alone works too. More players means more enemies and tougher bosses.">Start nur mit Pistole. Nach jedem Level gibt es ein Case Opening mit neuer Waffe. Bis zu 3 Mitspieler geben den Code unter „Beitreten“ ein, das geht auch nach dem Start. Alleine spielen geht auch. Mit mehr Spielern kommen mehr Gegner, und die Bosse halten mehr aus.</p>
   </section>
   <section class="pane" id="p-host">
+   <button class="back" data-go="">‹ <span data-en="Back">Zurück</span></button>
    <h2 data-en="Co-op &amp; deathmatch">Koop &amp; Deathmatch</h2>
    <p class="lead" data-en="A boss shows up every 5 waves: Lil M, Giant Pigeon, Drachenlord, SehrJamal, Jermaine, Raphael, Jxhn2K, Slimee Rebel.">Alle 5 Wellen kommt ein Boss: Lil M, Riesentaube, Drachenlord, SehrJamal, Jermaine, Raphael, Jxhn2K, Slimee Rebel.</p>
    <h3 data-en="Room code for other players">Raum-Code für Mitspieler</h3><div class="code" id="hc">...</div><div id="lobsw" class="lobsw dyn"></div>
    <p id="pl" class="hint dyn"></p>
-   <h3 data-en="Your character">Dein Charakter</h3><div class="chars dyn" id="cg3"></div>
+   <div class="chars dyn" id="cg3" hidden></div>
    <h3 data-en="Map">Karte</h3>
    <div id="maps" class="maps"></div><select id="mp" hidden><option value="0">Arena</option><option value="1" data-en="Ring maze">Ringlabyrinth</option><option value="2" data-en="Pillar hall (hell)">Pfeilerhalle (Hölle)</option><option value="3">Bunker</option><option value="4" data-en="Cathedral">Kathedrale</option><option value="5" data-en="Snake path">Schlangenweg</option><option value="6">Präsidentenstraße</option><option value="7" data-en="Ultimate Fight Arena Bonn">Ultimative Kampf Arena Bonn</option></select>
    <div class="grid3 g2">
     
     <label><span data-en="Difficulty">Schwierigkeit</span><select id="df"><option value="0" data-en="Easy">Leicht</option><option value="1" selected>Normal</option><option value="2" data-en="Hard">Hart</option></select></label>
-    <label><span data-en="Mode">Modus</span><select id="gm"><option value="0" data-en="Co-op">Koop</option><option value="1" data-en="Deathmatch (2+)">Deathmatch (ab 2)</option><option value="3" data-en="Gun Game">Gun Game</option><option value="2" data-en="Sandbox (free play)">Sandbox (frei spielen)</option></select></label></div>
+    <label><span data-en="Mode">Modus</span><select id="gm"><option value="0" data-en="Co-op">Koop</option><option value="1" data-en="Deathmatch (2+)">Deathmatch (ab 2)</option><option value="3" data-en="Gun Game">Gun Game</option><option value="4">Battle Royale</option><option value="2" data-en="Sandbox (free play)">Sandbox (frei spielen)</option></select></label></div>
    <div class="row"><button class="pri big" onclick="startGame()" data-en="Start game">Spiel starten</button></div>
    <details><summary data-en="Connect without internet (manual codes)">Ohne Internet verbinden (manuelle Codes)</summary><div><button onclick="invite()" data-en="Invite player">Mitspieler einladen</button>
     <p data-en="1. Send this code to the other player:">1. Diesen Code an den Mitspieler schicken:</p><textarea id="oc" readonly></textarea>
@@ -77,18 +120,20 @@
     <button onclick="accept()" data-en="Connect">Verbinden</button></div></details>
   </section>
   <section class="pane" id="p-join">
+   <button class="back" data-go="">‹ <span data-en="Back">Zurück</span></button>
    <h2 data-en="Join">Beitreten</h2>
    <h3 data-en="Open games">Offene Spiele</h3>
    <div id="lobbies" class="dyn"></div>
    <h3 data-en="Or enter a room code">Oder Raum-Code eingeben</h3>
    <div class="row joinrow"><input id="jc" maxlength="12" placeholder="ABCD"><button class="pri" onclick="joinCode()" data-en="Connect">Verbinden</button></div><p id="js2" class="hint dyn"></p>
-   <h3 data-en="Your character">Dein Charakter</h3><div class="chars dyn" id="cg2"></div>
+   <div class="chars dyn" id="cg2" hidden></div>
    <details><summary data-en="Connect without internet (manual codes)">Ohne Internet verbinden (manuelle Codes)</summary><div><p data-en="1. Paste the host's code:">1. Code vom Host einfügen:</p><textarea id="ic"></textarea>
     <button onclick="join()" data-en="Create answer code">Antwort-Code erzeugen</button>
     <p data-en="2. Send this answer code to the host:">2. Diesen Antwort-Code an den Host schicken:</p><textarea id="oc2" readonly></textarea>
     <p id="js" data-en="Then wait, the game starts automatically.">Danach warten, das Spiel startet automatisch.</p></div></details>
   </section>
   <section class="pane" id="p-guns">
+   <button class="back" data-go="">‹ <span data-en="Back">Zurück</span></button>
    <h2><span data-en="Case shop" style="font-size:inherit;color:inherit">Case-Shop</span> <span id="coinbal"></span></h2>
    <p class="lead" data-en="Spend your coins on chests here. New weapons count for co-op and deathmatch and stay unlocked. You earn coins in co-op and story mode: 1 coin per 10 points, a boss is worth 50. The skin chest gives skins for weapons you already own (cosmetic only, works everywhere).">Hier gibst du deine Coins für Kisten aus. Neue Waffen gelten für Koop und Deathmatch und bleiben freigeschaltet. Coins verdienst du in Koop und Story: 1 Coin pro 10 Punkte, ein Boss bringt 50. Die Skinkiste gibt Skins für Waffen, die du schon hast (nur optisch, gilt überall).</p>
    <div id="chests" class="dyn"></div>
@@ -100,16 +145,19 @@
    <p class="hint" data-en="Story mode stays the same: you start with the pistol and get weapons from the case opening after every level. Every character also has an ultimate on Q.">Im Story-Modus bleibt alles wie gehabt: Du startest mit der Pistole und bekommst Waffen über das Case Opening nach jedem Level. Jeder Charakter hat zusätzlich eine Ulti auf Q.</p>
   </section>
   <section class="pane" id="p-board">
+   <button class="back" data-go="">‹ <span data-en="Back">Zurück</span></button>
    <h2 data-en="Leaderboard">Bestenliste</h2>
    <p class="lead" data-en="The best players with an account. Your numbers count in every mode except sandbox.">Die besten Spieler mit Account. Deine Zahlen zählen in jedem Modus außer Sandbox.</p>
    <div id="board" class="dyn"></div>
   </section>
   <section class="pane" id="p-acc">
+   <button class="back" data-go="">‹ <span data-en="Back">Zurück</span></button>
    <h2 data-en="Account">Account</h2>
    <p class="lead" data-en="Log in to keep your coins, weapons, skins and story progress on every device.">Log dich ein, damit Coins, Waffen, Skins und Story-Stand auf jedem Gerät gleich sind.</p>
    <div id="acc" class="dyn"></div>
   </section>
   <section class="pane" id="p-opts">
+   <button class="back" data-go="">‹ <span data-en="Back">Zurück</span></button>
    <h2 data-en="Settings">Einstellungen</h2>
    <h3 data-en="Language">Sprache</h3><div class="row langrow"><button data-lang="de">Deutsch</button><button data-lang="en">English</button></div>
    <h3><span data-en="Effects volume">Effekte</span> <span id="svv" class="setv dyn">84 %</span></h3><input type="range" id="sv" min="0" max="100" step="1" value="84" class="vol">
@@ -138,6 +186,9 @@
   </section>
  </div>
 </div>
+<div id="ed" class="dyn"><div class="edbox"><div class="edl"><canvas id="edPrev" width="240" height="330"></canvas><div class="row"><button id="edRnd" data-en="Random">Zufall</button><button id="edTurn" data-en="Turn">Drehen</button></div></div>
+ <div class="edr"><h2 data-en="Create your character">Erstelle deinen Charakter</h2><div id="edTabs" class="edtabs"></div><div id="edBody" class="edbody"></div>
+ <div class="row edfoot"><button id="edCancel" data-en="Cancel">Abbrechen</button><button id="edSave" class="pri" data-en="Save">Speichern</button></div></div></div></div>
 <!-- Menue im Spiel (Esc / Start) -->
 <div id="pm"><div class="pmbox">
  <h2 data-en="Game menu">Spielmenü</h2>
@@ -153,39 +204,42 @@
  <details><summary data-en="Controls">Steuerung</summary><div id="pm-ctl"></div></details>
  <button id="pm-quit" class="dyn">Zum Hauptmenü</button>
 </div></div>
-<script src="js/turn-config.js?v=202612201000"></script>
-<script src="js/peerjs.min.js?v=202612201000"></script>
-<script src="js/lang.js?v=202612201000"></script>
-<script src="js/ml.js?v=202612201000"></script>
-<script src="js/game.js?v=202612201000"></script>
-<script src="js/mlrender.js?v=202612201000"></script>
-<script src="js/fx.js?v=202612201000"></script>
-<script src="js/hafen.js?v=202612201000"></script>
-<script src="js/birds.js?v=202612201000"></script>
-<script src="js/gungame.js?v=202612201000"></script>
-<script src="js/deco3d.js?v=202612201000"></script>
-<script src="js/studio.js?v=202612201000"></script>
-<script src="js/airport.js?v=202612201000"></script>
-<script src="js/hbf.js?v=202612201000"></script>
-<script src="js/arenas.js?v=202612201000"></script>
-<script src="js/bonn.js?v=202612201000"></script>
-<script src="js/praesi.js?v=202612201000"></script>
-<script src="js/figdata.js?v=202612201000"></script>
-<script src="js/figures.js?v=202612201000"></script>
-<script src="js/vm.js?v=202612201000"></script>
-<script src="js/skins.js?v=202612201000"></script>
-<script src="js/story.js?v=202612201000"></script>
-<script src="js/ult.js?v=202612201000"></script>
-<script src="js/gore.js?v=202612201000"></script>
-<script src="js/screams.js?v=202612201000"></script>
-<script src="js/shop.js?v=202612201000"></script>
-<script src="js/firebase-config.js?v=202612201000"></script>
-<script src="js/account.js?v=202612201000"></script>
-<script src="js/menu.js?v=202612201000"></script>
-<script src="js/mappick.js?v=202612201000"></script>
-<script src="js/sandbox.js?v=202612201000"></script>
-<script src="js/touch.js?v=202612201000"></script>
-<script src="js/settings.js?v=202612201000"></script>
-<script src="js/online.js?v=202612201000"></script>
+<script src="js/turn-config.js?v=202612201100"></script>
+<script src="js/peerjs.min.js?v=202612201100"></script>
+<script src="js/lang.js?v=202612201100"></script>
+<script src="js/ml.js?v=202612201100"></script>
+<script src="js/game.js?v=202612201100"></script>
+<script src="js/mlrender.js?v=202612201100"></script>
+<script src="js/fx.js?v=202612201100"></script>
+<script src="js/hafen.js?v=202612201100"></script>
+<script src="js/birds.js?v=202612201100"></script>
+<script src="js/gungame.js?v=202612201100"></script>
+<script src="js/deco3d.js?v=202612201100"></script>
+<script src="js/studio.js?v=202612201100"></script>
+<script src="js/airport.js?v=202612201100"></script>
+<script src="js/hbf.js?v=202612201100"></script>
+<script src="js/arenas.js?v=202612201100"></script>
+<script src="js/bonn.js?v=202612201100"></script>
+<script src="js/praesi.js?v=202612201100"></script>
+<script src="js/br.js?v=202612201100"></script>
+<script src="js/figdata.js?v=202612201100"></script>
+<script src="js/figures.js?v=202612201100"></script>
+<script src="js/editor.js?v=202612201100"></script>
+<script src="js/ach.js?v=202612201100"></script>
+<script src="js/vm.js?v=202612201100"></script>
+<script src="js/skins.js?v=202612201100"></script>
+<script src="js/story.js?v=202612201100"></script>
+<script src="js/ult.js?v=202612201100"></script>
+<script src="js/gore.js?v=202612201100"></script>
+<script src="js/screams.js?v=202612201100"></script>
+<script src="js/shop.js?v=202612201100"></script>
+<script src="js/firebase-config.js?v=202612201100"></script>
+<script src="js/account.js?v=202612201100"></script>
+<script src="js/menu.js?v=202612201100"></script>
+<script src="js/mappick.js?v=202612201100"></script>
+<script src="js/sandbox.js?v=202612201100"></script>
+<script src="js/touch.js?v=202612201100"></script>
+<script src="js/settings.js?v=202612201100"></script>
+<script src="js/online.js?v=202612201100"></script>
 <script>boot();shopInit();mapPickInit();settingsInit();accInit()</script>
 </body></html>

@@ -25,7 +25,7 @@ function coinHud(){if(S.dm)return;const y=showMap?miniBottom()+14:66;x.textAlign
 // ---------- Menue ----------
 const ICON={};
 function icon(w){if(ICON[w])return ICON[w];if(!WIMG[w]&&typeof skinIcon=='function')return ICON[w]=skinIcon(w,-1,64,64);const im=WIMG[w],c=document.createElement('canvas');c.width=64;c.height=64;const g=c.getContext('2d');if(im){const h=60,wd=h*WIMG.W/WIMG.H;g.drawImage(im,32-wd/2,62-h,wd,h)}return ICON[w]=c.toDataURL()}
-function lsu(){$('ls').textContent=(COINS|0)+' Coins · '+(owned(LO).filter(hasW).length-1)+'/'+(WP.length-1)+' Waffen · '+skinCount()+' Skins';if($('coinbal'))shopRender()}
+function lsu(){$('ls').textContent=(COINS|0)+' Coins · '+(owned(LO).filter(hasW).length-1)+'/'+(WP.length-1)+' Waffen · '+skinCount()+' Skins';if($('coinbal'))shopRender();if(typeof achUI=='function'&&!mode)achUI()}
 function chestSvg(c){return '<svg viewBox="0 0 80 64" aria-hidden="true"><rect x="8" y="30" width="64" height="30" rx="3" fill="'+c.c2+'"/><rect x="10" y="32" width="60" height="26" rx="2" fill="'+c.c1+'"/>'+
  '<g class="lid"><path d="M8 30 Q8 10 40 10 Q72 10 72 30 Z" fill="'+c.c2+'"/><path d="M11 29 Q11 13 40 13 Q69 13 69 29 Z" fill="'+c.c1+'"/></g>'+
  '<rect x="34" y="26" width="12" height="14" rx="2" fill="#2a1d10"/><rect x="37" y="30" width="6" height="6" rx="1" fill="'+c.c1+'"/><rect x="8" y="44" width="64" height="3" fill="#0004"/></svg>'}

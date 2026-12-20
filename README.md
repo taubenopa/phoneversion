@@ -240,6 +240,27 @@ Die Präsidentenstraße in Dortmund, nach Satellitenbild und Straßenansicht nac
 - **Nr. 7 ist begehbar:** Treppenhaus mit echten Fenstern bis in den 4. Stock. Dort ist die leergeräumte Wohnung mit dem Klingelschild „Hoppek“ (ein paar Umzugskartons, Matratze, Leiter, Kühlschrank) mit Blick auf die Kaiserstraße und die Gasse.
 Code: `js/praesi.js`.
 
+## Battle Royale
+- Alle Karten werden beim Laden zu einer Insel (232 x 232 Felder) zusammengesetzt: jede Karte wird normal gebaut und mit Versatz hineinkopiert (Wände, Böden, Licht, Deko, Lava). Unsichtbare Kartengrenzen fallen weg, in Außenwände werden Türen geschnitten, dazwischen liegen Straßen, Wiesen, Bäume und Autos (js/br.js).
+- Ablauf: Jumbo-Jet fliegt quer über die Insel, Leertaste = Absprung (automatisch kurz vor Ende), freier Fall, dann Gleiten mit WASD. Kein Respawn, wer stirbt, schaut zu (Leertaste = nächster Spieler).
+- Loot: etwa 460 Gegenstände; Waffen in 5 Seltenheiten (Gewöhnlich, Ungewöhnlich, Selten, Episch, Legendär), Munition, Verbandskasten (+40), Schild (+50). Drüberlaufen zum Aufheben.
+- Sturm: 6 Phasen (warten, schrumpfen), Schaden steigt von 1 bis 14 pro Sekunde. Lila Sturmwand, Bildschirm färbt sich draußen lila, Radar und Karte (M) zeigen die Zonen.
+- Bots füllen auf 30 Teilnehmer auf: eigene Wegsuche über alle Stockwerke, sammeln Loot, kämpfen mit Reaktionszeit und Streuung, laufen vor dem Sturm weg. Nach dem Sieg startet nach 12 s die nächste Runde.
+- Online: der Host rechnet alles. Loot wird nur bei Änderungen übertragen (entfernte Gegenstände), alle 6 s komplett. Bots werden kompakt verschickt.
+
+## Charakter-Editor
+- Beim ersten Start baut man seinen eigenen Charakter: Statur, Größe, Hautfarbe, Augen, Brauen, Mund, Gesicht, 14 Frisuren, Bärte, Brillen, 9 Kopfbedeckungen, 11 Oberteile, 9 Muster mit Nummer, 7 Hosen, 5 Schuhe, Halsschmuck, Extras, Handschuhe, Rücken (Rucksack, Umhang, Gitarre, Flügel), Tattoos. Jede Farbe aus Paletten oder frei wählbar (js/editor.js).
+- Der Entwurf wird als Pixel-Sprite gezeichnet, samt Körperteilen für die 3D-Figur. Online wird er als kurzer Text verschickt, jeder Mitspieler sieht deinen Charakter. Bots im Battle Royale bekommen zufällige Charaktere.
+
+## Erfolge und Itemshop
+- 22 Erfolge (Kills, Kopftreffer, Glieder, Explosionen, Bosse, Wellen, Story, Gun Game, Online, Battle Royale, Spielzeit) mit Coins als Belohnung (js/ach.js).
+- Die 14 Story-Charaktere sind gesperrt: erst den passenden Erfolg schaffen, dann im Itemshop mit Coins kaufen (600 bis 2500). Danach unter „Charakter“ auswählbar. Der eigene Charakter hat die Ulti Taubenwächter.
+- Erfolge, Charaktere und Entwurf werden mit dem Account gespeichert.
+
+## Menü
+- Neues Menü: Leiste oben (Spielen, Charakter, Itemshop, Cases, Erfolge, Bestenliste, Coins, Account, Einstellungen), links der eigene Charakter, rechts große Karten für Battle Royale, Story, Koop & Deathmatch und Beitreten. Angepasst für Handys quer.
+- Lobbys: bis 8 Spieler statt 4.
+
 ## Treffer und Gore
 - Trefferzonen: Kopf (oberste 20 % der Figur, 1,5-facher Schaden), Rumpf, Beine. Bei eigenem Kopftreffer: Marker „KOPFTREFFER“ am Fadenkreuz und ein eigener Ton.
 - Zucken: Rumpftreffer werfen den Oberkörper zurück, Kopftreffer schleudern den Kopf nach hinten, Beintreffer lassen die Knie einknicken.

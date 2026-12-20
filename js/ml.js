@@ -39,8 +39,8 @@ function mlTex(id,cv,em){const g=cv.getContext('2d').getImageData(0,0,64,64).dat
 // ---------- Nach dem Aufbau: Listen fuer den Renderer, Licht, Wegsuche ----------
 function mlFinish(M){if(!ML)return;const{nl,NN}=ML;
  // Ebene 0 fuer alte Systeme (Minimap-Uebersicht, Zufallspunkte): volle Waende
- for(let c=0;c<NN;c++)if(ML.W[0][c]&&ML.PB[0][c]>=1)G[c]=G[c]||ML.W[0][c];
- mlBuildLists();mlBuildLight();ML.FD=new Int16Array(nl*NN);mlSurf()}
+ for(let c=0;c<NN;c++)if(ML.W[0][c]&&ML.PB[0][c]>=1)G[c]=G[c]||(ML.W[0][c]&255)||1;
+ mlBuildLists();if(!ML.LLready)mlBuildLight();ML.FD=new Int16Array(nl*NN);mlSurf()}
 function mlBuildLists(){const{nl,NN}=ML;ML.faces=new Array(NN);ML.planes=new Array(NN);ML.ver++;
  for(let c=0;c<NN;c++){const F=[],P=[];
   P.push({h:0,t:ML.FT[0][c]||ML.TOPDEF,l:0,u:0});

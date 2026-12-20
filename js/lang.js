@@ -90,6 +90,7 @@ function setLang(l){
  document.querySelectorAll('[data-en-ph]').forEach(e=>{if(e.dataset.dePh===undefined)e.dataset.dePh=e.placeholder;e.placeholder=LANG=='en'?e.dataset.enPh:e.dataset.dePh});
  document.querySelectorAll('.dyn').forEach(dynTr);
  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang==LANG));
+ if(typeof achUI=='function')try{achUI();if(ED)edRender()}catch(e){}
 }
 function langInit(){
  document.querySelectorAll('.dyn').forEach(e=>new MutationObserver(()=>dynTr(e)).observe(e,{childList:true,characterData:true,subtree:true}));

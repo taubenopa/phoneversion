@@ -48,7 +48,7 @@ function lobbyInfo(){const np=players.filter(p=>p.on).length,mapN=(MAPS[cur]||{}
  else if(typeof curPane!='undefined'&&curPane=='story'){md='Story';mp=''}
  else{const g=+(document.getElementById('gm')||{}).value;md=['Koop','Deathmatch','Sandbox','Gun Game'][g]||'Koop';const s=document.getElementById('mp');mp=s&&s.selectedOptions[0]?s.selectedOptions[0].textContent:''}
  return{code:hostCode,name:(ACC.name||'').slice(0,16),md,mp,n:np,mx:4}}
-function lobbyWanted(){return !!(ACC.on&&ACC.user&&hostCode&&lobbyAllowed()&&(mode==1||(mode==0&&typeof curPane!='undefined'&&(curPane=='host'||curPane=='story')))&&players.filter(p=>p.on).length<4)}
+function lobbyWanted(){return !!(ACC.on&&ACC.user&&hostCode&&lobbyAllowed()&&(mode==1||(mode==0&&typeof curPane!='undefined'&&(curPane=='host'||curPane=='story'||curPane=='br')))&&players.filter(p=>p.on).length<4)}
 async function lobbyBeat(){const want=lobbyWanted();
  try{if(want){const i=lobbyInfo(),k=JSON.stringify(i);if(k!==LOB.k||Date.now()-LOB.last>15000){LOB.k=k;LOB.last=Date.now();LOB.pub=1;await ACC.db.collection('lobbies').doc(ACC.user.uid).set(Object.assign(i,{updated:Date.now()}))}}
   else if(LOB.pub&&ACC.user){LOB.pub=0;LOB.k='';await ACC.db.collection('lobbies').doc(ACC.user.uid).delete()}}catch(e){console.warn('lobby',e)}}

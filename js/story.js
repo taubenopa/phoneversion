@@ -76,7 +76,7 @@ function storyMenu(){
 function startStory(cont){
  const sv=cont?loadSave():null,D=+$('sdf').value;dif=[.6,.85,1.2][D];dmg=[.4,.65,1][D];dm=0;story=1;
  SS={lv:sv?sv.lv:1,ph:sv?'map':'intro',t:0,wv:0,wm:0,boss:0,lives:START_LIVES,coins:sv?sv.coins|0:0,ck:sv?sv.ck||1:1,lo:sv?sv.lo|3:3,dl:0,cw:0,seed:0,kills:0,tm:0,cf:0};
- players[0].nm=$('nm').value.slice(0,10);players[0].ch=myCh;
+ if(typeof BR!='undefined'){BR=0;players.length=MAXPL}players[0].nm=$('nm').value.slice(0,10);players[0].ch=myCh;players[0].cu=typeof MYCU!='undefined'?MYCU:null;if(typeof achGameStart=='function')achGameStart();
  for(const q of players){q.lo=SS.lo;q.w=1;q.am=AM0();q.sc=0}
  mode=1;$('m').style.display='none';bgVol();try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}
 }
@@ -91,7 +91,7 @@ function storyAmmo(p){for(let w=2;w<WP.length;w++)if(p.lo>>w&1)p.am[w]=Math.max(
 function startLevel(){
  const s=SS;loadMap(LEVELS[s.lv].map);E=[];J=[];PK=[];NJ=[];s.wm=s.lv*WAVES_PER_LEVEL;s.wv=Math.min(s.wm,Math.max(0,s.ck-1));wave=s.wv;s.boss=0;toSpawn=0;spawnT=0;waitT=2.5;s.lives=Math.max(startLives(),s.lives);
  const MP=MAPS[cur],S0=MP.ps&&MP.ps.length?MP.ps[0]:null;   // große Karten: alle starten zusammen am ersten Spawnpunkt
- for(const p of players){if(S0){const o=[[0,0],[.7,0],[0,.7],[.7,.7]][p.i];let x0=S0[0]+o[0],y0=S0[1]+o[1];if(!can(x0,y0,.3,S0[2]||0)){x0=S0[0];y0=S0[1]}p.x=x0;p.y=y0;p.z=S0[2]||0}else{p.x=SP[p.i][0];p.y=SP[p.i][1];p.z=0}p.a=A0[p.i];p.rc++;p.al=true;p.hp=100;p.ar=0;p.iv=2;p.lo=s.lo;storyAmmo(p)}
+ for(const p of players){if(S0){const o=[[0,0],[.7,0],[0,.7],[.7,.7],[-.7,0],[0,-.7],[-.7,.7],[.7,-.7]][p.i]||[0,0];let x0=S0[0]+o[0],y0=S0[1]+o[1];if(!can(x0,y0,.3,S0[2]||0)){x0=S0[0];y0=S0[1]}p.x=x0;p.y=y0;p.z=S0[2]||0}else{p.x=SP[p.i%4][0];p.y=SP[p.i%4][1];p.z=0}p.a=A0[p.i%4];p.rc++;p.al=true;p.hp=100;p.ar=0;p.iv=2;p.lo=s.lo;storyAmmo(p)}
  if(S0&&players[0]===me){me.z=players[0].z}
  flow();saveGame();setPh('play');
 }
@@ -212,6 +212,7 @@ function storyAI(e,tp,bd,ux,uy,los,dt){
 // ================= ANZEIGE (Host und Mitspieler) =================
 const txt=(s,a,b,sz,c,al)=>{x.font='bold '+(sz||10)+'px monospace';x.textAlign=al||'left';x.fillStyle=c||'#fff';x.fillText(s,a,b)};
 function wrapT(s,n){const o=[];let l='';for(const w of s.split(' ')){const t=l?l+' '+w:w;if(t.length>n&&l){o.push(l);l=w}else l=t}if(l)o.push(l);return o}
+function chRawName(p,c){const t=p&&p.cu&&typeof regDesign=='function'&&regDesign(p.cu);return t&&SPR[t]?SPR[t][0]:c[1]}
 function sprD(n,cx,bot,h,al){const im=RAW[n];if(!im)return;const w=im.width*h/im.height;if(al!=null)x.globalAlpha=al;x.imageSmoothingEnabled=true;x.drawImage(im,cx-w/2,bot-h,w,h);x.imageSmoothingEnabled=false;x.globalAlpha=1}
 const igrad=(a,b,c,d)=>{const q=x.createLinearGradient(a,b,c,d);q.addColorStop(0,'#7b2ff7');q.addColorStop(.5,'#f1076b');q.addColorStop(1,'#ffb13d');return q};
 const blink=()=>performance.now()%900<600;
@@ -263,7 +264,7 @@ function drawMap(s){
   if(done){x.strokeStyle='#e22';x.lineWidth=2;x.beginPath();x.moveTo(a-9,b-38);x.lineTo(a+9,b-16);x.moveTo(a+9,b-38);x.lineTo(a-9,b-16);x.stroke()}
   x.fillStyle='#222';x.beginPath();x.arc(a,b,10,0,7);x.fill();x.fillStyle=done?'#3c3':cur?(blink()?'#fd4':'#fa0'):'#c33';x.beginPath();x.arc(a,b,8,0,7);x.fill();txt(''+lv,a,b+4,10,'#fff','center')}
  const[ca,cb]=NODES[s.lv-1],ps=S.p.filter(p=>p.on);
- ps.forEach((p,i)=>{const c=CHARS[p.ch|0]||CHARS[0];sprD(c[1],ca-26+(i-(ps.length-1)/2)*13,cb+14+Math.abs(Math.sin(now*5+i))*-4,34)});
+ ps.forEach((p,i)=>{const c=CHARS[p.ch|0]||CHARS[0];sprD(chRawName(p,c),ca-26+(i-(ps.length-1)/2)*13,cb+14+Math.abs(Math.sin(now*5+i))*-4,34)});
  x.fillStyle='#000a';x.fillRect(0,0,VW,22);txt('STORY-MODUS  ·  WELT LIFESTYLECRAZY',8,15,11,'#fff');txt('♥ '+s.lives+'   ● '+s.coins,VW-8,15,11,'#fd4','right');
  const L=LEVELS[s.lv];x.fillStyle='#000c';x.fillRect(0,224,VW,46);
  txt('LEVEL '+s.lv+': '+L.nm,VW/2,240,13,'#fff','center');txt((s.lv*WAVES_PER_LEVEL)+' Wellen  ·  Boss: '+BOSS[s.lv].nm+'  ·  Song: '+L.song,VW/2,253,8,'#bbc','center');prompt_(265,'ENTER / Klick: Level starten');
@@ -271,7 +272,7 @@ function drawMap(s){
 function drawCard(s){
  const L=LEVELS[s.lv],ps=S.p.filter(p=>p.on);x.fillStyle='#000';x.fillRect(0,0,VW,VH);
  txt('LEVEL 1-'+s.lv,VW/2,62,28,'#fff','center');txt(L.nm,VW/2,84,L.nm.length>20?12:15,'#fd4','center');
- const w=ps.length*30+70,a0=VW/2-w/2;ps.forEach((p,i)=>sprD((CHARS[p.ch|0]||CHARS[0])[1],a0+15+i*30,170,60));
+ const w=ps.length*30+70,a0=VW/2-w/2;ps.forEach((p,i)=>sprD(chRawName(p,CHARS[p.ch|0]||CHARS[0]),a0+15+i*30,170,60));
  txt('× '+Math.max(START_LIVES+Math.max(0,ps.length-2),s.lives),a0+ps.length*30+12,150,22,'#fff');
  txt('BOSS: '+BOSS[s.lv].nm,VW/2,204,12,'#f55','center');txt(s.lv*WAVES_PER_LEVEL+' Wellen',VW/2,220,10,'#bbc','center');
  txt('Song: '+L.song,VW/2,236,9,'#889','center');

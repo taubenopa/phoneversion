@@ -160,6 +160,7 @@
    D3[t]=Object.assign({k:'m'},p=='wing'?{r:S.eng[0].r*1.05}:p=='engO'?{r:S.eng[1].r*1.05}:k=='jumbo'?(p=='f1'||p=='f2'?{r:.001}:{hl:2.5,hw:1.6}):{hl:1.55*sc,hw:.72*sc});
    ST[t]={dec:1,s:1,a:1,c:cv(()=>{}),z:0,m3:1}});P.list=list}
  // Flugzeug als Deko-Teile hinstellen
+ window.planeParts=(kind,X,Y,yaw,z)=>{const P=PLT[kind],S=P.S,c=Math.cos(yaw),s=Math.sin(yaw);return P.list.map(([p,sd],i)=>{const q=partCtr(S,p,sd);return{x:X+q[0]*c-q[1]*s,y:Y+q[0]*s+q[1]*c,z:z||0,t:P.id+i,r:yaw}})};   // fuer das Battle-Royale-Flugzeug
  function placePlane(kind,X,Y,yaw,z){const P=PLT[kind],S=P.S,c=Math.cos(yaw),s=Math.sin(yaw),out=[];
   P.list.forEach(([p,sd],i)=>{const q=partCtr(S,p,sd);const d={x:X+q[0]*c-q[1]*s,y:Y+q[0]*s+q[1]*c,z:z||0,t:P.id+i,r:yaw};DECO.push(d);out.push(d)});return out}
 

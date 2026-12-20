@@ -3,12 +3,12 @@ let peerMade=0,curPane='';
 function go(name){
  if(curPane===name)name='';curPane=name;
  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id=='p-'+name));
- document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go==name));document.body.classList.toggle('panopen',!!name);
- if(name=='story'||name=='host'){storyLobby=name=='story'?1:0;ul();if(!peerMade){peerMade=1;mkPeer()}}
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go==name||(!name&&b.dataset.go=='')));if(typeof achUI=='function')achUI();document.body.classList.toggle('panopen',!!name);
+ if(name=='story'||name=='host'||name=='br'){storyLobby=name=='story'?1:0;ul();if(!peerMade){peerMade=1;mkPeer()}}
  try{click()}catch(e){}
 }
 function menuInit(){
- document.querySelectorAll('#nav button').forEach(b=>{b.onclick=()=>go(b.dataset.go)});
+ document.querySelectorAll('#m [data-go]').forEach(b=>{b.onclick=()=>go(b.dataset.go)});
  const nm=$('nm');try{if(localStorage.hfName)nm.value=localStorage.hfName}catch(e){}nm.oninput=()=>{try{localStorage.hfName=nm.value}catch(e){}};
  // Einstellungen laden und speichern (Lautstaerke, Empfindlichkeit, Minimap)
  let st={};try{st=JSON.parse(localStorage.hfSet||'{}')||{}}catch(e){}
