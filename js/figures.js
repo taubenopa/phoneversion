@@ -116,21 +116,25 @@
    const ph0=P.k=='leg'?(Math.abs(w.u)-.5)*.9:w.u*.95,dh=Math.max(1.2,w.r*Ih),age=now-w.t,grow=Math.min(1,age/.25);
    const ring=y=>{for(let b=0;b<rings.length-1;b++){const A=rings[b],B=rings[b+1];if(y>=A.y-.01&&y<=B.y+.01){const t=(y-A.y)/Math.max(.01,B.y-A.y);return{cu:A.cu+(B.cu-A.cu)*t,rx:(A.rx+(B.rx-A.rx)*t)*1.05,ry:(A.ry+(B.ry-A.ry)*t)*1.05,y}}}return null};
    const blob=(y0,y1,dp,col,wb)=>{const a=ring(y0),b=ring(y1);if(!a||!b)return;faces.push({v:[pt(a,ph0-dp),pt(a,ph0+dp),pt(b,ph0+dp),pt(b,ph0-dp)],col,wb})};
+   const oval=(yc,ry,dp,col,wb)=>{const v=[];for(let t=0;t<7;t++){const an=t/7*6.2832+.3,y=Math.max(ylo,Math.min(yhi,yc+ry*Math.sin(an))),q=ring(y);if(!q)return;v.push(pt(q,ph0+dp*Math.cos(an)*(1+.18*Math.sin(an*3+w.t))))}faces.push({v,col,wb})};
    const r0=dh*grow,dp=r0/Math.max(1.5,ring(wy)?ring(wy).rx:3);
    const ylo=Math.max(P.r[1],rings[0].y),yhi=Math.min(P.r[3],rings[rings.length-1].y);
    const drip=Math.min(dh*4.5,age*dh*1.6);if(drip>dh*.6)blob(Math.max(ylo,wy),Math.min(yhi,wy+drip),dp*.32,[105,0,0],.025);
-   blob(Math.max(ylo,wy-r0),Math.min(yhi,wy+r0),dp,[100,0,0],.03);blob(Math.max(ylo,wy-r0*.45),Math.min(yhi,wy+r0*.45),dp*.45,[175,14,14],.04)}}
+   oval(wy,r0,dp,[100,0,0],.03);oval(wy-r0*.1,r0*.45,dp*.45,[175,14,14],.04)}}
+ // abgerissenes Glied: kurzer roter Stumpf an Schulter / Huefte
+ function stump(g,W,k,cxp,base,faces){const q=g.S[0][0],NS=8,TW=Math.PI*2/NS,ring=(y,f)=>{const o=[];for(let j=0;j<NS;j++){const a=(j-.5)*TW;o.push(W((q.cu+q.rx*f*Math.sin(a)-cxp)*k,q.ry*f*k*Math.cos(a),(base-y)*k))}return o};
+  const A=ring(q.y,1),B=ring(q.y+4,.85);for(let j=0;j<NS;j++){const j2=(j+1)%NS;faces.push({v:[A[j],A[j2],B[j2],B[j]],col:[125,12,12]})}const cap=[];for(let j=NS-1;j>=0;j--)cap.push(B[j]);faces.push({v:cap.reverse(),col:[190,30,30],cap:1})}
  function IMGH(t){const I=IMG[t];return I?I.h:0}
  window.drawFig=function(s,now,sz,cxr,gy){
   if(typeof FIGD=="undefined")return false;
   const sp=SPR[s.t];if(!sp)return false;const D=FIGD[sp[0]],I=IMG[s.t],Tt=ST[s.t];if(!D||!I||!Tt)return false;
   if(s.ty>(GQ==0?8:14))return false;   // weiter weg: flaches Sprite (sauberer als Kloetze)
   const C=CAM,inv=1/(C.plx*C.dy-C.dx*C.ply),NZ=.12;
-  const k=Tt.s/I.h,zb=(s.z||0),dd=s.dd||0;let fe;if(s.corpse){const kk=Math.min(1,dd/(s.cs=='crumple'?.75:.55));fe=kk<.8?(kk/.8)**2:1-.07*Math.sin((kk-.8)/.2*Math.PI)}else{const fa=Math.min(1,dd/.6);fe=fa*fa*(3-2*fa)}
+  const k=Tt.s/I.h,zb=(s.z||0),dd=s.dd||0;let fe;if(s.corpse&&s.cs=='prone')fe=1;else if(s.corpse){const kk=Math.min(1,dd/(s.cs=='crumple'?.75:.55));fe=kk<.8?(kk/.8)**2:1-.07*Math.sin((kk-.8)/.2*Math.PI)}else{const fa=Math.min(1,dd/.6);fe=fa*fa*(3-2*fa)}
   // Blickrichtung
   const key=s.pl?'p'+s.i:'e'+(s.id!=null?s.id:s.x.toFixed(0)+s.y.toFixed(0));let st=FS[key];
   if(!st)st=FS[key]={x:s.x,y:s.y,yaw:Math.atan2(C.py-s.y,C.px-s.x),u:0};
-  if(s.corpse&&!st.cy){st.cy=1;if(s.ka!=null)st.yaw=s.cs=='crumple'?s.ka:s.ka+Math.PI}   // faellt vom Schuetzen weg
+  if(s.corpse&&!st.cy){st.cy=1;if(s.ka!=null&&s.cs!='prone')st.yaw=s.cs=='crumple'?s.ka:s.ka+Math.PI}   // faellt vom Schuetzen weg
   const mdx=s.x-st.x,mdy=s.y-st.y,md=Math.hypot(mdx,mdy);st.u=frameN;
   let want=st.yaw;if(s.pl&&s.a!=null)want=s.a;else if(md>.004&&!s.at)want=Math.atan2(mdy,mdx);else want=Math.atan2(C.py-s.y,C.px-s.x);
   if(!dd)st.yaw=lerpA(st.yaw,want,Math.min(1,(typeof dt=='number'?dt:.016)*9));if(window.FIGDBG!=null)st.yaw=Math.atan2(C.py-s.y,C.px-s.x)+window.FIGDBG;st.x=s.x;st.y=s.y;
@@ -144,8 +148,8 @@
   const faces=[];
   const T=p=>{const ax=p[0]-C.px,ay=p[1]-C.py;return[inv*(C.dy*ax-C.dx*ay),inv*(-C.ply*ax+C.plx*ay),p[2]]};
   // Modellpunkt (u seitlich, v vorwärts, z hoch) -> Welt, mit Umfallen (Leiche: vom Schuetzen weg) und Zucken bei Treffern
-  const hk=s.hk>0&&!dd?s.hk:0,hsg=hk&&s.ha!=null?-(Fx*Math.cos(s.ha)+Fy*Math.sin(s.ha)):0,crum=s.corpse&&s.cs=='crumple';
-  let fall=s.corpse?(crum?-1:1)*fe*1.5:fe*1.45;if(hk)fall+=hk*(s.hz==2?.2:s.hz==0?.08:.32)*hsg;const cf=Math.cos(fall),sf=Math.sin(fall),lift=Math.abs(sf)*.09*Tt.s-(hk&&s.hz==0?hk*.05*Tt.s:0);
+  const hk=s.hk>0&&!dd?s.hk:0,hsg=hk&&s.ha!=null?-(Fx*Math.cos(s.ha)+Fy*Math.sin(s.ha)):0,crum=s.corpse&&s.cs=='crumple',prone=(s.cw&&!s.corpse)||(s.corpse&&s.cs=='prone'),tw=s.tw?Math.max(0,1-(now-s.tw)/.3):0;
+  let fall=prone?-1.42:s.corpse?(crum?-1:1)*fe*1.5:fe*1.45;if(tw)fall+=Math.sin(now*60)*.06*tw;if(hk)fall+=hk*(s.hz==2?.2:s.hz==0?.08:.32)*hsg;const cf=Math.cos(fall),sf=Math.sin(fall),lift=Math.abs(sf)*(prone?.07:.09)*Tt.s+(tw?tw*.03:0)-(hk&&s.hz==0?hk*.05*Tt.s:0);
   const W=(u,v,z)=>{const v2=v*cf-z*sf,z2=v*sf+z*cf;return[s.x+Lx*u+Fx*v2,s.y+Ly*u+Fy*v2,zb+z2+bob+lift]};
   // Waffe in der rechten Hand: liegt entlang -z des (Unter-)Armes, R = Transformation dieses Armteils
   const addGun=(R,hu,hz)=>{const col=gun[2],ex=gun[3],L=gun[0]*.55*Tt.s/.9,t=gun[1]*.6*Tt.s/.9;
@@ -161,12 +165,13 @@
     if(s.fi&&(now*30|0)%2==0)B(hu-.025,hu+.025,-.025,.025,hz-L-.06,hz-L,[255,210,90],1)};
   // Gelenkwinkel: Huefte/Schulter (th), Knie/Ellbogen (j)
   const ang=P=>{let th=0,j=0;const side=P.s=='L'?1:-1;
+   if(prone&&!s.corpse){if(P.k=='arm'){const q=Math.sin(ph*1.6+(P.s=='L'?0:Math.PI));th=2.65+.45*q;j=.25+.35*Math.max(0,-q)}else if(P.k=='leg'){th=.12*side;j=-.15-.1*Math.sin(ph*1.6)}return[th,j]}
    if(P.k=='leg'){th=side*sw*.55;const ps=P.s=='L'?ph:ph+Math.PI;j=-mv*.75*Math.max(0,Math.sin(ps+1.1));if(hk&&s.hz==0){j-=hk*.7;th+=hk*.25}if(crum){const kc=Math.min(1,dd/.3);j-=1.3*kc;th+=.5*kc}}
    else if(P.k=='head'){if(hk&&s.hz==2)th=hk*.75*hsg}
    else if(P.k=='arm'){const right=P.s=='L';th=-side*sw*.45;j=.18+.25*mv*Math.max(0,-side*Math.sin(ph));
     if(gun){th=right?1.45+aimP:1.15+aimP;j=right?0:.35}
     else if(atk>0){th=th*(1-atk)+atk*(SHOOTER[s.t]?1.4:(right?2.2*Math.sin(Math.min(1,atk)*3.1):.6));j=j*(1-atk)+atk*.15}
-    if(s.corpse){const kk=Math.min(1,dd/.5);th=th*(1-kk)+kk*(crum?.35:(right?2.95:.25));j=j*(1-kk)+kk*(right?.1:.4)}else if(hk)th+=hk*.5}
+    if(s.corpse){const kk=s.cs=='prone'?1:Math.min(1,dd/.5);th=th*(1-kk)+kk*(s.cs=='prone'?2.5:crum?.35:(right?2.95:.25))+(tw?Math.sin(now*50)*.3*tw:0);j=j*(1-kk)+kk*(right?.1:.4)}else if(hk)th+=hk*.5}
    return[th,j]};
   const rot=(th,pz)=>{const c=Math.cos(th),sn=Math.sin(th);return(u,v,z)=>{const dz=z-pz;return[u,v*c-dz*sn,pz+v*sn+dz*c]}};
   let bad=false;
@@ -174,7 +179,7 @@
   RD.push(s.ty);const G=s.ty<RTH?geo(sp[0],D,I):null;
   if(G){   // ---- nah: runde Koerperteile (Achteck-Querschnitt, Bild vorne herumgelegt), Knie und Ellbogen ----
    const NS=8,TW=Math.PI*2/NS;
-   for(const g of G){if(s.nohead&&g.P.k=='head')continue;const P=g.P,pi=g.pi,[th,jA]=ang(P),pz=(base-P.p[1])*k,R1=rot(th,pz),jz=g.jy!=null?(base-g.jy)*k:0,R2=rot(jA,jz);
+   for(const g of G){if(s.nohead&&g.P.k=='head')continue;{const lb=g.P.k=='arm'?(g.P.s=='L'?1:2):g.P.k=='leg'?(g.P.s=='L'?4:8):0;if(lb&&(s.lm&lb)){stump(g,W,k,cxp,base,faces);continue}}const P=g.P,pi=g.pi,[th,jA]=ang(P),pz=(base-P.p[1])*k,R1=rot(th,pz),jz=g.jy!=null?(base-g.jy)*k:0,R2=rot(jA,jz);
     const dmax=Math.max(...g.S.flat().map(q=>q.ry)),DW=Math.max(2,Math.round(dmax*2));
     g.S.forEach((rings,si)=>{
      const RT=si==0?((u,v,z)=>W(...R1(u,v,z))):((u,v,z)=>W(...R1(...R2(u,v,z))));
@@ -190,7 +195,7 @@
      if(s.wd&&s.wd.length&&P.k!='arm')wounds(s,P,rings,pt,now,faces);
      if(gun&&P.k=='arm'&&P.s=='L'&&si==g.S.length-1){const q=rings[rings.length-1];addGun(RT,(q.cu-cxp)*k,(base-q.y)*k+.02)}
     })}
-  }else for(const P of D.parts){if(s.nohead&&P.k=='head')continue;
+  }else for(const P of D.parts){if(s.nohead&&P.k=='head')continue;{const lb=P.k=='arm'?(P.s=='L'?1:2):P.k=='leg'?(P.s=='L'?4:8):0;if(lb&&(s.lm&lb))continue}
    const r=P.r,wpx=r[2]-r[0];let dep=Math.max(3,wpx*DEPTH[P.k]);if(P.k=='torso')dep=Math.max(7,wpx*.62);if(P.k=='arm')dep=Math.max(3,Math.min(8,wpx));
    const u0=(r[0]-cxp)*k,u1=(r[2]-cxp)*k,zt=(base-r[1])*k,zbt=(base-r[3])*k,hv=dep*k/2,pu=(P.p[0]-cxp)*k,pz=(base-P.p[1])*k;
    let th=0;

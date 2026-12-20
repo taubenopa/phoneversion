@@ -35,6 +35,8 @@ function goreHit(e,q,f,now){if(ST[e.t]&&ST[e.t].bird){birdHit(e,q,f,now);return}
  for(let k=0;k<(hz==2?16:8)&&WPT.length<WCAP()+140;k++){const a=ha+(Math.random()-.5)*.7,v=.6+Math.random()*1.2;WPT.push({x:q.x,y:q.y,z:zh+(Math.random()-.5)*.1,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:.2+Math.random()*.8,g:2.5,l:.35+Math.random()*.3,m:.5,c:k%3?'#b01010':'#e03030',s:.02+Math.random()*.03})}
  for(let k=0;k<4&&WPT.length<WCAP()+100;k++)WPT.push({x:q.x,y:q.y,z:zh,vx:Math.cos(ha+Math.PI+(Math.random()-.5))*.6,vy:Math.sin(ha+Math.PI+(Math.random()-.5))*.6,vz:.6,g:5,l:.25,m:.3,c:'#ff4a3a',s:.05});
  decal(q.x+Math.cos(ha)*(.3+Math.random()*.6),q.y+Math.sin(ha)*(.3+Math.random()*.6),.06+Math.random()*.08,null,e.z);if(Math.random()<.5)decal(q.x+(Math.random()-.5)*.3,q.y+(Math.random()-.5)*.3,.04+Math.random()*.04,null,e.z);
+ if(Math.random()<(hz==2?.9:.6))wallSplat(q.x,q.y,zh,ha+(Math.random()-.5)*.3,1.9,.12+Math.random()*.1);
+ {const dd=Math.hypot(q.x-me.x,q.y-me.y);if(e.hb===id&&dd<1.6)bloodyGun(.12)}
  // eigener Kopftreffer: Marker + Ton
  if(hz==2&&e.hb===id){GORE.hs=.4;hsSnd()}}
 function hsSnd(){if(typeof tone!='function')return;tone(2600,1400,.05,'square',.07);tone(700,180,.16,'sawtooth',.09,.01);if(typeof nz=='function')nz(.14,'bandpass',2200,500,.18,0,1.5)}
@@ -46,12 +48,13 @@ function goreDeath(e,q,now){if(ST[e.t]&&ST[e.t].bird){birdDeath(e,q,now);return}
  const I=goreImg(e.t),T=ST[e.t],ka=e.ka!=null?e.ka:Math.atan2(q.y-me.y,q.x-me.x),boss=bossT(e.t)||e.t==10||e.t==19;
  const style=boss?'boss':((e.ov||0)>=35||(e.kd||0)>=60||e.kx)?'gib':((e.id*7)%3==0?'crumple':'back'),F=FXS[e.id]||{},hz=e.hz==null?1:e.hz,H=eH(e);
  const pop=style!='gib'&&!boss&&hz==2&&((e.kd||0)>=30||(e.ov||0)>=8||Math.random()<.4);
- {const dd=Math.hypot(q.x-me.x,q.y-me.y);if(dd<2.2&&e.hb===id)screenBlood(style=='gib'||pop?9:4,Math.max(.6,2.2-dd))}
+ {const dd=Math.hypot(q.x-me.x,q.y-me.y);if(dd<2.2&&e.hb===id)screenBlood(style=='gib'||pop?9:4,Math.max(.6,2.2-dd));if(dd<1.7&&e.hb===id)bloodyGun(me.w==0?.6:.35)}
+ for(let k=0;k<(style=='gib'?6:pop?3:2);k++)wallSplat(q.x,q.y,(e.z||0)+H*(.3+Math.random()*.6),ka+(Math.random()-.5)*(style=='gib'?2.4:.6),style=='gib'?2.6:1.9,.09+Math.random()*.1);
  if(pop&&I&&T){headPop(e,q,I,T,ka,H)}
  spray(q.x,q.y,.5,ka,boss?50:style=='gib'?40:22,boss?2.4:style=='gib'?3:2);if(typeof deathSnd=='function')deathSnd(q.x,q.y,style,boss,e.t);
  if(style=='gib'&&I&&T){gibs(e,q,I,T,ka);for(let k=0;k<7;k++)decal(q.x+Math.cos(ka+(Math.random()-.5)*2)*Math.random()*1.4,q.y+Math.sin(ka+(Math.random()-.5)*2)*Math.random()*1.4,.08+Math.random()*.14,null,e.z);pool(q.x,q.y,.5);shk=Math.max(shk,1.5);return}
  if(!I||!T)return;
- const C={t:e.t,x:q.x,y:q.y,z:e.z||0,x0:q.x,y0:q.y,ka,style,b:now,side:Math.random()<.5?-1:1,s:e.id,wd:F.wd?F.wd.slice():[],nohead:pop?1:0};GORE.corp.push(C);if(GORE.corp.length>30)GORE.corp.shift();
+ const C={t:e.t,x:q.x,y:q.y,z:e.z||0,x0:q.x,y0:q.y,ka,style:e.cw?'prone':style,b:now,side:Math.random()<.5?-1:1,s:e.id,wd:F.wd?F.wd.slice():[],nohead:pop?1:0,lm:e.lm|0};GORE.corp.push(C);if(GORE.corp.length>30)GORE.corp.shift();
  setTimeout(()=>pool(C.x,C.y,boss?1.1:.55,C.z),style=='back'?450:250)}
 // Kopfschuss-Kill: Kopf platzt (Kopfstueck fliegt weg, Blutfontaene, Hirnmasse-Brocken)
 function headPop(e,q,I,T,ka,H){const zh=(e.z||0)+H*.9;spray(q.x,q.y,zh,ka,34,2.6);spray(q.x,q.y,zh,ka+Math.PI,10,1.2);
@@ -60,13 +63,19 @@ function headPop(e,q,I,T,ka,H){const zh=(e.z||0)+H*.9;spray(q.x,q.y,zh,ka,34,2.6
  for(let k=0;k<9;k++){const a=ka+(Math.random()-.5)*2.4,v=1.2+Math.random()*2.6;GORE.gib.push({blob:1,pink:k%3==0,x:q.x,y:q.y,gz:e.z||0,z:zh,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:1+Math.random()*2.2,rot:0,vr:0,sc:.025+Math.random()*.035,l:CORPLIFE,b:performance.now()/1000,tr:0})}
  for(let k=0;k<4;k++)decal(q.x+Math.cos(ka)*(.5+Math.random()*1.2),q.y+Math.sin(ka)*(.5+Math.random()*1.2),.07+Math.random()*.1,null,e.z);shk=Math.max(shk,.8)}
 // Zerplatzen: Bild in 6 Stuecke schneiden, die wegfliegen, sich drehen und liegen bleiben
-function gibs(e,q,I,T,ka){const rows=3,cols=2;
- for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const a=ka+(Math.random()-.5)*2.2,v=1.6+Math.random()*2.6,sw=I.w/cols,sh=I.h/rows;
-  GORE.gib.push({t:e.t,sx:c*sw,sy:r*sh,sw,sh,x:q.x+(c-.5)*.15,y:q.y,gz:e.z||0,z:(e.z||0)+.85-r*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:1.5+Math.random()*2.5,rot:0,vr:(Math.random()-.5)*16,hh:T.s/rows,ww:T.s*T.w/cols,l:CORPLIFE,b:performance.now()/1000,tr:0})}
+// Koerperteile einer Figur (Kopf, Rumpf, Arme, Beine) als Bildausschnitte; ohne Daten: 3x2-Raster
+function partRects(t,I){const sp=typeof SPR!='undefined'&&SPR[t],D=sp&&typeof FIGD!='undefined'&&FIGD[sp[0]];
+ if(D&&IMG[t]&&IMG[t].h==I.h)return D.parts.map(P=>({k:P.k,s:P.s,r:[P.r[0],P.r[1],P.r[2]-P.r[0]+1,P.r[3]-P.r[1]+1]}));
+ const L=[];for(let r=0;r<3;r++)for(let c=0;c<2;c++)L.push({k:'x',r:[c*I.w/2,r*I.h/3,I.w/2,I.h/3]});return L}
+function limbGib(e,q,I,T,P,a,v,vz){const k=T.s/I.h,[sx,sy,sw,sh]=P.r,zc=(e.z||0)+(I.h-(sy+sh/2))*k;
+ GORE.gib.push({t:e.t,sx,sy,sw,sh,x:q.x,y:q.y,gz:e.z||0,z:zc,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz,rot:0,vr:(Math.random()-.5)*18,hh:sh*k,ww:sw*k,l:CORPLIFE,b:performance.now()/1000,tr:0})}
+function gibs(e,q,I,T,ka){
+ for(const P of partRects(e.t,I)){const a=ka+(Math.random()-.5)*2.4,v=1.6+Math.random()*2.8;limbGib(e,q,I,T,P,a,v,1.5+Math.random()*2.5)}
  for(let k=0;k<6;k++){const a=ka+(Math.random()-.5)*2.6,v=1.5+Math.random()*3;GORE.gib.push({blob:1,x:q.x,y:q.y,gz:e.z||0,z:(e.z||0)+.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:1+Math.random()*2.5,rot:0,vr:0,sc:.035+Math.random()*.04,l:CORPLIFE,b:performance.now()/1000,tr:0})}
  if(GORE.gib.length>90)GORE.gib.splice(0,GORE.gib.length-90)}
 // Physik der Stuecke + Leichen-Bewegung; Sprite-Eintraege fuer die Tiefensortierung
 function goreSprites(sp,now){
+ wallSprites(sp,now);goreSelf();
  const G=GORE.gib;for(let i=G.length-1;i>=0;i--){const g=G[i];g.l-=dt;if(g.l<=0){G.splice(i,1);continue}
   if(g.z>(g.gz||0)||g.vz>0){const nx=g.x+g.vx*dt,ny=g.y+g.vy*dt;if(sol(nx,g.y,g.z-.25))g.vx*=-.4;else g.x=nx;if(sol(g.x,ny,g.z-.25))g.vy*=-.4;else g.y=ny;g.vz-=9*dt;g.z+=g.vz*dt;g.rot+=g.vr*dt;
    g.tr-=dt;if(g.tr<=0&&WPT.length<WCAP()+100){g.tr=.03;WPT.push({x:g.x,y:g.y,z:g.z,vx:0,vy:0,vz:0,g:6,l:.5,m:.5,c:BLOOD[Math.random()*5|0],s:.03,bl:1})}
@@ -81,7 +90,7 @@ function goreSprites(sp,now){
 function clipCols(x0,x1,ty){let any=0,st=-1;x.beginPath();for(let i=Math.max(0,x0|0);i<=Math.min(VW-1,x1|0)+1;i++){const vis=i<=Math.min(VW-1,x1|0)&&Z[i]>ty;if(vis&&st<0)st=i;if(!vis&&st>=0){x.rect(st,0,i-st,VH);any=1;st=-1}}return any}
 function goreLv(s){return nlv(Math.max(2,Math.min(8,(8/(1+s.ty*FOG))|0)),s.x,s.y)}
 function drawCorpse(s,sz,cxr,gy,now){const c=s.c,I=goreImg(c.t),T=ST[c.t];if(!I||!T)return;const a=now-c.b,h=sz*T.s,w=h*T.w;
- if(typeof drawFig=='function'&&IMG[c.t]&&s.ty<10){const q={x:c.x,y:c.y,z:c.z||0,t:c.t,id:c.s,ty:s.ty,tx:s.tx,dd:Math.max(.001,a),corpse:1,ka:c.ka,cs:c.style,wd:c.wd,nohead:c.nohead,al:a>CORPLIFE-1?Math.max(0,CORPLIFE-a):1,f:0,ph:0,mv:0,at:0};if(drawFig(q,now,sz,cxr,gy))return}
+ if(typeof drawFig=='function'&&IMG[c.t]&&s.ty<10){const q={x:c.x,y:c.y,z:c.z||0,t:c.t,id:c.s,ty:s.ty,tx:s.tx,dd:Math.max(.001,a),corpse:1,ka:c.ka,cs:c.style,wd:c.wd,nohead:c.nohead,lm:c.lm,tw:c.tw,al:a>CORPLIFE-1?Math.max(0,CORPLIFE-a):1,f:0,ph:0,mv:0,at:0};if(drawFig(q,now,sz,cxr,gy))return}
  let ang=0,sy=1,dz=0;
  if(c.style=='crumple'){const k=Math.min(1,a/.35);sy=1-.62*k*k;ang=c.side*.35*k}
  else{const k=Math.min(1,a/.5),e=k<.7?(k/.7)**2:1-.12*Math.sin((k-.7)/.3*Math.PI);ang=c.side*1.5708*Math.min(1,e);sy=1-.35*Math.min(1,k*1.4)}
@@ -133,3 +142,54 @@ function goreHud(P,gx,now){
   if(b.dr){const len=Math.min(b.dr,age*14);x.fillRect(b.x-b.r*.18,b.y,b.r*.36,len);x.beginPath();x.arc(b.x,b.y+len,b.r*.26,0,6.3);x.fill()}
   x.fillStyle='rgba(200,30,30,.55)';x.beginPath();x.arc(b.x-b.r*.3,b.y-b.r*.3,b.r*.35,0,6.3);x.fill()}
  x.restore()}
+
+// ---- Lebende Gegner: abgerissene Glieder, Stumpf-Blut, Blutspur beim Kriechen, blutige Fussspuren ----
+const LMB={1:['arm','L'],2:['arm','R'],4:['leg','L'],8:['leg','R']};
+function goreLive(e,q,f,now){if(f.lm==null)f.lm=e.lm|0;const T=ST[e.t];if(!T||T.bird)return;const I=goreImg(e.t),H=eH(e),zb=e.z||0;
+ if((e.lm|0)!==f.lm){const nw=(e.lm|0)&~f.lm;f.lm=e.lm|0;const ka=e.ha!=null?e.ha:Math.atan2(q.y-me.y,q.x-me.x);
+  for(const b of[1,2,4,8])if(nw&b){const[kk,sd]=LMB[b],P=I&&partRects(e.t,I).find(p=>p.k==kk&&p.s==sd),zz=zb+H*(kk=='arm'?.62:.3);
+   if(P)limbGib(e,q,I,T,P,ka+(Math.random()-.5)*1.2,2+Math.random()*2,1.5+Math.random()*1.5);spray(q.x,q.y,zz,ka,26,2.4);
+   for(let k=0;k<3;k++)decal(q.x+Math.cos(ka)*(.3+Math.random()*.9),q.y+Math.sin(ka)*(.3+Math.random()*.9),.07+Math.random()*.08,null,e.z);if(e.hb===id&&typeof tone=='function')tone(160,60,.18,'sawtooth',.12)}}
+ // Stumpf blutet, Kriecher ziehen eine Blutspur
+ if((e.lm|0)&&Math.random()<.35&&WPT.length<WCAP()+60){const b=[1,2,4,8].filter(b=>e.lm&b)[Math.random()*4|0];if(b){const arm=b<4;WPT.push({x:q.x,y:q.y,z:zb+(e.cw?.12:H*(arm?.62:.32)),vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6,vz:arm?.4:.1,g:6,l:.6,m:.6,c:BLOOD[Math.random()*5|0],s:.025+Math.random()*.03,bl:1})}}
+ const dx=q.x-(f.px==null?q.x:f.px),dy=q.y-(f.py==null?q.y:f.py),mv=Math.hypot(dx,dy);f.px=q.x;f.py=q.y;if(mv>.5)return;f.wd2=(f.wd2||0)+mv;
+ if(e.cw||e.cr){if(f.wd2>.18){f.wd2=0;decal(q.x+(Math.random()-.5)*.15,q.y+(Math.random()-.5)*.15,.08+Math.random()*.06,.8,e.z)}return}
+ footStep(f,q.x,q.y,zb,dx,dy)}
+// Fussspuren: wer durch eine frische Blutlache laeuft, hinterlaesst rote Abdruecke
+function inBlood(x,y,z){const D=GORE.dec,now=performance.now()/1000;for(let i=D.length-1;i>=0;i--){const d=D[i];if(d.r<.1||d.ft||now-d.b>DECLIFE-5)continue;if(Math.abs((d.z||0)-(z||0))>.3)continue;if(Math.hypot(d.x-x,d.y-y)<d.r*1.1)return 1}return 0}
+function footStep(f,x,y,z,dx,dy){if(f.wd2<.2)return;f.wd2=0;if(inBlood(x,y,z))f.fb=10;if(!(f.fb>0))return;f.st=(f.st||0)+1;if(f.st%2==0)return;
+ const a=Math.atan2(dy,dx),sd=(f.st%4==1)?1:-1;f.fb--;foot(x-Math.sin(a)*.07*sd,y+Math.cos(a)*.07*sd,a,z,.25+.6*f.fb/10)}
+const FOOTSH={B:[[[-.5,-.32],[-.1,-.4],[.35,-.36],[.62,-.22],[.7,0],[.62,.22],[.35,.36],[-.1,.4],[-.5,.32]],[[-1,-.3],[-.72,-.36],[-.62,0],[-.72,.36],[-1,.3],[-1.08,0]]],hi:[]};
+function foot(x,y,a,z,al){const D=GORE.dec;if(D.length>=MAXDEC)D.shift();D.push({x,y,z:decZ(x,y,z),r:.075,g:.075,a:al,b:performance.now()/1000,s:1,sh:FOOTSH,rot:a,grow:0,ft:1})}
+// eigene Fussspuren + blutige Waffe abklingen lassen
+const MYF={};
+function goreSelf(){if(!me)return;const dx=me.x-(MYF.px==null?me.x:MYF.px),dy=me.y-(MYF.py==null?me.y:MYF.py),mv=Math.hypot(dx,dy);MYF.px=me.x;MYF.py=me.y;if(mv<.5){MYF.wd2=(MYF.wd2||0)+mv;footStep(MYF,me.x,me.y,me.z||0,dx,dy)}
+ if(VM.bl>0)VM.bl=Math.max(0,VM.bl-dt/30)}
+function bloodyGun(a){VM.bl=Math.min(1,(VM.bl||0)+a)}
+
+// ---- Blut an Waenden: Spritzer hinter dem Gegner kleben an der Wand und laufen herunter ----
+const WALLB=[];
+function wallSplat(x,y,z,ang,maxd,r){const dx=Math.cos(ang),dy=Math.sin(ang);let d;
+ if(ML){d=mlRay(x,y,z,dx,dy,0,maxd).d}else{d=cast(x,y,dx,dy).d}
+ if(!(d<maxd)||d<.15)return;const hx=x+dx*d,hy=y+dy*d,fx=Math.abs(hx-Math.round(hx)),fy=Math.abs(hy-Math.round(hy));let nx=0,ny=0;if(fx<fy)nx=dx>0?-1:1;else ny=dy>0?-1:1;
+ if(WALLB.length>90)WALLB.shift();const sd=Math.random()*1e3;WALLB.push({x:hx+nx*.012,y:hy+ny*.012,z:Math.max(.08,Math.min(1.4,z)),nx,ny,r:r*(1+d*.25),b:performance.now()/1000,s:sd,sh:decShape(sd),dr:[0,1,2].map(()=>[(Math.random()-.5)*1.4,.6+Math.random()*1.6,.06+Math.random()*.08])})}
+function wallSprites(sp,now){for(let i=WALLB.length-1;i>=0;i--){const w=WALLB[i];if(now-w.b>DECLIFE){WALLB.splice(i,1);continue}sp.push({x:w.x,y:w.y,z:w.z,t:'W',w})}}
+function drawWallBlood(s){const w=s.w,C=CAM;if((C.px-w.x)*w.nx+(C.py-w.y)*w.ny<=0)return;const inv=1/(C.plx*C.dy-C.dx*C.ply),now=performance.now()/1000,age=now-w.b;
+ const tx=-w.ny,ty=w.nx,P=(u,v)=>{const X=w.x+tx*u-C.px,Y=w.y+ty*u-C.py,a=inv*(C.dy*X-C.dx*Y),b=inv*(-C.ply*X+C.plx*Y);return b<.06?null:[VW/2*(1+a/b),HZ+(EY-(w.z+v))*PV/b,b]};
+ const polys=[];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,tm=1e9;
+ const add=pts=>{const pp=[];for(const[u,v]of pts){const q=P(u,v);if(!q)return;pp.push(q);if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1];if(q[2]<tm)tm=q[2]}polys.push(pp)};
+ for(const b of w.sh.B)add(b.map(p=>[p[0]*w.r,p[1]*w.r*1.1]));
+ const gr=Math.min(1,age/4);for(const[du,len,wd]of w.dr){const u=du*w.r,L=len*w.r*gr+w.r*.3,ww=wd*w.r;add([[u-ww,0],[u+ww,0],[u+ww*.7,-L],[u,-L-ww],[u-ww*.7,-L]])}
+ if(!polys.length||x1<0||x0>=VW||y1<0||y0>=VH)return;
+ x.save();if(ML){if(!mlClip(x0-1,x1+1,y0-1,y1+1,tm-.2)){x.restore();return}SZB=0}else if(!clipCols(x0-1,x1+1,tm-.2)){x.restore();return}x.clip();
+ const lv=goreLv({ty:Math.max(.3,tm),x:w.x,y:w.y})/8;x.globalAlpha=.88*Math.min(1,(DECLIFE-age)/4);x.fillStyle='rgb('+(110*lv|0)+','+(6*lv|0)+','+(6*lv|0)+')';
+ x.beginPath();for(const pp of polys){x.moveTo(pp[0][0],pp[0][1]);for(let k=1;k<pp.length;k++)x.lineTo(pp[k][0],pp[k][1]);x.closePath()}x.fill();x.restore();x.globalAlpha=1}
+
+// ---- Schuesse auf Leichen: zucken, bluten, platzen irgendwann ----
+function goreTrace(b){const[x0,y0,z0,x1,y1,z1,wi]=b,L=Math.hypot(x1-x0,y1-y0)||.01,ux=(x1-x0)/L,uy=(y1-y0)/L,W=WP[wi],dmg=W&&W.d?W.d*(W.n||1):40,now=performance.now()/1000;
+ for(let i=GORE.corp.length-1;i>=0;i--){const c=GORE.corp[i],T=ST[c.t];if(!T)continue;const H=Math.min(2.2,T.s),age=now-c.b;if(age<.4)continue;
+  const fd=c.style=='crumple'||c.style=='prone'?1:-1,cx=c.x+Math.cos(c.ka||0)*H*.45*(c.style=='boss'?0:1)*(fd>0?1:1),cy=c.y+Math.sin(c.ka||0)*H*.45;
+  const al=(cx-x0)*ux+(cy-y0)*uy;if(al<0||al>L+.3)continue;const lat=Math.abs((cx-x0)*uy-(cy-y0)*ux);if(lat>.42)continue;const zz=z0+(z1-z0)*Math.min(1,al/L);if(zz-(c.z||0)>.55)continue;
+  c.tw=now;c.hp=(c.hp==null?90:c.hp)-dmg;spray(cx,cy,(c.z||0)+.15,Math.atan2(uy,ux),10,1.4);if(Math.random()<.6)decal(cx+ux*.3,cy+uy*.3,.05+Math.random()*.06,null,c.z);
+  if(c.hp<=0&&c.style!='boss'){const I=goreImg(c.t);if(I){gibs({t:c.t,z:c.z},{x:cx,y:cy},I,T,Math.atan2(uy,ux));pool(cx,cy,.5,c.z)}GORE.corp.splice(i,1)}
+  break}}

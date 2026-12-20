@@ -249,6 +249,16 @@ Code: `js/praesi.js`.
 - Kopf platzt: Kopfschuss-Kills mit viel Schaden (oder zufällig) sprengen den Kopf weg. Kopfstück und Hirnmasse fliegen, aus dem Hals spritzt eine Blutfontäne. Nicht bei Bossen.
 - Blut auf dem Bildschirm, wenn man einen Gegner aus nächster Nähe tötet.
 
+- Gliedmaßen: Starke Treffer (viel Schaden im selben Moment, z. B. Schrot aus der Nähe, Revolver, Sniper, Explosion) auf Arm oder Bein reißen das Glied ab. Es fliegt weg, der Stumpf blutet weiter. Ohne Bein humpelt der Gegner (45 % Tempo), ohne beide Beine kriecht er. Ohne Arm macht er weniger Schaden.
+- Schwächer durch starke Treffer: Jeder starke Treffer lässt den Gegner kurz taumeln und macht ihn dauerhaft langsamer und schwächer (bis zu 50 %).
+- Halbtote: Etwa jeder fünfte Gegner stirbt nicht sofort, sondern kriecht noch 4,5 bis 7 Sekunden blutend auf dem Bauch weiter und zieht eine Blutspur. Ein Schuss erledigt ihn, sonst verblutet er.
+- Kurz vor dem Tod harmlos: Kriechende und fast tote Gegner (unter 15 % Leben) greifen weiter an und schießen, machen aber keinen Schaden mehr. Gilt nicht für Bosse.
+- Blut an Wänden: Steht hinter dem Gegner eine Wand, klebt das Blut daran und läuft langsam herunter.
+- Blutige Fußspuren: Wer durch eine Blutlache läuft (Spieler und Gegner), hinterlässt ein paar Schritte lang rote Abdrücke.
+- Explosionen und zerschossene Leichen zerfallen in echte Körperteile (Kopf, Rumpf, Arme, Beine).
+- Blutige Waffe: Nach Kills aus nächster Nähe (besonders mit der Faust) ist die eigene Waffe blutverschmiert, das verblasst in 30 Sekunden.
+- Leichen reagieren: Schüsse auf Leichen lassen sie zucken und bluten, nach genug Schaden platzen sie.
+
 ## Nicht stecken bleiben
 - Beim Wiedereinstieg werden nur Punkte genommen, an denen man in mindestens 4 von 8 Richtungen weglaufen kann und die nicht in Lava liegen.
 - Notausgang: Will man laufen, kommt aber in keine Richtung weg, wird man nach 0,7 Sekunden an die nächste freie Stelle gesetzt (Suche bis 4 Felder, auf passender Höhe). Gegen eine Wand laufen löst das nicht aus.
