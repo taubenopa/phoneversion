@@ -81,7 +81,7 @@
  M.matte=()=>{const m=MB();m.bx(-.6,.6,-.4,.4,0,.12,[40,80,170],{top:[50,95,190]});return m.F};
  M.leiter=()=>{const m=MB(),k=[170,174,180];for(const v of[-.2,.2])m.fr([-.35,-.3,v-.02,v+.02],[-.05,0,v-.02,v+.02],0,1.4,k);for(let z=.2;z<1.4;z+=.25){const u=-.33+z*.21;m.bx(u,u+.04,-.2,.2,z,z+.03,k)}return m.F};
  const NEWM={300:'tonnen',301:'laden',302:()=>M.vschild(0),303:()=>M.vschild(1),304:'bake',305:'hecke',306:'stein',307:'schaukel',308:'rutsche',309:'vordach',311:'matratze',312:'matte',313:'leiter',314:()=>M.vschild(2)};
- const HIT={300:{hl:.9,hw:.22},301:{r:.2},302:{r:.05},303:{r:.05},304:{hl:.6,hw:.12},305:{hl:.5,hw:.15},306:{r:.18},307:{hl:1.05,hw:.48},308:{hl:1,hw:.3},309:{r:.001},311:{hl:.95,hw:.45},312:{r:.001},313:{hl:.3,hw:.22},314:{r:.05}};
+ const HIT={300:{hl:.9,hw:.22},301:{r:.2},302:{r:.05},303:{r:.05},304:{hl:.6,hw:.12},305:{hl:.5,hw:.15},306:{r:.18},307:{hl:1.05,hw:.48},308:{hl:1,hw:.3},309:{r:.001,nc:1},311:{hl:.95,hw:.45},312:{r:.001,nc:1},313:{hl:.3,hw:.22},314:{r:.05}};
  const blank=cv(null,4,4);
  for(const k in HIT){const t=+k,f=NEWM[t];MODFOR[t]=typeof f=='function'?f:()=>M[f]();D3[t]=Object.assign({k:'m'},HIT[t]);ST[t]={dec:1,s:1,a:1,c:blank,z:0,m3:1}}
  Object.assign(BIGB,{307:1,308:1});

@@ -34,6 +34,7 @@ function buildObj(){OBJ=[];OBC=new Array(N*N);
   // Hoehe: wer hoeher ist (Sprungfeld), kommt drueber oder landet oben drauf
   o.z0=d.z||0;o.h=o.M&&o.M.length?Math.max(...o.M.map(f=>Math.max(...f.v.map(p=>p[2])))):o.z0+H;
   d.o=o;OBJ.push(o);
+  if(S.nc||(S.r&&S.r<=.005))continue;   // ohne Kollision (Vordach, Fussmatte, Deko mit r .001)
   const ext=o.rr||Math.hypot(o.hl,o.hw);for(let j=Math.floor(d.y-ext);j<=Math.floor(d.y+ext);j++)for(let i=Math.floor(d.x-ext);i<=Math.floor(d.x+ext);i++){if(i<0||j<0||i>=N||j>=N)continue;const k=j*N+i;(OBC[k]||(OBC[k]=[])).push(o)}}
 }
 // Punkt in einem Objekt? (fuer Geschosse usw.)
