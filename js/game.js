@@ -151,8 +151,15 @@ const chs=[];let pend=null,ch=null;
 const bossT=t=>(t>=30&&t<40)||t==91,CB=[30,91,31,32,33,34,19,35],coopBoss=w=>CB[((w/5|0)+CB.length-1)%CB.length],bossName=t=>t==91?(typeof LANG!='undefined'&&LANG=='en'?'GIANT PIGEON':'RIESENTAUBE'):t==19?'Jxhn2K':t==10?'LIL M':BOSS[t-29].nm;
 function LV(){return story?SS.lv:Math.min(6,1+(wave/5|0))}
 function hurtP(p,d){if(!p.al||p.iv>0)return;if(SBX&&!story&&SB.god)return;d*=dmg;if(p.ar>0){const a=Math.min(p.ar,d*.5);p.ar-=a;d-=a}p.hp-=d;if(p.hp<=0){p.hp=0;p.al=false;p.rt=dm||story?3:5}}
+let stuckT=0;
+// freie Stelle in der Naehe suchen (Spirale bis 4 Felder), auf passender Hoehe und mit Platz zum Laufen
+function spotOK(x,y,z){if(x<1||y<1||x>N-1||y>N-1||!can(x,y,.3,z))return false;if(ML&&ML.LAVA&&ML.LAVA[(y|0)*N+(x|0)]&&z<.1)return false;let n=0;for(let d=0;d<8;d++){const a=d*Math.PI/4;if(can(x+Math.cos(a)*.5,y+Math.sin(a)*.5,.25,z))n++}return n>=4}
+function freeSpot(x,y,z){for(let r=.25;r<=4;r+=.25){const k=Math.max(8,Math.round(r*10));for(let i=0;i<k;i++){const a=i/k*6.283,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;
+  for(const zz of ML?[z,z+.5,z-.5,z+1,z-1]:[0]){const g=ML?groundAt(px,py,Math.max(0,zz)+.3):0;if(Math.abs(g-z)>1.2)continue;if(spotOK(px,py,g))return[px,py,g]}}}
+ const C=[...(MAPS[cur].ps||SP),...ESP];for(const c of C)if(spotOK(c[0],c[1],c[2]||0))return[c[0],c[1],c[2]||0];return null}
 function spawnSpot(p){
  const C=[...(MAPS[cur].ps||SP),...ESP];for(let k=0;k<40;k++){const a=1.5+Math.random()*(N-3),b=1.5+Math.random()*(N-3);if(can(a,b,.4))C.push([a,b])}
+ {const ok=C.filter(c=>spotOK(c[0],c[1],c[2]||0));if(ok.length){C.length=0;C.push(...ok)}}   // nur Punkte, an denen man auch weglaufen kann (keine Lava, nicht eingeklemmt)
  const sc=C.map(c=>{let d=99;for(const e of E)if(!e.dead)d=Math.min(d,Math.hypot(e.x-c[0],e.y-c[1]));for(const j of J)if(j.o<0)d=Math.min(d,Math.hypot(j.x-c[0],j.y-c[1])+1);
    if(dm)for(const q of players)if(q!==p&&q.on&&q.al)d=Math.min(d,Math.hypot(q.x-c[0],q.y-c[1]));
    if(p.lx!=null)d=Math.min(d,Math.hypot(p.lx-c[0],p.ly-c[1])+2);   // nicht wieder dort, wo man zuletzt erschienen ist
@@ -541,6 +548,9 @@ function local(){
  let vx=c*f-s*sd,vy=s*f+c*sd;const l=Math.hypot(vx,vy);if(l>1){vx/=l;vy/=l}
  const V=(ky[KB.run]||GP.run||TC.run?5:3.4)*(P.ua>0&&P.uk==4?1.45:1)*(me.ads&&me.w?.62:1);bob+=l>0&&!(me.z>0)?dt*(V>4?13:9):0;const cx2=me.pad&&me.z>0?me.pad.x:0,cy2=me.pad&&me.z>0?me.pad.y:0,nx=me.x+(vx*V+cx2)*dt,ny=me.y+(vy*V+cy2)*dt;const mz=me.z||0,fr=can(me.x,me.y,.25,mz);if(can(nx,me.y,.25,mz)||(!fr&&can(nx,me.y,.1,mz,.6)))me.x=nx;if(can(me.x,ny,.25,mz)||(!fr&&can(me.x,ny,.1,mz,.6)))me.y=ny;
  if(l>0&&me.x===nx-(vx*V+cx2)*dt&&me.y===ny-(vy*V+cy2)*dt){const ox=me.x,oy=me.y;for(const r of[.6,-.6,1.15,-1.15]){const c3=Math.cos(r),s3=Math.sin(r),qx=ox+(vx*c3-vy*s3)*V*dt*.8,qy=oy+(vx*s3+vy*c3)*V*dt*.8;if(can(qx,qy,.25,mz)){me.x=qx;me.y=qy;break}}}   // Rutschhilfe an Ecken und Kanten
+ // Notausgang: will man laufen, kommt aber in keine Richtung weg (eingeklemmt), nach 0,7 s an die naechste freie Stelle setzen
+ if(l>0){const z0=me.z||0;let any=false;for(let d=0;d<8&&!any;d++){const a=d*Math.PI/4,qx=me.x+Math.cos(a)*.12,qy=me.y+Math.sin(a)*.12;if(can(qx,qy,.2,z0)||can(qx,qy,.1,z0,.6)||can(qx,qy,.2,z0+MLSTEP*.9))any=true}
+  stuckT=any?0:stuckT+dt;if(stuckT>.7){stuckT=0;const sp=freeSpot(me.x,me.y,z0);if(sp){me.x=sp[0];me.y=sp[1];me.z=sp[2];me.vz=0}}}else stuckT=0;
  // Springen (Leertaste / A): ueber Geschosse am Boden kommt man so drueber
  const gz=groundAt(me.x,me.y,me.z||0),onG=!(me.vz>0)&&(me.z||0)<=gz+.001;   // steht auf Strasse oder Dach
  if(onG&&gz>(me.z||0)&&(!ML||can(me.x,me.y,.25,gz)||!can(me.x,me.y,.25,me.z||0)))me.z=gz;   // Stufe hoch (nur wenn der Kopf oben Platz hat: sonst klemmt man an Treppenecken unter der Decke fest)

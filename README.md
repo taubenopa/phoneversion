@@ -240,6 +240,10 @@ Die Präsidentenstraße in Dortmund, nach Satellitenbild und Straßenansicht nac
 - **Nr. 7 ist begehbar:** Treppenhaus mit echten Fenstern bis in den 4. Stock. Dort ist die leergeräumte Wohnung mit dem Klingelschild „Hoppek“ (ein paar Umzugskartons, Matratze, Leiter, Kühlschrank) mit Blick auf die Kaiserstraße und die Gasse.
 Code: `js/praesi.js`.
 
+## Nicht stecken bleiben
+- Beim Wiedereinstieg werden nur Punkte genommen, an denen man in mindestens 4 von 8 Richtungen weglaufen kann und die nicht in Lava liegen.
+- Notausgang: Will man laufen, kommt aber in keine Richtung weg, wird man nach 0,7 Sekunden an die nächste freie Stelle gesetzt (Suche bis 4 Felder, auf passender Höhe). Gegen eine Wand laufen löst das nicht aus.
+
 ## Gegner finden
 - Sind nur noch 5 oder weniger Gegner übrig, oder hat man 4 Sekunden lang keinen gesehen, zeigen rote Pfeile um das Fadenkreuz zu den 3 nächsten Gegnern, die man gerade nicht sieht (Bosse lila). Daneben steht die Entfernung, ↑ oder ↓ wenn der Gegner ein Stockwerk höher oder tiefer ist.
 - Auf dem Radar erscheinen Gegner außerhalb der Reichweite als Punkt am Rand, in ihrer Richtung.
