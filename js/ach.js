@@ -45,7 +45,7 @@ function achTick(P,dt){if(!P||!S)return;
  if(S.st&&S.st.ph=='case')achMax('story',S.st.lv);
  if(S.gw&&S.gw.i===id&&!AW.ggw){AW.ggw=1;achAdd('gg')}else if(!S.gw)AW.ggw=0;
  if(!AW.on&&S.p.filter(p=>p&&p.on&&!p.bot).length>1){AW.on=1;achAdd('online')}
- const B=S.br;if(B&&B.ph=='end'&&AW.brr!==B.rid){AW.brr=B.rid;achAdd('brgames');if(B.win===id)achAdd('brwin');const pl=B.win===id?1:(P.pc||99);if(pl<=5)achAdd('brtop5');achMax('brk',P.kc|0)}}
+ const B=S.br;if(B&&B.ph=='end'&&AW.brr!==B.rid){AW.brr=B.rid;achAdd('brgames');const won=B.ts>1?P.tm===B.wt:B.win===id;if(won)achAdd('brwin');const pl=won?1:(P.pc||99);if(pl<=5)achAdd('brtop5');achMax('brk',P.kc|0)}}
 function achGameStart(){AW.on=0;AW.kc=null}
 // Erfolgs-Banner im Spiel und im Menue
 function achHud(){if(!ACHQ.length)return;const q=ACHQ[0];q.t+=dt;if(q.t>4.5){ACHQ.shift();return}const a=q.a,EN=aEN(),al=Math.min(1,q.t*4,(4.5-q.t)*3),ci=a[8];

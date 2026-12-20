@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>TAUBENGAME</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=202612201200"></head><body>
+<link rel="stylesheet" href="css/style.css?v=202612201300"></head><body>
 <div id="attcap"><small data-en="Preview">Vorschau</small><b></b></div>
 <canvas id="cv"></canvas>
 <div id="m">
@@ -68,6 +68,8 @@
    <p class="lead" data-en="All maps form one big island. Jump out of the plane, loot weapons, stay inside the zone and be the last one standing. Bots fill up to 30 players.">Alle Maps bilden eine große Insel. Spring aus dem Flugzeug, sammle Waffen, bleib in der Zone und überlebe als Letzter. Bots füllen auf 30 Spieler auf.</p>
    <h3 data-en="Room code for friends">Raum-Code für Freunde</h3><div class="code" id="hc3">...</div>
    <p id="pl3" class="hint dyn"></p>
+   <h3 data-en="Team size">Teamgröße</h3><div class="row brteam" id="brTeam"><button data-ts="1">Solo</button><button data-ts="2">Duo</button><button data-ts="4">Squad</button></div>
+   <p class="hint" data-en="In Duo and Squad, friends from your lobby play in the same team, bots fill the rest. Downed teammates can be revived (hold E).">Bei Duo und Squad spielen Freunde aus deiner Lobby im selben Team, Bots füllen auf. Niedergeschlagene Teammates kann man aufheben (E halten).</p>
    <div class="row"><button class="pri big" onclick="startBR()" data-en="Start match">Match starten</button></div>
    <ul class="tips"><li data-en="Space: jump out of the plane, steer with WASD while falling">Leertaste: aus dem Flugzeug springen, beim Fallen mit WASD lenken</li><li data-en="Walk over loot to pick it up. Colours show rarity: grey, green, blue, purple, gold">Über Loot laufen zum Aufheben. Farben zeigen die Seltenheit: grau, grün, blau, lila, gold</li><li data-en="M: map with the storm zone">M: Karte mit Sturmzone</li></ul>
   </section>
@@ -204,42 +206,42 @@
  <details><summary data-en="Controls">Steuerung</summary><div id="pm-ctl"></div></details>
  <button id="pm-quit" class="dyn">Zum Hauptmenü</button>
 </div></div>
-<script src="js/turn-config.js?v=202612201200"></script>
-<script src="js/peerjs.min.js?v=202612201200"></script>
-<script src="js/lang.js?v=202612201200"></script>
-<script src="js/ml.js?v=202612201200"></script>
-<script src="js/game.js?v=202612201200"></script>
-<script src="js/mlrender.js?v=202612201200"></script>
-<script src="js/fx.js?v=202612201200"></script>
-<script src="js/hafen.js?v=202612201200"></script>
-<script src="js/birds.js?v=202612201200"></script>
-<script src="js/gungame.js?v=202612201200"></script>
-<script src="js/deco3d.js?v=202612201200"></script>
-<script src="js/studio.js?v=202612201200"></script>
-<script src="js/airport.js?v=202612201200"></script>
-<script src="js/hbf.js?v=202612201200"></script>
-<script src="js/arenas.js?v=202612201200"></script>
-<script src="js/bonn.js?v=202612201200"></script>
-<script src="js/praesi.js?v=202612201200"></script>
-<script src="js/br.js?v=202612201200"></script>
-<script src="js/figdata.js?v=202612201200"></script>
-<script src="js/figures.js?v=202612201200"></script>
-<script src="js/editor.js?v=202612201200"></script>
-<script src="js/ach.js?v=202612201200"></script>
-<script src="js/vm.js?v=202612201200"></script>
-<script src="js/skins.js?v=202612201200"></script>
-<script src="js/story.js?v=202612201200"></script>
-<script src="js/ult.js?v=202612201200"></script>
-<script src="js/gore.js?v=202612201200"></script>
-<script src="js/screams.js?v=202612201200"></script>
-<script src="js/shop.js?v=202612201200"></script>
-<script src="js/firebase-config.js?v=202612201200"></script>
-<script src="js/account.js?v=202612201200"></script>
-<script src="js/menu.js?v=202612201200"></script>
-<script src="js/mappick.js?v=202612201200"></script>
-<script src="js/sandbox.js?v=202612201200"></script>
-<script src="js/touch.js?v=202612201200"></script>
-<script src="js/settings.js?v=202612201200"></script>
-<script src="js/online.js?v=202612201200"></script>
+<script src="js/turn-config.js?v=202612201300"></script>
+<script src="js/peerjs.min.js?v=202612201300"></script>
+<script src="js/lang.js?v=202612201300"></script>
+<script src="js/ml.js?v=202612201300"></script>
+<script src="js/game.js?v=202612201300"></script>
+<script src="js/mlrender.js?v=202612201300"></script>
+<script src="js/fx.js?v=202612201300"></script>
+<script src="js/hafen.js?v=202612201300"></script>
+<script src="js/birds.js?v=202612201300"></script>
+<script src="js/gungame.js?v=202612201300"></script>
+<script src="js/deco3d.js?v=202612201300"></script>
+<script src="js/studio.js?v=202612201300"></script>
+<script src="js/airport.js?v=202612201300"></script>
+<script src="js/hbf.js?v=202612201300"></script>
+<script src="js/arenas.js?v=202612201300"></script>
+<script src="js/bonn.js?v=202612201300"></script>
+<script src="js/praesi.js?v=202612201300"></script>
+<script src="js/br.js?v=202612201300"></script>
+<script src="js/figdata.js?v=202612201300"></script>
+<script src="js/figures.js?v=202612201300"></script>
+<script src="js/editor.js?v=202612201300"></script>
+<script src="js/ach.js?v=202612201300"></script>
+<script src="js/vm.js?v=202612201300"></script>
+<script src="js/skins.js?v=202612201300"></script>
+<script src="js/story.js?v=202612201300"></script>
+<script src="js/ult.js?v=202612201300"></script>
+<script src="js/gore.js?v=202612201300"></script>
+<script src="js/screams.js?v=202612201300"></script>
+<script src="js/shop.js?v=202612201300"></script>
+<script src="js/firebase-config.js?v=202612201300"></script>
+<script src="js/account.js?v=202612201300"></script>
+<script src="js/menu.js?v=202612201300"></script>
+<script src="js/mappick.js?v=202612201300"></script>
+<script src="js/sandbox.js?v=202612201300"></script>
+<script src="js/touch.js?v=202612201300"></script>
+<script src="js/settings.js?v=202612201300"></script>
+<script src="js/online.js?v=202612201300"></script>
 <script>boot();shopInit();mapPickInit();settingsInit();accInit()</script>
 </body></html>

@@ -247,6 +247,9 @@ Code: `js/praesi.js`.
 - Sturm: 6 Phasen (warten, schrumpfen), Schaden steigt von 1 bis 14 pro Sekunde. Lila Sturmwand, Bildschirm färbt sich draußen lila, Radar und Karte (M) zeigen die Zonen.
 - Bots füllen auf 30 Teilnehmer auf: eigene Wegsuche über alle Stockwerke, sammeln Loot, kämpfen mit Reaktionszeit und Streuung, laufen vor dem Sturm weg. Nach dem Sieg startet nach 12 s die nächste Runde.
 - Fahrzeuge: 28 Autos und Transporter stehen auf Straßen und Wiesen. E = ein- und aussteigen, W/S Gas und Bremse, A/D lenken, Shift Turbo, Leertaste Handbremse. Mit der Maus schaut man sich um. Wer überfahren wird, nimmt Schaden (Tempo x 7) und wird weggeschleudert. Gegen Wände prallt man ab. Der Fahrer fährt selbst und schickt die Lage an den Host.
+- Duos und Squads: Teamgröße Solo, Duo oder Squad im Battle-Royale-Menü. Freunde aus der Lobby kommen ins selbe Team, Bots füllen auf und spielen ebenfalls im Team (springen zusammen ab, bleiben beim Anführer, heben Teammates auf). Teammates können sich nicht treffen, haben grüne Namen und erscheinen auf dem Radar, links unten steht ihr Leben.
+- Niedergeschlagen: Im Team ist man bei 0 Leben erst am Boden (80 Leben, kriechen mit 30 % Tempo, kein Schießen, blutet 3 pro Sekunde, im Sturm 6). Ein Teammate hält 3 Sekunden E daneben und hebt einen mit 35 Leben auf. Liegt das ganze Team, ist es raus. Es gewinnt das letzte Team.
+- Beifahrer: bis zu 3 Mitfahrer pro Auto (E beim Auto mit Fahrer), Mitfahrer können schießen.
 - Online: der Host rechnet alles. Loot wird nur bei Änderungen übertragen (entfernte Gegenstände), alle 6 s komplett. Bots werden kompakt verschickt.
 
 ## Charakter-Editor

@@ -151,7 +151,7 @@ const chs=[];let pend=null,ch=null;
 // Koop: alle 5 Wellen ein Boss, der Reihe nach (30-35 = Story-Bosse, 19 = Jxhn2K)
 const bossT=t=>(t>=30&&t<40)||t==91,CB=[30,91,31,32,33,34,19,35],coopBoss=w=>CB[((w/5|0)+CB.length-1)%CB.length],bossName=t=>t==91?(typeof LANG!='undefined'&&LANG=='en'?'GIANT PIGEON':'RIESENTAUBE'):t==19?'Jxhn2K':t==10?'LIL M':BOSS[t-29].nm;
 function LV(){return story?SS.lv:Math.min(6,1+(wave/5|0))}
-function hurtP(p,d){if(!p.al||p.iv>0)return;d*=EMUL;if(d<=0)return;if(SBX&&!story&&SB.god)return;d*=dmg;if(p.ar>0){const a=Math.min(p.ar,d*.5);p.ar-=a;d-=a}p.hp-=d;if(p.hp<=0){p.hp=0;p.al=false;p.rt=dm||story?3:5}}
+function hurtP(p,d){if(!p.al||p.iv>0)return;d*=EMUL;if(d<=0)return;if(SBX&&!story&&SB.god)return;d*=dmg;if(p.ar>0){const a=Math.min(p.ar,d*.5);p.ar-=a;d-=a}p.hp-=d;if(p.hp<=0){if(BR&&typeof brDown=='function'&&brDown(p))return;p.hp=0;p.al=false;p.dn=0;p.rt=dm||story?3:5}}
 let stuckT=0;
 // freie Stelle in der Naehe suchen (Spirale bis 4 Felder), auf passender Hoehe und mit Platz zum Laufen
 function spotOK(x,y,z){if(x<1||y<1||x>N-1||y>N-1||!can(x,y,.3,z))return false;if(ML&&ML.LAVA&&ML.LAVA[(y|0)*N+(x|0)]&&z<.1)return false;let n=0;for(let d=0;d<8;d++){const a=d*Math.PI/4;if(can(x+Math.cos(a)*.5,y+Math.sin(a)*.5,.25,z))n++}return n>=4}
@@ -206,7 +206,7 @@ function shoot0(p,a,w){
   if(al<0||al>bd)continue;if(Math.abs(vx*ry-vy*rx)<e.r&&zIn(z0+s*al,e.z||0,(e.z||0)+eH(e))){best=e;bd=al}}
  if(w.pi){for(const e of E){if(e.dead||e.br>0)continue;const vx=e.x-p.x,vy=e.y-p.y,al=vx*rx+vy*ry;if(al>0&&al<wd&&Math.abs(vx*ry-vy*rx)<e.r&&zIn(z0+s*al,e.z||0,(e.z||0)+eH(e))){const hz=hZone(e,z0+s*al);e.hq=hz;e.hl=(vx*ry-vy*rx)/(e.r||.35);hurtE(e,w.d*(hz==2?1.5:1),p.i)}}}
  else if(best){const bx=best.x,by=best.y,hz=hZone(best,z0+s*bd);best.hq=hz;best.hl=((bx-p.x)*ry-(by-p.y)*rx)/(best.r||.35);hurtE(best,w.d*(hz==2?1.5:1),p.i);if(w.fr)best.sl=Math.max(best.sl||0,2.5);if(w.ch){let c=0;for(const o of E){if(o===best||o.dead||c>=2)continue;if(Math.hypot(o.x-bx,o.y-by)<3.5){hurtE(o,w.d*.6,p.i);c++}}}}
- if(dm){let bp=null;for(const q of players){if(q===p||!q.on||!q.al)continue;const vx=q.x-p.x,vy=q.y-p.y,al=vx*rx+vy*ry;if(al<0||al>bd)continue;if(Math.abs(vx*ry-vy*rx)<.3&&zIn(z0+s*al,q.z||0,(q.z||0)+.9)){bp=q;bd=al}}if(bp)hitP(bp,w.d,p.i)}
+ if(dm){let bp=null;for(const q of players){if(q===p||!q.on||!q.al)continue;if(BR&&brMate(q,p))continue;const vx=q.x-p.x,vy=q.y-p.y,al=vx*rx+vy*ry;if(al<0||al>bd)continue;if(Math.abs(vx*ry-vy*rx)<.3&&zIn(z0+s*al,q.z||0,(q.z||0)+.9)){bp=q;bd=al}}if(bp)hitP(bp,w.d,p.i)}
 }
 // Schuss-Spur fuer andere Spieler sichtbar machen (eigene Schuesse zeichnet jeder selbst, ohne Verzoegerung)
 function shotTr(p,rx,ry,w){const wi=WP.indexOf(w);if(!TRS[wi])return;const z=.5+(p.z||0),d=hitDist(p.x,p.y,rx,ry,w,p,z,aimS(p)),b=[p.x,p.y,z,p.x+rx*d.d,p.y+ry*d.d,d.z,wi,p.i,d.h];
@@ -257,7 +257,7 @@ function sim(dt){
   if(!p.al){if(BR)continue;p.rt-=dt;if(p.rt<=0){if(!story)resp(p);else if(SS.lives>0){SS.lives--;resp(p)}}continue}
   p.spn=WP[p.w]&&WP[p.w].su?(p.f?Math.min(1,(p.spn||0)+dt*1.7):Math.max(0,(p.spn||0)-dt*2)):0;   // Minigun dreht hoch
   if(p.bq>0){p.bt-=dt;if(p.bt<=0){p.bq--;p.bt=.07;const w=WP[p.w];if(w&&w.bu&&(!w.am||p.am[p.w]>0)){if(w.am)p.am[p.w]--;shoot(p,p.a+(Math.random()-.5)*w.sp*((p.ads||p.ad)?w.ads:1)*2,w)}else p.bq=0}}   // Burst: restliche Schuesse
-  if(p.f&&p.cd<=0)fire(p);
+  if(p.f&&p.cd<=0&&!p.dn)fire(p);
   p.qc=Math.max(0,(p.qc||0)-dt);if(p.qn!==p.qd){p.qd=p.qn;if(p.qc<=0)special(p)}
   PK=PK.filter(k=>{if(Math.hypot(k.x-p.x,k.y-p.y)>.6||(ML&&Math.abs((k.z||0)-(p.z||0))>.7))return true;
    if(k.t==25)storyCoin(p);else if(k.t==7){if(p.hp>=100)return true;p.hp=Math.min(100,p.hp+25)}else if(k.t==11){if(p.ar>=100)return true;p.ar=Math.min(100,p.ar+35)}
@@ -428,7 +428,7 @@ function play(k){if(k==0){hm=.15;spark(6,'#c22')}
  else if(k==10){tone(260,980,.2,'sawtooth',.11);tone(130,620,.28,'triangle',.12);nz(.18,'bandpass',1800,600,.12)}}
 function star(cx,cy,r){const n=8;for(const[rr,c]of[[r,'#fa2'],[r*.55,'#fff']]){x.fillStyle=c;x.beginPath();for(let k=0;k<n*2;k++){const a=k*Math.PI/n+performance.now()%7,d=k&1?rr*.4:rr*(.7+.3*Math.random());x.lineTo(cx+Math.cos(a)*d,cy+Math.sin(a)*d)}x.closePath();x.fill()}}
 function ev(k){EV.push(k);play(k)}
-function hitP(q,d,o){const was=q.al;if(o!=null)q.lk=o;hurtP(q,d);if(was&&!q.al&&q.i!==o&&players[o]){players[o].sc+=1;players[o].kc=(players[o].kc|0)+1}}
+function hitP(q,d,o){if(BR&&typeof brMate=='function'&&q.i!==o&&brMate(q,players[o]))return;const was=q.al;if(o!=null)q.lk=o;hurtP(q,d);if(was&&!q.al&&q.i!==o&&players[o]){players[o].sc+=1;players[o].kc=(players[o].kc|0)+1}}
 // ---------- Netzwerk (WebRTC, Codes per Copy&Paste) ----------
 const cfg={iceServers:[]},enc=d=>btoa(JSON.stringify(d)),dec=s=>JSON.parse(atob(s.trim()));
 const waitIce=pc=>new Promise(r=>{if(pc.iceGatheringState=='complete')return r();pc.onicegatheringstatechange=()=>pc.iceGatheringState=='complete'&&r();setTimeout(r,4000)});
@@ -519,7 +519,7 @@ async function joinCode(tries){
    else st.textContent='Raum '+code+' nicht gefunden. Der Host muss zuerst auf "Host / Solo" geklickt haben und seinen Code sehen. Code und Internet bei beiden prüfen.'}
   else st.textContent='Fehler: '+e.type+' '+(e.message||'')});
 }
-function startBR(){$('gm').value='4';startGame()}
+function startBR(){$('gm').value='4';try{BRTS=+(localStorage.hfBrTeam||1)||1}catch(e){BRTS=1}startGame()}
 function startGame(){loadMap(+$('mp').value);const D=+$('df').value;dif=[.7,1,1.5][D];dmg=[.6,1,1.4][D];dm=+$('gm').value;SBX=dm==2?1:0;if(SBX){dm=0;wave=0;waitT=1e9;E=[]}GG=dm==3?1:0;if(GG){dm=0;ggReset()}BR=0;players.length=MAXPL;const brm=dm==4;if(brm)dm=1;if(dm)dmg=1;players[0].nm=$('nm').value.slice(0,10);players[0].lo=LO|1;players[0].w=firstW(LO|1);players[0].ch=myCh;players[0].cu=MYCU;if(typeof achGameStart=='function')achGameStart();story=0;mode=1;if(brm)brStart();$('m').style.display='none';cv.requestPointerLock()}
 // ---------- Eingabe ----------
 $('mf').onchange=e=>{const f=e.target.files[0];if(!f)return;BG.src=URL.createObjectURL(f);BG.play().catch(()=>{})};
@@ -580,7 +580,7 @@ function local(){
  if((TOUCH||GP.pad)&&(me.f||me.ads)&&P.al)vAssist(dt);   // Handy/Controller: Hoehe sanft auf Gegner im Fadenkreuz ziehen
  const f=(ky[KB.fw]||ky.ArrowUp?1:0)-(ky[KB.bk]||ky.ArrowDown?1:0)+GP.f+TC.f,sd=(ky[KB.rt]?1:0)-(ky[KB.lf]?1:0)+GP.s+TC.s,c=Math.cos(me.a),s=Math.sin(me.a);
  let vx=c*f-s*sd,vy=s*f+c*sd;const l=Math.hypot(vx,vy);if(l>1){vx/=l;vy/=l}
- const V=(ky[KB.run]||GP.run||TC.run?5:3.4)*(P.ua>0&&P.uk==4?1.45:1)*(me.ads&&me.w?.62:1)*(BR&&brAir()?1.6:1);bob+=l>0&&!(me.z>0)?dt*(V>4?13:9):0;const cx2=me.pad&&me.z>0?me.pad.x:0,cy2=me.pad&&me.z>0?me.pad.y:0,nx=me.x+(vx*V+cx2)*dt,ny=me.y+(vy*V+cy2)*dt;const mz=me.z||0,fr=can(me.x,me.y,.25,mz);if(can(nx,me.y,.25,mz)||(!fr&&can(nx,me.y,.1,mz,.6)))me.x=nx;if(can(me.x,ny,.25,mz)||(!fr&&can(me.x,ny,.1,mz,.6)))me.y=ny;
+ const V=(ky[KB.run]||GP.run||TC.run?5:3.4)*(P.ua>0&&P.uk==4?1.45:1)*(me.ads&&me.w?.62:1)*(BR&&brAir()?1.6:1)*(BR&&P.dn?.3:1);bob+=l>0&&!(me.z>0)?dt*(V>4?13:9):0;const cx2=me.pad&&me.z>0?me.pad.x:0,cy2=me.pad&&me.z>0?me.pad.y:0,nx=me.x+(vx*V+cx2)*dt,ny=me.y+(vy*V+cy2)*dt;const mz=me.z||0,fr=can(me.x,me.y,.25,mz);if(can(nx,me.y,.25,mz)||(!fr&&can(nx,me.y,.1,mz,.6)))me.x=nx;if(can(me.x,ny,.25,mz)||(!fr&&can(me.x,ny,.1,mz,.6)))me.y=ny;
  if(l>0&&me.x===nx-(vx*V+cx2)*dt&&me.y===ny-(vy*V+cy2)*dt){const ox=me.x,oy=me.y;for(const r of[.6,-.6,1.15,-1.15]){const c3=Math.cos(r),s3=Math.sin(r),qx=ox+(vx*c3-vy*s3)*V*dt*.8,qy=oy+(vx*s3+vy*c3)*V*dt*.8;if(can(qx,qy,.25,mz)){me.x=qx;me.y=qy;break}}}   // Rutschhilfe an Ecken und Kanten
  // Notausgang: will man laufen, kommt aber in keine Richtung weg (eingeklemmt), nach 0,7 s an die naechste freie Stelle setzen
  if(l>0){const z0=me.z||0;let any=false;for(let d=0;d<8&&!any;d++){const a=d*Math.PI/4,qx=me.x+Math.cos(a)*.12,qy=me.y+Math.sin(a)*.12;if(can(qx,qy,.2,z0)||can(qx,qy,.1,z0,.6)||can(qx,qy,.2,z0+MLSTEP*.9))any=true}
@@ -872,9 +872,9 @@ function render(){
   const tr=TRL[j.t];if(tr&&Math.random()<tr[0]*dt*60)WPT.push({x:j.x,y:j.y,z:(tr[3]||.42)+(j.zz||0),vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,vz:tr[4]||.2,g:tr[5]||0,l:tr[2],m:tr[2],c:tr[1][Math.random()*tr[1].length|0],s:tr[6]||.035})});
  S.k.forEach(k=>sp.push({x:k.x,y:k.y,z:k.z||0,t:k.t,pk:1}));
  for(const d of DECO)sp.push(d);
- S.p.forEach(p=>{if(p.on&&p.i!=id&&!p.al&&GORE.al&&GORE.al[p.i]){GORE.al[p.i]=0;deathSnd(p.x,p.y,'back',0,0);if(!attractOn)goreDeathP(p)}if(!(p.on&&p.al&&p.i!=id)||p.pln||(S.bv&&S.bv.some(v=>v[7]===p.i)))return;const q=smo('p'+p.i,p);if(!attractOn)goreP(p,q);const a=PAN[p.i]||(PAN[p.i]={x:q.x,y:q.y,ph:0,t:0});
+ S.p.forEach(p=>{if(p.on&&p.i!=id&&!p.al&&GORE.al&&GORE.al[p.i]){GORE.al[p.i]=0;deathSnd(p.x,p.y,'back',0,0);if(!attractOn)goreDeathP(p)}if(!(p.on&&p.al&&p.i!=id)||p.pln||(S.bv&&S.bv.some(v=>v[7]===p.i||(v[9]||[]).includes(p.i))))return;const q=smo('p'+p.i,p);if(!attractOn)goreP(p,q);const a=PAN[p.i]||(PAN[p.i]={x:q.x,y:q.y,ph:0,t:0});
   const d=Math.hypot(q.x-a.x,q.y-a.y);a.x=q.x;a.y=q.y;a.ph+=d*4;if(d>.0015)a.t=.15;else a.t-=dt;
-  sp.push({wd:GORE.pw&&GORE.pw[p.i],x:q.x,y:q.y,z:p.z||0,t:(p.cu&&typeof regDesign=='function'&&regDesign(p.cu))||(IMG['c'+p.ch]?'c'+p.ch:8),pl:1,c:PC[p.i],ph:a.ph,mv:a.t>0?1:0,at:0,dd:0,f:0,i:p.i,n:p.nm||'P'+(p.i+1),w:p.w,a:p.a,pt:p.pt,fi:p.f})});
+  sp.push({cw:p.dn,wd:GORE.pw&&GORE.pw[p.i],x:q.x,y:q.y,z:p.z||0,t:(p.cu&&typeof regDesign=='function'&&regDesign(p.cu))||(IMG['c'+p.ch]?'c'+p.ch:8),pl:1,c:S.br&&S.br.ts>1&&S.p[id]&&p.tm===S.p[id].tm?'#7dff8a':(PC[p.i]||'#fff'),ph:a.ph,mv:a.t>0?1:0,at:0,dd:0,f:0,i:p.i,n:p.nm||'P'+(p.i+1),w:p.w,a:p.a,pt:p.pt,fi:p.f})});
  ultRender(sp,now);goreSprites(sp,now);if(BR)brSprites(sp,now);
  for(const q of JP)if(Math.random()<.7)WPT.push({x:q[0]+.15+Math.random()*.7,y:q[1]+.15+Math.random()*.7,z:q[2]||0,vx:0,vy:0,vz:1.2+Math.random()*1.2,g:-.5,l:.7,m:.7,c:Math.random()<.3?'#fff':'#3df4ff',s:.035});
  for(let i=WPT.length-1;i>=0;i--){const q=WPT[i];q.l-=dt;if(q.l<=0){WPT.splice(i,1);continue}q.x+=q.vx*dt;q.y+=q.vy*dt;q.vz-=q.g*dt;q.z+=q.vz*dt;const qf=ML?mlGroundPt(q.x,q.y,q.z+.02):0;if(q.z<qf){q.z=qf;if(q.bl)bloodLand(q);q.vz*=-.3;q.vx*=.5;q.vy*=.5}sp.push({x:q.x,y:q.y,t:'P',q})}

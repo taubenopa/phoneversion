@@ -363,3 +363,4 @@ body.panopen #m .stage{display:flex}
  #m .home{padding:10px 12px;gap:12px}#m .me{padding:10px;gap:6px}#m .meinfo #ls,#m .meinfo .langsw,#m .meinfo .name span{display:none}#m .meinfo input{padding:6px 10px;font-size:14px}#m .meinfo button{padding:7px 8px;font-size:12px}
  #m .modes{gap:10px;max-height:none}#m .mode b{font-size:17px}#m .mode.hero b{font-size:30px}#m .mode small{top:10px;left:12px}
  .edbox{grid-template-columns:170px minmax(0,1fr);padding:12px;gap:12px;max-height:96vh}.edl{flex-direction:column}#edPrev{width:160px;height:220px}.edr h2{font-size:18px;margin-bottom:6px}.edrow{grid-template-columns:110px 1fr;padding:5px 0}}
+#m .brteam button.on{background:linear-gradient(90deg,var(--acc1),var(--acc2));border:0;color:#fff}#m .brteam button{flex:1}
