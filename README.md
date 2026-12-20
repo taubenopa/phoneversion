@@ -246,6 +246,7 @@ Code: `js/praesi.js`.
 - Loot: etwa 460 Gegenstände; Waffen in 5 Seltenheiten (Gewöhnlich, Ungewöhnlich, Selten, Episch, Legendär), Munition, Verbandskasten (+40), Schild (+50). Drüberlaufen zum Aufheben.
 - Sturm: 6 Phasen (warten, schrumpfen), Schaden steigt von 1 bis 14 pro Sekunde. Lila Sturmwand, Bildschirm färbt sich draußen lila, Radar und Karte (M) zeigen die Zonen.
 - Bots füllen auf 30 Teilnehmer auf: eigene Wegsuche über alle Stockwerke, sammeln Loot, kämpfen mit Reaktionszeit und Streuung, laufen vor dem Sturm weg. Nach dem Sieg startet nach 12 s die nächste Runde.
+- Fahrzeuge: 28 Autos und Transporter stehen auf Straßen und Wiesen. E = ein- und aussteigen, W/S Gas und Bremse, A/D lenken, Shift Turbo, Leertaste Handbremse. Mit der Maus schaut man sich um. Wer überfahren wird, nimmt Schaden (Tempo x 7) und wird weggeschleudert. Gegen Wände prallt man ab. Der Fahrer fährt selbst und schickt die Lage an den Host.
 - Online: der Host rechnet alles. Loot wird nur bei Änderungen übertragen (entfernte Gegenstände), alle 6 s komplett. Bots werden kompakt verschickt.
 
 ## Charakter-Editor

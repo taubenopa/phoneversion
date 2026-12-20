@@ -209,7 +209,7 @@ function drawModel(M,T,sk,tm){
   x.lineWidth=f.k?.45:.6;x.strokeStyle=f.k||f.c;x.stroke()}
 }
 const MP=[];   // Zwischenspeicher fuer feste Modelle
-function drawWeapon(P,now){
+function drawWeapon(P,now){if(typeof BRD!='undefined'&&BR&&BRD.car)return;
  if(VM.w!==me.w){VM.sw-=dt*7;if(VM.sw<=0){VM.w=me.w;VM.sw=0}}else VM.sw=Math.min(1,VM.sw+dt*5);
  const w=VM.w;if(!WP[w])return;
  VM.ak+=((me.ads&&w&&P.al&&VM.w===me.w&&!pmOpen?1:0)-VM.ak)*Math.min(1,dt*11);const ae=VM.ak*VM.ak*(3-2*VM.ak);

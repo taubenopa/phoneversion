@@ -445,7 +445,7 @@ async function invite(){
  const pc=new RTCPeerConnection(cfg),c=pc.createDataChannel('g');pend={pc,slot};
  c.onopen=()=>{if(pend&&pend.pc===pc)pend=null;players[slot].on=true;chs[slot]=c;c.send(JSON.stringify({t:'hi',id:slot}));ul()};
  c.onmessage=e=>{const m=JSON.parse(e.data),p=players[slot];
-  if(p.al&&m.c===p.rc&&(m.tp|0)===(p.tp|0)&&(BR||can(m.x,m.y,.2,ML?+m.z||0:0))){p.x=m.x;p.y=m.y}if(BR)p.pln=m.pl|0;p.a=m.a;p.ad=m.ad|0;p.pt=Math.max(-95,Math.min(95,+m.pt||0));p.z=+m.z||0;p.f=m.f;p.w=m.w;if(!story&&!BR)p.lo=(m.l|1)&ALLW;p.nm=String(m.n||"").slice(0,10);p.ch=m.h|0;p.cu=typeof m.u=='string'&&m.u.length<140&&m.u.startsWith('d1')?m.u:null;if(m.q)p.qn=m.q;if(m.k!==p.k){p.k=m.k;if(story&&SS)SS.cf=1}};
+  if(p.al&&m.c===p.rc&&(m.tp|0)===(p.tp|0)&&(BR||can(m.x,m.y,.2,ML?+m.z||0:0))){p.x=m.x;p.y=m.y}if(BR)p.pln=m.pl|0;p.a=m.a;p.ad=m.ad|0;p.pt=Math.max(-95,Math.min(95,+m.pt||0));p.z=+m.z||0;p.f=m.f;p.w=m.w;if(!story&&!BR)p.lo=(m.l|1)&ALLW;p.nm=String(m.n||"").slice(0,10);p.ch=m.h|0;p.cu=typeof m.u=='string'&&m.u.length<140&&m.u.startsWith('d1')?m.u:null;if(BR&&m.bv&&typeof brNetIn=='function')brNetIn(p,m.bv);if(m.q)p.qn=m.q;if(m.k!==p.k){p.k=m.k;if(story&&SS)SS.cf=1}};
  c.onclose=()=>{players[slot].on=false;chs[slot]=null;rsv[slot]=0;ul()};
  await pc.setLocalDescription(await pc.createOffer());await waitIce(pc);$('oc').value=enc(pc.localDescription);
 }
@@ -455,7 +455,7 @@ async function join(){
   const pc=new RTCPeerConnection(cfg);
   pc.ondatachannel=e=>{ch=e.channel;ch.onmessage=ev=>{const m=JSON.parse(ev.data);
    if(m.t=='hi'){id=m.id;me={x:0,y:0,a:0,w:firstW(LO|1),lo:LO|1,f:0,rc:-1};mode=2;$('m').style.display='none';
-    setInterval(()=>{if(ch.readyState=='open')ch.send(JSON.stringify({u:MYCU||0,pl:me.pln?1:0,x:me.x,y:me.y,a:me.a,f:me.f,w:me.w,c:me.rc,l:me.lo,n:$('nm').value.slice(0,10),h:myCh,k:me.k|0,z:me.z||0,q:me.qn|0,tp:me.tp|0,ad:me.ads|0,pt:me.pt||0},rnd))},33)}
+    setInterval(()=>{if(ch.readyState=='open')ch.send(JSON.stringify({bv:BR&&typeof brNetOut=='function'?brNetOut():0,u:MYCU||0,pl:me.pln?1:0,x:me.x,y:me.y,a:me.a,f:me.f,w:me.w,c:me.rc,l:me.lo,n:$('nm').value.slice(0,10),h:myCh,k:me.k|0,z:me.z||0,q:me.qn|0,tp:me.tp|0,ad:me.ads|0,pt:me.pt||0},rnd))},33)}
    else if(m.t=='s'){S=m;if(typeof brMsg=='function')brMsg(m);if(ML&&m.gb)mlSync(m.gb);(m.ev||[]).forEach(play);for(const b of m.b||[])if(b[7]!==id)addTr(b,0)}};ch.onclose=()=>lost=1};
   await pc.setRemoteDescription(dec($('ic').value));await pc.setLocalDescription(await pc.createAnswer());await waitIce(pc);
   $('oc2').value=enc(pc.localDescription);
@@ -489,12 +489,12 @@ function hostConn(c){
  if(slot<0){c.on('open',()=>{c.send(JSON.stringify({t:'full'}));setTimeout(()=>c.close(),300)});return}
  c.on('open',()=>{players[slot].on=true;chs[slot]=c;c.send(JSON.stringify({t:'hi',id:slot}));ul()});
  c.on('data',d=>{const m=JSON.parse(d),p=players[slot];
-  if(p.al&&m.c===p.rc&&(m.tp|0)===(p.tp|0)&&(BR||can(m.x,m.y,.2,ML?+m.z||0:0))){p.x=m.x;p.y=m.y}if(BR)p.pln=m.pl|0;p.a=m.a;p.ad=m.ad|0;p.pt=Math.max(-95,Math.min(95,+m.pt||0));p.z=+m.z||0;p.f=m.f;p.w=m.w;if(!story&&!BR)p.lo=(m.l|1)&ALLW;p.nm=String(m.n||"").slice(0,10);p.ch=m.h|0;p.cu=typeof m.u=='string'&&m.u.length<140&&m.u.startsWith('d1')?m.u:null;if(m.q)p.qn=m.q;if(m.k!==p.k){p.k=m.k;if(story&&SS)SS.cf=1}});
+  if(p.al&&m.c===p.rc&&(m.tp|0)===(p.tp|0)&&(BR||can(m.x,m.y,.2,ML?+m.z||0:0))){p.x=m.x;p.y=m.y}if(BR)p.pln=m.pl|0;p.a=m.a;p.ad=m.ad|0;p.pt=Math.max(-95,Math.min(95,+m.pt||0));p.z=+m.z||0;p.f=m.f;p.w=m.w;if(!story&&!BR)p.lo=(m.l|1)&ALLW;p.nm=String(m.n||"").slice(0,10);p.ch=m.h|0;p.cu=typeof m.u=='string'&&m.u.length<140&&m.u.startsWith('d1')?m.u:null;if(BR&&m.bv&&typeof brNetIn=='function')brNetIn(p,m.bv);if(m.q)p.qn=m.q;if(m.k!==p.k){p.k=m.k;if(story&&SS)SS.cf=1}});
  c.on('close',()=>{players[slot].on=false;chs[slot]=null;rsv[slot]=0;ul()});
 }
 function onNet(m){
  if(m.t=='hi'&&!mode){id=m.id;me={x:0,y:0,a:0,w:firstW(LO|1),lo:LO|1,f:0,rc:-1};mode=2;$('m').style.display='none';
-  setInterval(()=>{if(ch.open)ch.send(JSON.stringify({u:MYCU||0,pl:me.pln?1:0,x:me.x,y:me.y,a:me.a,f:me.f,w:me.w,c:me.rc,l:me.lo,n:$('nm').value.slice(0,10),h:myCh,k:me.k|0,z:me.z||0,q:me.qn|0,tp:me.tp|0,ad:me.ads|0,pt:me.pt||0},rnd))},33)}
+  setInterval(()=>{if(ch.open)ch.send(JSON.stringify({bv:BR&&typeof brNetOut=='function'?brNetOut():0,u:MYCU||0,pl:me.pln?1:0,x:me.x,y:me.y,a:me.a,f:me.f,w:me.w,c:me.rc,l:me.lo,n:$('nm').value.slice(0,10),h:myCh,k:me.k|0,z:me.z||0,q:me.qn|0,tp:me.tp|0,ad:me.ads|0,pt:me.pt||0},rnd))},33)}
  else if(m.t=='s'){S=m;if(typeof brMsg=='function')brMsg(m);if(ML&&m.gb)mlSync(m.gb);(m.ev||[]).forEach(play);for(const b of m.b||[])if(b[7]!==id)addTr(b,0)}else if(m.t=='full')$('js2').textContent='Spiel ist voll';
 }
 async function joinCode(tries){
@@ -872,7 +872,7 @@ function render(){
   const tr=TRL[j.t];if(tr&&Math.random()<tr[0]*dt*60)WPT.push({x:j.x,y:j.y,z:(tr[3]||.42)+(j.zz||0),vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,vz:tr[4]||.2,g:tr[5]||0,l:tr[2],m:tr[2],c:tr[1][Math.random()*tr[1].length|0],s:tr[6]||.035})});
  S.k.forEach(k=>sp.push({x:k.x,y:k.y,z:k.z||0,t:k.t,pk:1}));
  for(const d of DECO)sp.push(d);
- S.p.forEach(p=>{if(p.on&&p.i!=id&&!p.al&&GORE.al&&GORE.al[p.i]){GORE.al[p.i]=0;deathSnd(p.x,p.y,'back',0,0);if(!attractOn)goreDeathP(p)}if(!(p.on&&p.al&&p.i!=id)||p.pln)return;const q=smo('p'+p.i,p);if(!attractOn)goreP(p,q);const a=PAN[p.i]||(PAN[p.i]={x:q.x,y:q.y,ph:0,t:0});
+ S.p.forEach(p=>{if(p.on&&p.i!=id&&!p.al&&GORE.al&&GORE.al[p.i]){GORE.al[p.i]=0;deathSnd(p.x,p.y,'back',0,0);if(!attractOn)goreDeathP(p)}if(!(p.on&&p.al&&p.i!=id)||p.pln||(S.bv&&S.bv.some(v=>v[7]===p.i)))return;const q=smo('p'+p.i,p);if(!attractOn)goreP(p,q);const a=PAN[p.i]||(PAN[p.i]={x:q.x,y:q.y,ph:0,t:0});
   const d=Math.hypot(q.x-a.x,q.y-a.y);a.x=q.x;a.y=q.y;a.ph+=d*4;if(d>.0015)a.t=.15;else a.t-=dt;
   sp.push({wd:GORE.pw&&GORE.pw[p.i],x:q.x,y:q.y,z:p.z||0,t:(p.cu&&typeof regDesign=='function'&&regDesign(p.cu))||(IMG['c'+p.ch]?'c'+p.ch:8),pl:1,c:PC[p.i],ph:a.ph,mv:a.t>0?1:0,at:0,dd:0,f:0,i:p.i,n:p.nm||'P'+(p.i+1),w:p.w,a:p.a,pt:p.pt,fi:p.f})});
  ultRender(sp,now);goreSprites(sp,now);if(BR)brSprites(sp,now);
