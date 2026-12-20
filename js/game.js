@@ -168,7 +168,7 @@ function spawnSpot(p){
 }
 function resp(p){const c=spawnSpot(p);p.al=true;p.hp=100;p.x=c[0];p.y=c[1];p.z=c[2]||0;p.vz=0;p.lx=c[0];p.ly=c[1];p.a=Math.atan2(N/2-c[1],N/2-c[0]);p.rc++;p.ar=0;p.iv=story?2.5:2;if(story){storyAmmo(p);return}p.w=firstW(p.lo);p.am=AM0()}
 function hurtE(e,d,o,q){if(e.dead)return;{const ow=players[o];if(ow&&ow.ua>0){if(ow.uk==1)d*=2;else if(ow.uk==4&&ow.al)ow.hp=Math.min(100,ow.hp+Math.min(d,120)*.3)}}   // Jackpot / Wolfsrausch
- e.hp-=d;{const k=players[o];if(k)e.ha=Math.round(Math.atan2(e.y-k.y,e.x-k.x)*100)/100}if(!q){e.fl=.1;e.hn=(e.hn|0)+1;if(e.hp>0)ev(0)}if(e.hp<=0){e.dead=1;e.kd=Math.round(d);e.ov=Math.round(-e.hp);e.ka=e.ha;if(BOOMING)e.kx=1;ev(1);if(story)storyKill(e);if(players[o])players[o].kc=(players[o].kc|0)+1;if(GG)ggKill(o);if(players[o])players[o].sc+=bossT(e.t)?500:e.t==19?250:e.t==10?100:e.t==1?15:10;const q=Math.random();if(e.t==10||e.t==19||bossT(e.t))PK.push({x:e.x-.4,y:e.y,t:6},{x:e.x+.4,y:e.y,t:7},{x:e.x,y:e.y+.4,t:11});else if(q<.45)PK.push({x:e.x,y:e.y,t:q<.2?6:q<.35?7:11})}}
+ e.hp-=d;{const k=players[o];if(k){e.ha=Math.round(Math.atan2(e.y-k.y,e.x-k.x)*100)/100;e.hb=o}e.hz=e.hq!=null?e.hq:1;e.hq=null}if(!q){e.fl=.1;e.hn=(e.hn|0)+1;if(e.hp>0)ev(0)}if(e.hp<=0){e.dead=1;e.kd=Math.round(d);e.ov=Math.round(-e.hp);e.ka=e.ha;if(BOOMING)e.kx=1;ev(1);if(story)storyKill(e);if(players[o])players[o].kc=(players[o].kc|0)+1;if(GG)ggKill(o);if(players[o])players[o].sc+=bossT(e.t)?500:e.t==19?250:e.t==10?100:e.t==1?15:10;const q=Math.random();if(e.t==10||e.t==19||bossT(e.t))PK.push({x:e.x-.4,y:e.y,t:6},{x:e.x+.4,y:e.y,t:7},{x:e.x,y:e.y+.4,t:11});else if(q<.45)PK.push({x:e.x,y:e.y,t:q<.2?6:q<.35?7:11})}}
 // Hoehe beim Zielen: Neigung (Hoch/Runter-Schauen) pro Einheit Entfernung, Boden/Decke, Koerperhoehe
 function vAssist(dt){const L=mode==2&&S?S.e:E,rx=Math.cos(me.a),ry=Math.sin(me.a),z0=.5+(me.z||0);let bt=null,ba=25;
  for(const e of L){if(e.dead||e.br>0)continue;const vx=e.x-me.x,vy=e.y-me.y,al=vx*rx+vy*ry;if(al<.6||al>ba)continue;if(Math.abs(vx*ry-vy*rx)>(e.r||.35)*1.6)continue;CZ=(me.z||0)+.5;if(cast(me.x,me.y,rx,ry).d<al)continue;bt=e;ba=al}
@@ -176,14 +176,16 @@ function vAssist(dt){const L=mode==2&&S?S.e:E,rx=Math.cos(me.a),ry=Math.sin(me.a
 function aimS(p){return (p.pt||0)/PV}
 function surf(z0,s){return s<-1e-4?z0/-s:(s>1e-4&&!OUT)?(1-z0)/s:1e9}
 function eH(e){const T=ST[e.t];return T&&T.s?Math.min(2.2,T.bird?T.s*.75:T.s):.9}
+// Trefferzone aus der Einschlagshoehe: 2 Kopf, 1 Rumpf, 0 Beine (Voegel immer Rumpf)
+function hZone(e,zi){const T=ST[e.t];if(T&&T.bird)return 1;const r=(zi-(e.z||0))/eH(e);return r>.8?2:r>.44?1:0}
 function zIn(z,lo,hi){return z>lo-.08&&z<hi+.1}
 function shoot(p,a,w){
  const rx=Math.cos(a),ry=Math.sin(a),s=aimS(p),z0=.5+(p.z||0),MR=ML?mlRay(p.x,p.y,z0,rx,ry,s,w.rg):null;if(MR)for(const k of MR.gl)mlBreak(k);let bd=MR?MR.d:Math.min(cast(p.x,p.y,rx,ry).d,w.rg,surf(z0,s)),best=null;const wd=bd;
  try{shotTr(p,rx,ry,w)}catch(e){}
  for(const e of E){if(e.dead||e.br>0)continue;const vx=e.x-p.x,vy=e.y-p.y,al=vx*rx+vy*ry;
   if(al<0||al>bd)continue;if(Math.abs(vx*ry-vy*rx)<e.r&&zIn(z0+s*al,e.z||0,(e.z||0)+eH(e))){best=e;bd=al}}
- if(w.pi){for(const e of E){if(e.dead||e.br>0)continue;const vx=e.x-p.x,vy=e.y-p.y,al=vx*rx+vy*ry;if(al>0&&al<wd&&Math.abs(vx*ry-vy*rx)<e.r&&zIn(z0+s*al,e.z||0,(e.z||0)+eH(e)))hurtE(e,w.d,p.i)}}
- else if(best){const bx=best.x,by=best.y;hurtE(best,w.d,p.i);if(w.fr)best.sl=Math.max(best.sl||0,2.5);if(w.ch){let c=0;for(const o of E){if(o===best||o.dead||c>=2)continue;if(Math.hypot(o.x-bx,o.y-by)<3.5){hurtE(o,w.d*.6,p.i);c++}}}}
+ if(w.pi){for(const e of E){if(e.dead||e.br>0)continue;const vx=e.x-p.x,vy=e.y-p.y,al=vx*rx+vy*ry;if(al>0&&al<wd&&Math.abs(vx*ry-vy*rx)<e.r&&zIn(z0+s*al,e.z||0,(e.z||0)+eH(e))){const hz=hZone(e,z0+s*al);e.hq=hz;hurtE(e,w.d*(hz==2?1.5:1),p.i)}}}
+ else if(best){const bx=best.x,by=best.y,hz=hZone(best,z0+s*bd);best.hq=hz;hurtE(best,w.d*(hz==2?1.5:1),p.i);if(w.fr)best.sl=Math.max(best.sl||0,2.5);if(w.ch){let c=0;for(const o of E){if(o===best||o.dead||c>=2)continue;if(Math.hypot(o.x-bx,o.y-by)<3.5){hurtE(o,w.d*.6,p.i);c++}}}}
  if(dm){let bp=null;for(const q of players){if(q===p||!q.on||!q.al)continue;const vx=q.x-p.x,vy=q.y-p.y,al=vx*rx+vy*ry;if(al<0||al>bd)continue;if(Math.abs(vx*ry-vy*rx)<.3&&zIn(z0+s*al,q.z||0,(q.z||0)+.9)){bp=q;bd=al}}if(bp)hitP(bp,w.d,p.i)}
 }
 // Schuss-Spur fuer andere Spieler sichtbar machen (eigene Schuesse zeichnet jeder selbst, ohne Verzoegerung)
@@ -830,8 +832,8 @@ function render(){
   f.u=frameN;
   if(f.hn==null)f.hn=e.hn|0;else if((e.hn|0)>f.hn){f.hn=e.hn|0;if(!attractOn)goreHit(e,q,f,now)}
   if(e.dead){if(!f.d){f.d=1;if(!attractOn)goreDeath(e,q,now)}return}
-  const hk=f.ht?Math.max(0,1-(now-f.ht)/.16):0,hx=hk?Math.cos(f.ha)*hk*.12:0,hy=hk?Math.sin(f.ha)*hk*.12:0;
-  sp.push({x:q.x+hx,y:q.y+hy,z:e.z||0,t:e.t,sn:e.sn>0,br:e.br>0,sl:e.sl>0,bl:e.bl>0,f:e.fl>0,ph:e.ph||0,mv:e.mv,at:e.at||0,dd:e.dd||0,en:e.en,age:now-f.b,id:e.id})});
+  const hk=f.ht?Math.max(0,1-(now-f.ht)/.16):0,hx=hk?Math.cos(f.ha)*hk*.12:0,hy=hk?Math.sin(f.ha)*hk*.12:0,hk2=f.ht?Math.max(0,1-(now-f.ht)/.32):0;
+  sp.push({hk:hk2*(2-hk2),ha:f.ha,hz:f.hz,wd:f.wd,x:q.x+hx,y:q.y+hy,z:e.z||0,t:e.t,sn:e.sn>0,br:e.br>0,sl:e.sl>0,bl:e.bl>0,f:e.fl>0,ph:e.ph||0,mv:e.mv,at:e.at||0,dd:e.dd||0,en:e.en,age:now-f.b,id:e.id})});
  S.j.forEach(j=>{sp.push({x:j.x,y:j.y,t:j.t,l:j.l,z:j.fz||j.zz||0});if(j.t==92){poopFx(j);return}
   if(j.t==5){const k='x'+j.x.toFixed(1)+j.y.toFixed(1);if(!FXS[k]){puff(j.x,j.y,.45,26,['#fd6','#f80','#fff','#555'],3.4,{s:.04});puff(j.x,j.y,.3,10,['#444','#666'],1,{g:-1.2,l:.9,m:.9,s:.09})}(FXS[k]=FXS[k]||{}).u=frameN;return}
   const tr=TRL[j.t];if(tr&&Math.random()<tr[0]*dt*60)WPT.push({x:j.x,y:j.y,z:(tr[3]||.42)+(j.zz||0),vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,vz:tr[4]||.2,g:tr[5]||0,l:tr[2],m:tr[2],c:tr[1][Math.random()*tr[1].length|0],s:tr[6]||.035})});
@@ -911,7 +913,8 @@ function mlSprite(s,now){
  const T=ST[s.t],stand=s.pl||s.pk||s.t==='C'||(T&&(T.img||T.dec))||(s.en!==undefined&&s.mv!==undefined);
  SZB=stand?(s.z||0):0;const gy=HZ+(EY-SZB)*sz;let w,h,dep=.3;
  if(s.o){const o=s.o;if(o.vx==null&&o.M){let m=0;for(const f of o.M)for(const p of f.v){const q=Math.hypot(p[0]-o.x,p[1]-o.y);if(q>m)m=q}o.vx=m}const ext=Math.max(o.vx||0,o.rr||Math.hypot(o.hl||.5,o.hw||.5));w=sz*ext*2.6+4;h=sz*((o.h||1)+.4);dep=ext+.15}
- else if(s.t==='C'||s.t==='G'){w=sz*1.8+4;h=sz*1.6}
+ else if(s.t==='C'){const Tc=ST[s.c.t]||{s:1};w=sz*Math.max(1.8,Tc.s*2.6)+4;h=sz*(Tc.s+.6)*1.35}
+ else if(s.t==='G'){w=sz*1.8+4;h=sz*1.6}
  else{const ss=T?T.s:1,ww=T?(T.w||1):1;h=sz*(ss+((T&&T.z)||0)+.5)*1.35;w=Math.max(sz*ss*ww*1.9,sz*(T&&T.img?1.7:.8))+4}
  const top=gy-((s.z||0)-SZB)*sz-h,bot=gy+sz*.25;
  x.save();if(!mlClip(cxr-w/2,cxr+w/2,top,bot,s.ty-dep)){x.restore();SZB=0;return}x.clip();try{drawSp(s,now)}finally{x.restore();SZB=0}}
@@ -952,6 +955,7 @@ function hud(){
  drawWeapon(P,now);
  killMark(P,gx);
  enemyFinder(P,gx,now);
+ if(typeof goreHud=='function')goreHud(P,gx,now);
  if(hm>0){x.strokeStyle='#f33';x.lineWidth=1.5;x.beginPath();for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){x.moveTo(gx+a*4,VH/2+b*4);x.lineTo(gx+a*9,VH/2+b*9)}x.stroke()}
  if(VM.ak<.4){const g=(2.5+rec*4+(me.z>0?2:0))*(WP[me.w]&&WP[me.w].sp>.06?1.5:1);x.fillStyle='#000a';x.fillRect(gx-1,VH/2-g-4.5,2,5);x.fillRect(gx-1,VH/2+g-.5,2,5);x.fillRect(gx-g-4.5,VH/2-1,5,2);x.fillRect(gx+g-.5,VH/2-1,5,2);
   x.fillStyle='#fff';x.fillRect(gx-.5,VH/2-g-4,1,4);x.fillRect(gx-.5,VH/2+g,1,4);x.fillRect(gx-g-4,VH/2-.5,4,1);x.fillRect(gx+g,VH/2-.5,4,1);x.fillRect(gx-.5,VH/2-.5,1,1)}

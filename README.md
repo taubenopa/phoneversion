@@ -240,6 +240,15 @@ Die Präsidentenstraße in Dortmund, nach Satellitenbild und Straßenansicht nac
 - **Nr. 7 ist begehbar:** Treppenhaus mit echten Fenstern bis in den 4. Stock. Dort ist die leergeräumte Wohnung mit dem Klingelschild „Hoppek“ (ein paar Umzugskartons, Matratze, Leiter, Kühlschrank) mit Blick auf die Kaiserstraße und die Gasse.
 Code: `js/praesi.js`.
 
+## Treffer und Gore
+- Trefferzonen: Kopf (oberste 20 % der Figur, 1,5-facher Schaden), Rumpf, Beine. Bei eigenem Kopftreffer: Marker „KOPFTREFFER“ am Fadenkreuz und ein eigener Ton.
+- Zucken: Rumpftreffer werfen den Oberkörper zurück, Kopftreffer schleudern den Kopf nach hinten, Beintreffer lassen die Knie einknicken.
+- Wunden: Jeder Treffer hinterlässt eine Wunde genau an der Stelle (Kopf, Rumpf, linkes oder rechtes Bein), aus der Blut herunterläuft. Bis zu 14 Wunden pro Gegner, sie bleiben auch an der Leiche.
+- Mehr Blut: größere Spritzer, Austrittsspritzer nach hinten, Blutnebel bei Kopftreffern. Blutflecken bleiben 60 s liegen (bis 220 Stück).
+- 3D-Leichen: Gegner fallen als 3D-Figur vom Schützen weg (nach hinten oder nach vorn zusammengesackt), Arme fallen mit. Leichen bleiben 14 s liegen.
+- Kopf platzt: Kopfschuss-Kills mit viel Schaden (oder zufällig) sprengen den Kopf weg. Kopfstück und Hirnmasse fliegen, aus dem Hals spritzt eine Blutfontäne. Nicht bei Bossen.
+- Blut auf dem Bildschirm, wenn man einen Gegner aus nächster Nähe tötet.
+
 ## Nicht stecken bleiben
 - Beim Wiedereinstieg werden nur Punkte genommen, an denen man in mindestens 4 von 8 Richtungen weglaufen kann und die nicht in Lava liegen.
 - Notausgang: Will man laufen, kommt aber in keine Richtung weg, wird man nach 0,7 Sekunden an die nächste freie Stelle gesetzt (Suche bis 4 Felder, auf passender Höhe). Gegen eine Wand laufen löst das nicht aus.

@@ -4,7 +4,7 @@
 // - Leichen bleiben ein paar Sekunden liegen, Blutlachen und Spritzer bleiben laenger am Boden
 const GORE={dec:[],corp:[],gib:[],hp:{}};
 const BLOOD=['#7a0000','#9b0a0a','#b81212','#5a0000','#c41e1e'];
-const MAXDEC=140,DECLIFE=30,CORPLIFE=8;
+const MAXDEC=220,DECLIFE=60,CORPLIFE=14;
 // Blutflecken liegen als echte Form flach auf dem Boden (Weltkoordinaten), sie drehen und verzerren sich mit der Perspektive
 function decZ(x,y,z){return typeof ML!='undefined'&&ML?mlGroundPt(x,y,(z==null?(me.z||0)+.5:z)+.05):0}
 function decShape(s){const R=(k=>()=>(k=(k*16807)%2147483647)/2147483647)(1+((s*1e3)|0)%2147483646),B=[];
@@ -27,18 +27,38 @@ function goreImg(t){if(IMG[t])return IMG[t];if(GIMG[t])return GIMG[t];const T=ST
 function bloodLand(q){if(q.bl==1){q.bl=2;if(Math.random()<.45)decal(q.x,q.y,.025+Math.random()*.05,.8,q.z)}}
 // Treffer am Gegner (neuer Treffer erkannt ueber e.hn)
 function goreHit(e,q,f,now){if(ST[e.t]&&ST[e.t].bird){birdHit(e,q,f,now);return}const ha=e.ha!=null?e.ha:Math.atan2(q.y-me.y,q.x-me.x),big=bossT(e.t)||e.t==10||e.t==19;
- f.ht=now;f.ha=ha;spray(q.x,q.y,.55,ha,big?12:9,1.6);if(typeof painSnd=='function')painSnd(q.x,q.y,e.t);
- for(let k=0;k<4&&WPT.length<WCAP()+100;k++)WPT.push({x:q.x,y:q.y,z:.55,vx:Math.cos(ha+Math.PI+(Math.random()-.5))*.6,vy:Math.sin(ha+Math.PI+(Math.random()-.5))*.6,vz:.6,g:5,l:.25,m:.3,c:'#ff4a3a',s:.05});
- if(Math.random()<.5)decal(q.x+Math.cos(ha)*(.3+Math.random()*.4),q.y+Math.sin(ha)*(.3+Math.random()*.4),.06+Math.random()*.06,null,e.z)}
+ const hz=e.hz==null?1:e.hz,H=eH(e),zb=e.z||0,zh=zb+H*(hz==2?.88:hz==1?.62:.28);f.ht=now;f.ha=ha;f.hz=hz;
+ // Wunde am Koerper (bleibt sichtbar, Blut laeuft runter)
+ const W=f.wd||(f.wd=[]);W.push({z:hz==2?.84+Math.random()*.1:hz==1?.5+Math.random()*.26:.14+Math.random()*.24,u:hz==0?(Math.random()<.5?-1:1)*(.3+Math.random()*.35):(Math.random()-.5)*(hz==2?1:1.4),r:.03+Math.random()*.025,t:now});if(W.length>14)W.shift();
+ spray(q.x,q.y,zh,ha,big?18:hz==2?20:13,hz==2?2.1:1.7);if(typeof painSnd=='function')painSnd(q.x,q.y,e.t);
+ // Austrittsspritzer nach hinten + feiner Nebel
+ for(let k=0;k<(hz==2?16:8)&&WPT.length<WCAP()+140;k++){const a=ha+(Math.random()-.5)*.7,v=.6+Math.random()*1.2;WPT.push({x:q.x,y:q.y,z:zh+(Math.random()-.5)*.1,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:.2+Math.random()*.8,g:2.5,l:.35+Math.random()*.3,m:.5,c:k%3?'#b01010':'#e03030',s:.02+Math.random()*.03})}
+ for(let k=0;k<4&&WPT.length<WCAP()+100;k++)WPT.push({x:q.x,y:q.y,z:zh,vx:Math.cos(ha+Math.PI+(Math.random()-.5))*.6,vy:Math.sin(ha+Math.PI+(Math.random()-.5))*.6,vz:.6,g:5,l:.25,m:.3,c:'#ff4a3a',s:.05});
+ decal(q.x+Math.cos(ha)*(.3+Math.random()*.6),q.y+Math.sin(ha)*(.3+Math.random()*.6),.06+Math.random()*.08,null,e.z);if(Math.random()<.5)decal(q.x+(Math.random()-.5)*.3,q.y+(Math.random()-.5)*.3,.04+Math.random()*.04,null,e.z);
+ // eigener Kopftreffer: Marker + Ton
+ if(hz==2&&e.hb===id){GORE.hs=.4;hsSnd()}}
+function hsSnd(){if(typeof tone!='function')return;tone(2600,1400,.05,'square',.07);tone(700,180,.16,'sawtooth',.09,.01);if(typeof nz=='function')nz(.14,'bandpass',2200,500,.18,0,1.5)}
+// Blut auf dem Bildschirm (Kill direkt vor einem)
+function screenBlood(n,pw){const L=GORE.scr||(GORE.scr=[]);for(let k=0;k<n;k++){const side=Math.random();let px,py;if(side<.35){px=Math.random()*VW;py=Math.random()*VH*.35}else if(side<.7){px=(Math.random()<.5?Math.random()*.25:1-Math.random()*.25)*VW;py=Math.random()*VH}else{px=VW*(.3+Math.random()*.4);py=VH*(.15+Math.random()*.6)}
+  L.push({x:px,y:py,r:(3+Math.random()*9)*pw,a:.85,b:performance.now()/1000,dr:Math.random()<.6?6+Math.random()*26:0,s:Math.random()*1e3})}if(L.length>40)L.splice(0,L.length-40)}
 // Tod: Art waehlen und Leiche / Stuecke erzeugen
 function goreDeath(e,q,now){if(ST[e.t]&&ST[e.t].bird){birdDeath(e,q,now);return}
  const I=goreImg(e.t),T=ST[e.t],ka=e.ka!=null?e.ka:Math.atan2(q.y-me.y,q.x-me.x),boss=bossT(e.t)||e.t==10||e.t==19;
- const style=boss?'boss':((e.ov||0)>=35||(e.kd||0)>=60||e.kx)?'gib':((e.id*7)%3==0?'crumple':'back');
+ const style=boss?'boss':((e.ov||0)>=35||(e.kd||0)>=60||e.kx)?'gib':((e.id*7)%3==0?'crumple':'back'),F=FXS[e.id]||{},hz=e.hz==null?1:e.hz,H=eH(e);
+ const pop=style!='gib'&&!boss&&hz==2&&((e.kd||0)>=30||(e.ov||0)>=8||Math.random()<.4);
+ {const dd=Math.hypot(q.x-me.x,q.y-me.y);if(dd<2.2&&e.hb===id)screenBlood(style=='gib'||pop?9:4,Math.max(.6,2.2-dd))}
+ if(pop&&I&&T){headPop(e,q,I,T,ka,H)}
  spray(q.x,q.y,.5,ka,boss?50:style=='gib'?40:22,boss?2.4:style=='gib'?3:2);if(typeof deathSnd=='function')deathSnd(q.x,q.y,style,boss,e.t);
  if(style=='gib'&&I&&T){gibs(e,q,I,T,ka);for(let k=0;k<7;k++)decal(q.x+Math.cos(ka+(Math.random()-.5)*2)*Math.random()*1.4,q.y+Math.sin(ka+(Math.random()-.5)*2)*Math.random()*1.4,.08+Math.random()*.14,null,e.z);pool(q.x,q.y,.5);shk=Math.max(shk,1.5);return}
  if(!I||!T)return;
- const C={t:e.t,x:q.x,y:q.y,z:e.z||0,x0:q.x,y0:q.y,ka,style,b:now,side:Math.random()<.5?-1:1,s:e.id};GORE.corp.push(C);if(GORE.corp.length>24)GORE.corp.shift();
+ const C={t:e.t,x:q.x,y:q.y,z:e.z||0,x0:q.x,y0:q.y,ka,style,b:now,side:Math.random()<.5?-1:1,s:e.id,wd:F.wd?F.wd.slice():[],nohead:pop?1:0};GORE.corp.push(C);if(GORE.corp.length>30)GORE.corp.shift();
  setTimeout(()=>pool(C.x,C.y,boss?1.1:.55,C.z),style=='back'?450:250)}
+// Kopfschuss-Kill: Kopf platzt (Kopfstueck fliegt weg, Blutfontaene, Hirnmasse-Brocken)
+function headPop(e,q,I,T,ka,H){const zh=(e.z||0)+H*.9;spray(q.x,q.y,zh,ka,34,2.6);spray(q.x,q.y,zh,ka+Math.PI,10,1.2);
+ for(let k=0;k<26&&WPT.length<WCAP()+160;k++){const a=Math.random()*6.28,v=.4+Math.random()*1.6;WPT.push({x:q.x,y:q.y,z:zh,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:.5+Math.random()*2.2,g:6,l:.5+Math.random()*.6,m:.7,c:BLOOD[Math.random()*5|0],s:.025+Math.random()*.04,bl:1})}
+ const hh=I.h*.24;{const a=ka+(Math.random()-.5)*.8,v=2+Math.random()*1.5;GORE.gib.push({t:e.t,sx:0,sy:0,sw:I.w,sh:hh,x:q.x,y:q.y,gz:e.z||0,z:zh,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:2+Math.random()*1.5,rot:0,vr:(Math.random()-.5)*20,hh:T.s*.24,ww:T.s*T.w,l:CORPLIFE,b:performance.now()/1000,tr:0})}
+ for(let k=0;k<9;k++){const a=ka+(Math.random()-.5)*2.4,v=1.2+Math.random()*2.6;GORE.gib.push({blob:1,pink:k%3==0,x:q.x,y:q.y,gz:e.z||0,z:zh,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:1+Math.random()*2.2,rot:0,vr:0,sc:.025+Math.random()*.035,l:CORPLIFE,b:performance.now()/1000,tr:0})}
+ for(let k=0;k<4;k++)decal(q.x+Math.cos(ka)*(.5+Math.random()*1.2),q.y+Math.sin(ka)*(.5+Math.random()*1.2),.07+Math.random()*.1,null,e.z);shk=Math.max(shk,.8)}
 // Zerplatzen: Bild in 6 Stuecke schneiden, die wegfliegen, sich drehen und liegen bleiben
 function gibs(e,q,I,T,ka){const rows=3,cols=2;
  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const a=ka+(Math.random()-.5)*2.2,v=1.6+Math.random()*2.6,sw=I.w/cols,sh=I.h/rows;
@@ -54,11 +74,14 @@ function goreSprites(sp,now){
   sp.push({x:g.x,y:g.y,z:g.z,t:'G',g})}
  const C=GORE.corp;for(let i=C.length-1;i>=0;i--){const c=C[i],a=now-c.b;if(a>CORPLIFE){C.splice(i,1);continue}
   if(c.style=='back'||c.style=='boss'){const k=Math.min(1,a/.45),e=1-(1-k)*(1-k),d=c.style=='boss'?.3:.75;c.x=c.x0+Math.cos(c.ka)*d*e;c.y=c.y0+Math.sin(c.ka)*d*e;if(sol(c.x,c.y,c.z||0)){c.x=c.x0;c.y=c.y0}}
+  if(c.nohead&&a<1.8&&WPT.length<WCAP()+100&&Math.random()<.8){const T=ST[c.t],H=T?Math.min(2.2,T.s):.9,k=Math.min(1,a/.5),dir=c.style=='crumple'?c.ka:c.ka,nx=c.x+Math.cos(dir)*H*.85*k,ny=c.y+Math.sin(dir)*H*.85*k,nz=(c.z||0)+H*.85*(1-k)+.08*k,p=1-a/1.8;
+   for(let i=0;i<2;i++){const an=dir+(Math.random()-.5)*1.2,v=(.4+Math.random()*.8)*p;WPT.push({x:nx,y:ny,z:nz,vx:Math.cos(an)*v,vy:Math.sin(an)*v,vz:(1+Math.random()*1.6)*p+.3,g:6,l:.5,m:.6,c:BLOOD[Math.random()*5|0],s:.025+Math.random()*.03,bl:1})}}
   sp.push({x:c.x,y:c.y,z:c.z||0,t:'C',c})}}
 // Liste der sichtbaren Spalten einer Breite als Clip-Pfad (damit Waende davor die Figur verdecken)
 function clipCols(x0,x1,ty){let any=0,st=-1;x.beginPath();for(let i=Math.max(0,x0|0);i<=Math.min(VW-1,x1|0)+1;i++){const vis=i<=Math.min(VW-1,x1|0)&&Z[i]>ty;if(vis&&st<0)st=i;if(!vis&&st>=0){x.rect(st,0,i-st,VH);any=1;st=-1}}return any}
 function goreLv(s){return nlv(Math.max(2,Math.min(8,(8/(1+s.ty*FOG))|0)),s.x,s.y)}
 function drawCorpse(s,sz,cxr,gy,now){const c=s.c,I=goreImg(c.t),T=ST[c.t];if(!I||!T)return;const a=now-c.b,h=sz*T.s,w=h*T.w;
+ if(typeof drawFig=='function'&&IMG[c.t]&&s.ty<10){const q={x:c.x,y:c.y,z:c.z||0,t:c.t,id:c.s,ty:s.ty,tx:s.tx,dd:Math.max(.001,a),corpse:1,ka:c.ka,cs:c.style,wd:c.wd,nohead:c.nohead,al:a>CORPLIFE-1?Math.max(0,CORPLIFE-a):1,f:0,ph:0,mv:0,at:0};if(drawFig(q,now,sz,cxr,gy))return}
  let ang=0,sy=1,dz=0;
  if(c.style=='crumple'){const k=Math.min(1,a/.35);sy=1-.62*k*k;ang=c.side*.35*k}
  else{const k=Math.min(1,a/.5),e=k<.7?(k/.7)**2:1-.12*Math.sin((k-.7)/.3*Math.PI);ang=c.side*1.5708*Math.min(1,e);sy=1-.35*Math.min(1,k*1.4)}
@@ -67,7 +90,7 @@ function drawCorpse(s,sz,cxr,gy,now){const c=s.c,I=goreImg(c.t),T=ST[c.t];if(!I|
  const src=I.sh[Math.max(2,goreLv(s)-1)]||I.sh[8];x.drawImage(src,-w/2,-h,w,h);x.restore()}
 function drawGib(s,sz,cxr,gy){const g=s.g;if(Z[Math.max(0,Math.min(VW-1,cxr|0))]<s.ty)return;const fade=Math.min(1,g.l);
  x.save();x.globalAlpha=fade;x.translate(cxr,gy-g.z*sz);x.rotate(g.rot);
- if(g.blob){const r=Math.max(1,g.sc*sz);x.fillStyle='#8a0a0a';x.beginPath();x.ellipse(0,0,r,r*.8,0,0,7);x.fill();x.fillStyle='#c42020';x.beginPath();x.arc(-r*.25,-r*.25,r*.4,0,7);x.fill()}
+ if(g.blob){const r=Math.max(1,g.sc*sz);x.fillStyle=g.pink?'#c86a6a':'#8a0a0a';x.beginPath();x.ellipse(0,0,r,r*.8,0,0,7);x.fill();x.fillStyle='#c42020';x.beginPath();x.arc(-r*.25,-r*.25,r*.4,0,7);x.fill()}
  else{const I=goreImg(g.t);if(I){const h=g.hh*sz,w=g.ww*sz;x.drawImage(I.sh[Math.max(2,goreLv(s)-1)]||I.sh[8],g.sx,g.sy,g.sw,g.sh,-w/2,-h/2,w,h);x.fillStyle='rgba(150,0,0,.55)';x.fillRect(-w/2,h/2-Math.max(1,h*.18),w,Math.max(1,h*.18))}}
  x.restore()}
 // Blutflecken auf dem Boden (vor allen Figuren gezeichnet)
@@ -97,3 +120,16 @@ function goreP(p,q){const o=GORE.hp[p.i];if(o!=null&&p.hp<o-1&&p.al){spray(q.x,q
 let killM=0,lastSc0=-1;
 function killMark(P,gx){if(lastSc0>=0&&(P.sc|0)>lastSc0&&!S.dm){killM=.32}lastSc0=P.sc|0;if(killM<=0)return;killM-=dt;const a=Math.min(1,killM/.15),r=6+(.32-killM)*14;
  x.save();x.globalAlpha=a;x.strokeStyle='#ff2020';x.lineWidth=2;x.beginPath();for(const[u,v]of[[-1,-1],[1,-1],[-1,1],[1,1]]){x.moveTo(gx+u*r*.45,VH/2+v*r*.45);x.lineTo(gx+u*r,VH/2+v*r)}x.stroke();x.restore()}
+
+// Kopftreffer-Marker und Blut auf dem Bildschirm
+function goreHud(P,gx,now){
+ if(GORE.hs>0){GORE.hs-=dt;const a=Math.min(1,GORE.hs/.15),r=5+(.4-GORE.hs)*10,cy=VH/2;x.save();x.globalAlpha=a;x.strokeStyle='#fff';x.lineWidth=1.5;x.beginPath();x.arc(gx,cy,r+3,0,6.3);x.stroke();
+  x.strokeStyle='#ff1a1a';x.lineWidth=2.4;x.beginPath();for(const[u,v]of[[-1,-1],[1,-1],[-1,1],[1,1]]){x.moveTo(gx+u*r*.35,cy+v*r*.35);x.lineTo(gx+u*r,cy+v*r)}x.stroke();
+  x.font='bold 8px monospace';x.textAlign='center';x.fillStyle='#000';x.fillText('KOPFTREFFER',gx+.7,cy-r-6.3);x.fillStyle='#ff3030';x.fillText('KOPFTREFFER',gx,cy-r-7);x.restore()}
+ const L=GORE.scr;if(!L||!L.length)return;x.save();
+ for(let i=L.length-1;i>=0;i--){const b=L[i],age=now-b.b,al=b.a*Math.max(0,1-age/2.8);if(al<=0){L.splice(i,1);continue}x.globalAlpha=al;
+  const R0=(k=>()=>(k=(k*16807)%2147483647)/2147483647)(1+((b.s*1e3)|0)%2147483646);x.fillStyle='#6e0000';x.beginPath();x.arc(b.x,b.y,b.r,0,6.3);
+  for(let k=0;k<5;k++){const an=R0()*6.28,d=b.r*(.8+R0()*.9);x.moveTo(b.x+Math.cos(an)*d,b.y+Math.sin(an)*d);x.arc(b.x+Math.cos(an)*d,b.y+Math.sin(an)*d,b.r*(.15+R0()*.3),0,6.3)}x.fill();
+  if(b.dr){const len=Math.min(b.dr,age*14);x.fillRect(b.x-b.r*.18,b.y,b.r*.36,len);x.beginPath();x.arc(b.x,b.y+len,b.r*.26,0,6.3);x.fill()}
+  x.fillStyle='rgba(200,30,30,.55)';x.beginPath();x.arc(b.x-b.r*.3,b.y-b.r*.3,b.r*.35,0,6.3);x.fill()}
+ x.restore()}

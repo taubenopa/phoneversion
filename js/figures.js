@@ -110,15 +110,27 @@
   if(su1>su0&&sv1>sv0)x.drawImage(img,su0,sv0,su1-su0,sv1-sv0,su0,sv0,su1-su0,sv1-sv0);x.restore()}
  // Rund nur fuer die naechsten Figuren (Leistung): Grenze aus dem letzten Bild
  let NEAR=2.6,RF=-1,RD=[],RTH=6.5;
+ // Wunden: dunkelrote Flecken auf der Koerperoberflaeche, darunter laeuft Blut herunter
+ function wounds(s,P,rings,pt,now,faces){const Ih=rings[0]&&IMGH(s.t);if(!Ih)return;
+  for(const w of s.wd){const wy=Ih*(1-w.z);if(wy<P.r[1]||wy>P.r[3])continue;if(P.k=='leg'&&(P.s=='L'?-1:1)!=Math.sign(w.u))continue;
+   const ph0=P.k=='leg'?(Math.abs(w.u)-.5)*.9:w.u*.95,dh=Math.max(1.2,w.r*Ih),age=now-w.t,grow=Math.min(1,age/.25);
+   const ring=y=>{for(let b=0;b<rings.length-1;b++){const A=rings[b],B=rings[b+1];if(y>=A.y-.01&&y<=B.y+.01){const t=(y-A.y)/Math.max(.01,B.y-A.y);return{cu:A.cu+(B.cu-A.cu)*t,rx:(A.rx+(B.rx-A.rx)*t)*1.05,ry:(A.ry+(B.ry-A.ry)*t)*1.05,y}}}return null};
+   const blob=(y0,y1,dp,col,wb)=>{const a=ring(y0),b=ring(y1);if(!a||!b)return;faces.push({v:[pt(a,ph0-dp),pt(a,ph0+dp),pt(b,ph0+dp),pt(b,ph0-dp)],col,wb})};
+   const r0=dh*grow,dp=r0/Math.max(1.5,ring(wy)?ring(wy).rx:3);
+   const ylo=Math.max(P.r[1],rings[0].y),yhi=Math.min(P.r[3],rings[rings.length-1].y);
+   const drip=Math.min(dh*4.5,age*dh*1.6);if(drip>dh*.6)blob(Math.max(ylo,wy),Math.min(yhi,wy+drip),dp*.32,[105,0,0],.025);
+   blob(Math.max(ylo,wy-r0),Math.min(yhi,wy+r0),dp,[100,0,0],.03);blob(Math.max(ylo,wy-r0*.45),Math.min(yhi,wy+r0*.45),dp*.45,[175,14,14],.04)}}
+ function IMGH(t){const I=IMG[t];return I?I.h:0}
  window.drawFig=function(s,now,sz,cxr,gy){
   if(typeof FIGD=="undefined")return false;
   const sp=SPR[s.t];if(!sp)return false;const D=FIGD[sp[0]],I=IMG[s.t],Tt=ST[s.t];if(!D||!I||!Tt)return false;
   if(s.ty>(GQ==0?8:14))return false;   // weiter weg: flaches Sprite (sauberer als Kloetze)
   const C=CAM,inv=1/(C.plx*C.dy-C.dx*C.ply),NZ=.12;
-  const k=Tt.s/I.h,zb=(s.z||0),dd=s.dd||0,fa=Math.min(1,dd/.6),fe=fa*fa*(3-2*fa);
+  const k=Tt.s/I.h,zb=(s.z||0),dd=s.dd||0;let fe;if(s.corpse){const kk=Math.min(1,dd/(s.cs=='crumple'?.75:.55));fe=kk<.8?(kk/.8)**2:1-.07*Math.sin((kk-.8)/.2*Math.PI)}else{const fa=Math.min(1,dd/.6);fe=fa*fa*(3-2*fa)}
   // Blickrichtung
   const key=s.pl?'p'+s.i:'e'+(s.id!=null?s.id:s.x.toFixed(0)+s.y.toFixed(0));let st=FS[key];
   if(!st)st=FS[key]={x:s.x,y:s.y,yaw:Math.atan2(C.py-s.y,C.px-s.x),u:0};
+  if(s.corpse&&!st.cy){st.cy=1;if(s.ka!=null)st.yaw=s.cs=='crumple'?s.ka:s.ka+Math.PI}   // faellt vom Schuetzen weg
   const mdx=s.x-st.x,mdy=s.y-st.y,md=Math.hypot(mdx,mdy);st.u=frameN;
   let want=st.yaw;if(s.pl&&s.a!=null)want=s.a;else if(md>.004&&!s.at)want=Math.atan2(mdy,mdx);else want=Math.atan2(C.py-s.y,C.px-s.x);
   if(!dd)st.yaw=lerpA(st.yaw,want,Math.min(1,(typeof dt=='number'?dt:.016)*9));if(window.FIGDBG!=null)st.yaw=Math.atan2(C.py-s.y,C.px-s.x)+window.FIGDBG;st.x=s.x;st.y=s.y;
@@ -131,9 +143,10 @@
   const cxp=D.cx+.5,base=I.h;
   const faces=[];
   const T=p=>{const ax=p[0]-C.px,ay=p[1]-C.py;return[inv*(C.dy*ax-C.dx*ay),inv*(-C.ply*ax+C.plx*ay),p[2]]};
-  // Modellpunkt (u seitlich, v vorwärts, z hoch) -> Welt, mit Umfallen nach hinten
-  const fall=fe*1.45;const cf=Math.cos(fall),sf=Math.sin(fall);
-  const W=(u,v,z)=>{const v2=v*cf-z*sf,z2=v*sf+z*cf;return[s.x+Lx*u+Fx*v2,s.y+Ly*u+Fy*v2,zb+z2+bob]};
+  // Modellpunkt (u seitlich, v vorwärts, z hoch) -> Welt, mit Umfallen (Leiche: vom Schuetzen weg) und Zucken bei Treffern
+  const hk=s.hk>0&&!dd?s.hk:0,hsg=hk&&s.ha!=null?-(Fx*Math.cos(s.ha)+Fy*Math.sin(s.ha)):0,crum=s.corpse&&s.cs=='crumple';
+  let fall=s.corpse?(crum?-1:1)*fe*1.5:fe*1.45;if(hk)fall+=hk*(s.hz==2?.2:s.hz==0?.08:.32)*hsg;const cf=Math.cos(fall),sf=Math.sin(fall),lift=Math.abs(sf)*.09*Tt.s-(hk&&s.hz==0?hk*.05*Tt.s:0);
+  const W=(u,v,z)=>{const v2=v*cf-z*sf,z2=v*sf+z*cf;return[s.x+Lx*u+Fx*v2,s.y+Ly*u+Fy*v2,zb+z2+bob+lift]};
   // Waffe in der rechten Hand: liegt entlang -z des (Unter-)Armes, R = Transformation dieses Armteils
   const addGun=(R,hu,hz)=>{const col=gun[2],ex=gun[3],L=gun[0]*.55*Tt.s/.9,t=gun[1]*.6*Tt.s/.9;
     const B=(a0,a1,b0,b1,c0,c1,cc,e)=>{const g=[[a0,b0,c0],[a1,b0,c0],[a1,b1,c0],[a0,b1,c0],[a0,b0,c1],[a1,b0,c1],[a1,b1,c1],[a0,b1,c1]].map(q=>R(q[0],q[1],q[2]));
@@ -148,10 +161,12 @@
     if(s.fi&&(now*30|0)%2==0)B(hu-.025,hu+.025,-.025,.025,hz-L-.06,hz-L,[255,210,90],1)};
   // Gelenkwinkel: Huefte/Schulter (th), Knie/Ellbogen (j)
   const ang=P=>{let th=0,j=0;const side=P.s=='L'?1:-1;
-   if(P.k=='leg'){th=side*sw*.55;const ps=P.s=='L'?ph:ph+Math.PI;j=-mv*.75*Math.max(0,Math.sin(ps+1.1))}
+   if(P.k=='leg'){th=side*sw*.55;const ps=P.s=='L'?ph:ph+Math.PI;j=-mv*.75*Math.max(0,Math.sin(ps+1.1));if(hk&&s.hz==0){j-=hk*.7;th+=hk*.25}if(crum){const kc=Math.min(1,dd/.3);j-=1.3*kc;th+=.5*kc}}
+   else if(P.k=='head'){if(hk&&s.hz==2)th=hk*.75*hsg}
    else if(P.k=='arm'){const right=P.s=='L';th=-side*sw*.45;j=.18+.25*mv*Math.max(0,-side*Math.sin(ph));
     if(gun){th=right?1.45+aimP:1.15+aimP;j=right?0:.35}
-    else if(atk>0){th=th*(1-atk)+atk*(SHOOTER[s.t]?1.4:(right?2.2*Math.sin(Math.min(1,atk)*3.1):.6));j=j*(1-atk)+atk*.15}}
+    else if(atk>0){th=th*(1-atk)+atk*(SHOOTER[s.t]?1.4:(right?2.2*Math.sin(Math.min(1,atk)*3.1):.6));j=j*(1-atk)+atk*.15}
+    if(s.corpse){const kk=Math.min(1,dd/.5);th=th*(1-kk)+kk*(crum?.35:(right?2.95:.25));j=j*(1-kk)+kk*(right?.1:.4)}else if(hk)th+=hk*.5}
    return[th,j]};
   const rot=(th,pz)=>{const c=Math.cos(th),sn=Math.sin(th);return(u,v,z)=>{const dz=z-pz;return[u,v*c-dz*sn,pz+v*sn+dz*c]}};
   let bad=false;
@@ -159,7 +174,7 @@
   RD.push(s.ty);const G=s.ty<RTH?geo(sp[0],D,I):null;
   if(G){   // ---- nah: runde Koerperteile (Achteck-Querschnitt, Bild vorne herumgelegt), Knie und Ellbogen ----
    const NS=8,TW=Math.PI*2/NS;
-   for(const g of G){const P=g.P,pi=g.pi,[th,jA]=ang(P),pz=(base-P.p[1])*k,R1=rot(th,pz),jz=g.jy!=null?(base-g.jy)*k:0,R2=rot(jA,jz);
+   for(const g of G){if(s.nohead&&g.P.k=='head')continue;const P=g.P,pi=g.pi,[th,jA]=ang(P),pz=(base-P.p[1])*k,R1=rot(th,pz),jz=g.jy!=null?(base-g.jy)*k:0,R2=rot(jA,jz);
     const dmax=Math.max(...g.S.flat().map(q=>q.ry)),DW=Math.max(2,Math.round(dmax*2));
     g.S.forEach((rings,si)=>{
      const RT=si==0?((u,v,z)=>W(...R1(u,v,z))):((u,v,z)=>W(...R1(...R2(u,v,z))));
@@ -170,10 +185,12 @@
        if(Math.abs(ac-Math.PI/2)<.01){const L=c<0,xx=f=>(L?(Math.cos(f)+1)/2:1-(Math.cos(f)+1)/2)*DW,y0=A.y-P.r[1],y1=Bq.y-P.r[1];
         faces.push({v,img:[L?'L':'R',pi,DW],tx:[[xx(fa),y0],[xx(fb),y0],[xx(fb),y1],[xx(fa),y1]],sh:1})}
        else{const back=ac>Math.PI/2;faces.push({v,img:back&&P.k=='head'?['bh',pi]:0,tx:[[X(A,fa),A.y],[X(A,fb),A.y],[X(Bq,fb),Bq.y],[X(Bq,fa),Bq.y]],sh:ac<.1?0:ac<1.6?1:2,ft:ac<1})}}}
-     if(si==0&&(P.k=='head'||P.k=='torso')){const q=rings[0],cap=[];for(let j=NS-1;j>=0;j--)cap.push(pt(q,(j-.5)*TW));faces.push({v:cap,col:g.top.map(c=>c*(P.k=='head'?.85:.8)),cap:1})}
+     if(si==0&&(P.k=='head'||P.k=='torso')){const q=rings[0],cap=[];for(let j=NS-1;j>=0;j--)cap.push(pt(q,(j-.5)*TW));faces.push({v:cap,col:s.nohead&&P.k=='torso'?[150,8,8]:g.top.map(c=>c*(P.k=='head'?.85:.8)),cap:1});
+      if(s.nohead&&P.k=='torso'){const st2=[];const q2={cu:q.cu,rx:q.rx*.4,ry:q.ry*.4,y:q.y-3};for(let j=NS-1;j>=0;j--)st2.push(pt(q2,(j-.5)*TW));faces.push({v:st2,col:[200,40,40],cap:1,wb:.02})}}
+     if(s.wd&&s.wd.length&&P.k!='arm')wounds(s,P,rings,pt,now,faces);
      if(gun&&P.k=='arm'&&P.s=='L'&&si==g.S.length-1){const q=rings[rings.length-1];addGun(RT,(q.cu-cxp)*k,(base-q.y)*k+.02)}
     })}
-  }else for(const P of D.parts){
+  }else for(const P of D.parts){if(s.nohead&&P.k=='head')continue;
    const r=P.r,wpx=r[2]-r[0];let dep=Math.max(3,wpx*DEPTH[P.k]);if(P.k=='torso')dep=Math.max(7,wpx*.62);if(P.k=='arm')dep=Math.max(3,Math.min(8,wpx));
    const u0=(r[0]-cxp)*k,u1=(r[2]-cxp)*k,zt=(base-r[1])*k,zbt=(base-r[3])*k,hv=dep*k/2,pu=(P.p[0]-cxp)*k,pz=(base-P.p[1])*k;
    let th=0;
@@ -210,13 +227,13 @@
    f.S=S;f.d=d/P.length;vis.push(f)}
   if(bad)return false;   // ganz nah an der Kamera: Sprite zeichnen
   if(!vis.length||X1<0||X0>=VW)return true;
-  vis.sort((a,b)=>b.d-a.d);
+  vis.sort((a,b)=>(b.d-(b.wb||0))-(a.d-(a.wb||0)));
   x.save();
   if(ML){if(!mlClip(X0-1,X1+1,Y0-1,Y1+1,mn-.1)){x.restore();return true}x.clip()}else{if(!clipCols(X0-1,X1+1,s.ty)){x.restore();return true}x.clip()}
   // Schatten
   const sh0=gy-(zb-(typeof SZB=='number'?SZB:0))*sz;x.fillStyle='rgba(0,0,0,'+(.34*(1-fe*.5))+')';x.beginPath();x.ellipse(cxr,sh0,Math.max(1,sz*Tt.s*Tt.w*.5),Math.max(1,sz*.03),0,0,6.3);x.fill();
   if(s.en&&!dd){const cy=sh0-sz*Tt.s*.5,rr=sz*Tt.s*.75,g=x.createRadialGradient(cxr,cy,0,cxr,cy,rr);g.addColorStop(0,'rgba(255,40,40,'+(.35+.15*Math.sin(now*7))+')');g.addColorStop(1,'rgba(255,40,40,0)');x.fillStyle=g;x.fillRect(cxr-rr,cy-rr,rr*2,rr*2)}   // Wut-Schein der Bosse
-  x.globalAlpha=1-.85*Math.max(0,(dd-.9)/.6);
+  x.globalAlpha=s.corpse?(s.al==null?1:s.al):1-.85*Math.max(0,(dd-.9)/.6);
   const lvc=Math.max(.25,lv/8);
   for(const f of vis){
    if(f.col){const kk=f.e?1:f.b;x.fillStyle='rgb('+(f.col[0]*kk|0)+','+(f.col[1]*kk|0)+','+(f.col[2]*kk|0)+')';x.beginPath();x.moveTo(f.S[0][0],f.S[0][1]);for(let i=1;i<f.S.length;i++)x.lineTo(f.S[i][0],f.S[i][1]);x.closePath();x.fill();continue}
