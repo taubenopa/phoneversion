@@ -366,3 +366,9 @@ assets/sfx/*.wav      ein Sound pro Waffe (Datei ersetzen = Sound ersetzen)
 - `pt` / `rt` bei den Bossen – womit sie schießen (Feuer, Becher, Messer, Musiknoten, Giftschädel, Kugelblitz ...)
 - Lautstärke einzelner Waffen: `SFXV` oben in `js/fx.js`
 - `CHARS` (story.js) – Charaktere, Name und Abklingzeit der Ulti; Wirkung und Beschreibung in `js/ult.js`
+
+## Admin-Panel (admin.html)
+- Pro Spieler: Coins, Waffen, Story, Rekord, Sperre wie bisher.
+- Neu: Skins einzeln pro Skin (Haken = Skin für alle Waffen, halber Haken = nur für manche), Statistik (Kills, Kopftreffer, BR-Siege, Spielzeit …), Erfolge zum An- und Abhaken, gekaufte Charaktere, eigenen Charakter zurücksetzen (dann öffnet sich beim nächsten Start der Editor).
+- Erfolge bauen aufeinander auf: Haken bei 250 Kills setzt auch 1 und 50 Kills. Die Statistik wird passend mitgezogen, damit das Spiel einen entfernten Erfolg nicht sofort wieder vergibt.
+- Änderungen kommen sofort beim Spieler an, auch mitten im Spiel.

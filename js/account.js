@@ -24,7 +24,7 @@ async function accState(u){ACC.user=u||null;if(!u){ACC.name='';accUI();return}
   if(d.exists){const v=d.data(),loc=accSnap(),cl=v.save||{};let changed=0;ACC.adm=v.adm||0;
    for(const k of ACC_KEYS){if(cl[k]!=null&&cl[k]!==loc[k]){try{localStorage[k]=cl[k]}catch(e){}changed=1}}
    if(v.name)ACC.name=v.name;try{localStorage.hfName=ACC.name.slice(0,10)}catch(e){}ACC.last=JSON.stringify(cl);
-   if(changed&&!mode&&accReload())return}
+   if(changed){if(!mode&&accReload())return;accMem()}}
   else{const s=accSnap();await ref.set({name:ACC.name,save:s,created:Date.now(),updated:Date.now()});ACC.last=JSON.stringify(s)}
  }catch(e){ACC.err=accT('Speicherstand konnte nicht geladen werden.','Could not load save.');console.warn(e)}
  const nm=document.getElementById('nm');if(nm){nm.value=ACC.name.slice(0,10);nm.disabled=true;try{localStorage.hfName=nm.value}catch(e){}}
@@ -37,7 +37,10 @@ function accListen(){if(ACC.unsub)ACC.unsub();if(!ACC.user)return;
 function accApplyAdmin(v){ACC.adm=v.adm||0;const cl=v.save||{};
  for(const k of ACC_KEYS){try{if(cl[k]==null)localStorage.removeItem(k);else localStorage[k]=cl[k]}catch(e){}}ACC.last=JSON.stringify(accSnap());
  if(!mode&&accReload())return;
- try{COINS=+(cl.hfCoins||0);LO=+(cl.hfInv||3)||3;SKO=JSON.parse(cl.hfSkins||'{}');SKE=JSON.parse(cl.hfSkinEq||'{}');if(typeof lsu=='function')lsu()}catch(e){}}
+ accMem()}
+// Werte aus dem Speicherstand sofort ins laufende Spiel uebernehmen (ohne Neuladen)
+function accMem(){const cl=accSnap();try{COINS=+(cl.hfCoins||0);LO=+(cl.hfInv||3)||3;SKO=JSON.parse(cl.hfSkins||'{}');SKE=JSON.parse(cl.hfSkinEq||'{}');if(typeof lsu=='function')lsu()}catch(e){}
+ try{if(typeof ACH!='undefined'){ACH=JSON.parse(cl.hfAch||'{}')||{};ACH.st=ACH.st||{};ACH.done=ACH.done||{};OWNCH=JSON.parse(cl.hfChars||'[]')||[];if(typeof charApply=='function')charApply();if(!mode&&typeof achUI=='function')achUI()}}catch(e){}}
 async function accBanned(r){ACC.ban=r||'';try{if(ACC.unsub)ACC.unsub();await ACC.auth.signOut()}catch(e){}ACC.user=null;ACC.name='';
  try{sessionStorage.accBan=ACC.ban||'1'}catch(e){}if(mode){location.reload();return}const nm=document.getElementById('nm');if(nm)nm.disabled=false;accUI()}
 // Speichern, wenn sich etwas geaendert hat
