@@ -2,9 +2,12 @@
 // und ist auf jedem Geraet gleich. Gespeichert: Coins, Waffen, Skins, Story-Stand, Rekord, Charakter, Name.
 // Ohne FB_CONFIG (js/firebase-config.js) bleibt alles wie vorher (nur lokal).
 const ACC={on:0,user:null,name:'',db:null,auth:null,last:'',busy:0,adm:0,unsub:null};
-const ACC_KEYS=['hfCoins','hfInv','hfSkins','hfSkinEq','hfStory','hfBest','hfCh','hfStats'];
+const ACC_KEYS=['hfCoins','hfInv','hfSkins','hfSkinEq','hfStory','hfBest','hfStats'];
 const accT=(de,en)=>typeof LANG!='undefined'&&LANG=='en'?en:de;
 const accMail=n=>n.toLowerCase()+'@taubengame.app';   // Benutzername wird intern zu einer E-Mail-Adresse
+// Neu laden hoechstens einmal pro 30 s. Sonst kann ein Wert, den das Spiel beim Start selbst neu schreibt,
+// zu einer Endlosschleife fuehren (Cloud-Stand rein, Seite neu, Spiel schreibt um, wieder anders ...).
+function accReload(){let t=0;try{t=+sessionStorage.accReloadT||0}catch(e){}if(Date.now()-t<30000)return false;try{sessionStorage.accReload=1;sessionStorage.accReloadT=Date.now()}catch(e){}location.reload();return true}
 function accSnap(){const o={};for(const k of ACC_KEYS){try{const v=localStorage[k];if(v!=null)o[k]=v}catch(e){}}return o}
 function accLoadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function accInit(){
@@ -21,7 +24,7 @@ async function accState(u){ACC.user=u||null;if(!u){ACC.name='';accUI();return}
   if(d.exists){const v=d.data(),loc=accSnap(),cl=v.save||{};let changed=0;ACC.adm=v.adm||0;
    for(const k of ACC_KEYS){if(cl[k]!=null&&cl[k]!==loc[k]){try{localStorage[k]=cl[k]}catch(e){}changed=1}}
    if(v.name)ACC.name=v.name;try{localStorage.hfName=ACC.name.slice(0,10)}catch(e){}ACC.last=JSON.stringify(cl);
-   if(changed&&!mode){sessionStorage.accReload=1;location.reload();return}}
+   if(changed&&!mode&&accReload())return}
   else{const s=accSnap();await ref.set({name:ACC.name,save:s,created:Date.now(),updated:Date.now()});ACC.last=JSON.stringify(s)}
  }catch(e){ACC.err=accT('Speicherstand konnte nicht geladen werden.','Could not load save.');console.warn(e)}
  const nm=document.getElementById('nm');if(nm){nm.value=ACC.name.slice(0,10);nm.disabled=true;try{localStorage.hfName=nm.value}catch(e){}}
@@ -33,7 +36,7 @@ function accListen(){if(ACC.unsub)ACC.unsub();if(!ACC.user)return;
   if((v.adm||0)>ACC.adm)accApplyAdmin(v)},()=>{})}
 function accApplyAdmin(v){ACC.adm=v.adm||0;const cl=v.save||{};
  for(const k of ACC_KEYS){try{if(cl[k]==null)localStorage.removeItem(k);else localStorage[k]=cl[k]}catch(e){}}ACC.last=JSON.stringify(accSnap());
- if(!mode){sessionStorage.accReload=1;location.reload();return}
+ if(!mode&&accReload())return;
  try{COINS=+(cl.hfCoins||0);LO=+(cl.hfInv||3)||3;SKO=JSON.parse(cl.hfSkins||'{}');SKE=JSON.parse(cl.hfSkinEq||'{}');if(typeof lsu=='function')lsu()}catch(e){}}
 async function accBanned(r){ACC.ban=r||'';try{if(ACC.unsub)ACC.unsub();await ACC.auth.signOut()}catch(e){}ACC.user=null;ACC.name='';
  try{sessionStorage.accBan=ACC.ban||'1'}catch(e){}if(mode){location.reload();return}const nm=document.getElementById('nm');if(nm)nm.disabled=false;accUI()}
