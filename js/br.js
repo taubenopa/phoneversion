@@ -88,7 +88,7 @@ function brPlane(){const a=Math.random()*6.283,cx=N/2+(Math.random()-.5)*50,cy=N
  const x0=cx+dx*t0,y0=cy+dy*t0,x1=cx+dx*t1,y1=cy+dy*t1,len=Math.hypot(x1-x0,y1-y0);return{x0,y0,x1,y1,dur:len/12,z:7.6}}
 function brPP(pl,t){const k=Math.max(0,Math.min(1,t/pl.dur));return[pl.x0+(pl.x1-pl.x0)*k,pl.y0+(pl.y1-pl.y0)*k,pl.z]}
 function brBot(i){const ch=Math.random()*14|0,b={i,on:true,bot:1,x:N/2,y:N/2,z:0,a:0,al:true,hp:100,w:0,lo:1,f:0,cd:0,rt:0,sc:0,rc:0,ar:0,am:AM0(),ch,nm:BRNM.pop()||('Bot'+i),
- sk:.35+Math.random()*.6,th:0,r:.25,ph:0,pt:0,
+ sk:Math.max(.05,Math.min(.95,(.25+Math.random()*.55)*(typeof dif=='number'?dif:1))),th:0,r:.25,ph:0,pt:0,
  toJSON(){return{i:this.i,on:1,bot:1,x:+this.x.toFixed(2),y:+this.y.toFixed(2),z:+(this.z||0).toFixed(2),a:+this.a.toFixed(2),pt:this.pt|0,al:this.al,hp:this.hp|0,ar:this.ar|0,w:this.w,ch:this.ch,nm:this.nm,f:this.f?1:0,sc:this.sc,kc:this.kc|0,pln:this.pln?1:0,cu:this.cu,dn:this.dn?1:0,tm:this.tm,rvp:+(this.rvp||0).toFixed(1),pc:this.pc|0}}};
  if(typeof randomDesign=='function'&&Math.random()<.6)b.cu=randomDesign();return b}
 function brStart(){if(cur!==BRI)loadMap(BRI);BR=1;dm=1;E=[];J=[];PK=[];ZN.length=0;wave=0;toSpawn=0;waitT=1e9;
@@ -175,9 +175,9 @@ function brBotTick(b,dt){const B=BRS;if(!b.al){b.f=0;return}
    b.ph+=sp*dt*4;b.mv=1}else{b.mv=0;b.goal=null}}
  // zielen und schiessen
  const t=b.tgt!=null?players[b.tgt]:null;
- if(t&&t.al&&!t.pln){const dx=t.x-b.x,dy=t.y-b.y,d=Math.hypot(dx,dy),want=Math.atan2(dy,dx)+(b.ae||0);let da=((want-b.a+Math.PI*3)%(Math.PI*2))-Math.PI;const tr=(2.5+b.sk*5)*dt;b.a+=Math.max(-tr,Math.min(tr,da));
+ if(t&&t.al&&!t.pln){const dx=t.x-b.x,dy=t.y-b.y,d=Math.hypot(dx,dy),want=Math.atan2(dy,dx)+(b.ae||0);let da=((want-b.a+Math.PI*3)%(Math.PI*2))-Math.PI;const tr=(2+b.sk*4)*dt;b.a+=Math.max(-tr,Math.min(tr,da));
   b.pt=Math.max(-60,Math.min(60,Math.atan2(((t.z||0)-(b.z||0)),d)*180/Math.PI*1.6));const W=WP[b.w]||WP[0],rg=b.w==0?1.1:W.rg||(W.sn?30:18);
-  if(b.rd>0)b.rd-=dt;b.f=b.rd<=0&&Math.abs(da)<.18&&d<rg&&b.vis?1:0;if(b.burst>0){b.burst-=dt}else if(Math.random()<dt*.8){b.burst=.3+Math.random()*.5;b.f=0}}
+  if(b.rd>0)b.rd-=dt;b.f=b.rd<=0&&Math.abs(da)<.18&&d<rg&&b.vis?1:0;if(b.burst>0){b.burst-=dt}else if(Math.random()<dt*1.1){b.burst=.4+Math.random()*.6;b.f=0}}
  else{b.f=0;if(b.goal){const w=Math.atan2(b.goal[1]-b.y,b.goal[0]-b.x);let da=((w-b.a+Math.PI*3)%(Math.PI*2))-Math.PI;b.a+=Math.max(-4*dt,Math.min(4*dt,da))}}}
 // Wegsuche fuer Bots: Abstandsfeld vom Ziel in einem Kasten um Bot und Ziel (wie bei den Gegnern, aber lokal)
 function brNavBuild(b,gx,gy,gz){const{nl,NN,H,CC}=ML;let tx=gx,ty=gy;const d=Math.hypot(tx-b.x,ty-b.y);if(d>42){tx=b.x+(tx-b.x)/d*42;ty=b.y+(ty-b.y)/d*42}
@@ -196,8 +196,8 @@ function brNavStep(b){const n=b.nav,{nl,NN,H,CC}=ML;if(!n)return null;const cx=b
  if(!f)return null;const Ln=Math.hypot(bx,by)||1;return[bx/Ln,by/Ln]}
 function brThink(b){const B=BRS,Z=B.z;b.w=brBest(b);b.run=0;
  // Gegner suchen
- const calm=(b.lt||0)>0,armed=b.w>0,rng=armed?(calm&&b.hp>=100?6:24):(b.hp<100?2.2:1.1);let tg=null,td=1e9;b.rv=-1;for(const p of players){if(!p.on||!p.al||p===b||p.pln||p.fall||brMate(p,b))continue;const d=Math.hypot(p.x-b.x,p.y-b.y);if(d>rng||d>=td)continue;if(Math.abs((p.z||0)-(b.z||0))>3)continue;if(!brSee(b,p))continue;tg=p;td=d}
- b.vis=!!tg;if(tg){if(b.tgt!==tg.i)b.rd=.45+Math.random()*.7*(1.3-b.sk);b.tgt=tg.i;b.ae=(Math.random()-.5)*((1-b.sk)*.4+.05);const W=WP[b.w]||WP[0],keep=b.w==0?.7:W.sn?14:(W.rg&&W.rg<8)?3:8,ux=(b.x-tg.x)/td,uy=(b.y-tg.y)/td,side=(b.side=b.side||1)*(Math.random()<.15?-1:1);b.side=side;
+ const calm=(b.lt||0)>0,armed=b.w>0,rng=armed?(calm&&b.hp>=100?5:18):(b.hp<100?2.2:1.1);let tg=null,td=1e9;b.rv=-1;for(const p of players){if(!p.on||!p.al||p===b||p.pln||p.fall||brMate(p,b))continue;const d=Math.hypot(p.x-b.x,p.y-b.y);if(d>rng||d>=td)continue;if(Math.abs((p.z||0)-(b.z||0))>3)continue;if(!brSee(b,p))continue;tg=p;td=d}
+ b.vis=!!tg;if(tg){if(b.tgt!==tg.i)b.rd=.7+Math.random()*.9*(1.3-b.sk);b.tgt=tg.i;b.ae=(Math.random()-.5)*((1-b.sk)*.55+.07);const W=WP[b.w]||WP[0],keep=b.w==0?.7:W.sn?14:(W.rg&&W.rg<8)?3:8,ux=(b.x-tg.x)/td,uy=(b.y-tg.y)/td,side=(b.side=b.side||1)*(Math.random()<.15?-1:1);b.side=side;
   b.goal=[tg.x+ux*keep-uy*side*2.2,tg.y+uy*keep+ux*side*2.2];if(!b.w&&td>1.2){b.goal=[tg.x,tg.y]}return}
  if(b.tgt!=null&&!(players[b.tgt]&&players[b.tgt].al))b.tgt=null;
  if(B.ts>1){let dn=null,dd=16;for(const p of players)if(p.on&&p.al&&p.dn&&p.tm===b.tm&&p!==b){const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<dd){dd=d;dn=p}}
@@ -365,4 +365,5 @@ function brVehHud(P){const EN=brEN(),L=brVehList(),mine=L.find(v=>v.d===id);
  x.restore()}
 // Teamgroesse im Menue
 function brTeamUI(){const el=document.getElementById('brTeam');if(!el)return;let v=1;try{v=+(localStorage.hfBrTeam||1)||1}catch(e){}el.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',+b.dataset.ts===v);b.onclick=()=>{try{localStorage.hfBrTeam=b.dataset.ts}catch(e){}brTeamUI()}})}
-setTimeout(brTeamUI,0);
+function brDifUI(){const el=document.getElementById('brDif');if(!el)return;let v=1;try{if(localStorage.hfBrDif!=null)v=+localStorage.hfBrDif}catch(e){}el.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',+b.dataset.d===v);b.onclick=()=>{try{localStorage.hfBrDif=b.dataset.d}catch(e){}brDifUI()}})}
+setTimeout(()=>{brTeamUI();brDifUI()},0);

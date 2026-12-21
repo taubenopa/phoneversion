@@ -428,7 +428,7 @@ function play(k){if(k==0){hm=.15;spark(6,'#c22')}
  else if(k==10){tone(260,980,.2,'sawtooth',.11);tone(130,620,.28,'triangle',.12);nz(.18,'bandpass',1800,600,.12)}}
 function star(cx,cy,r){const n=8;for(const[rr,c]of[[r,'#fa2'],[r*.55,'#fff']]){x.fillStyle=c;x.beginPath();for(let k=0;k<n*2;k++){const a=k*Math.PI/n+performance.now()%7,d=k&1?rr*.4:rr*(.7+.3*Math.random());x.lineTo(cx+Math.cos(a)*d,cy+Math.sin(a)*d)}x.closePath();x.fill()}}
 function ev(k){EV.push(k);play(k)}
-function hitP(q,d,o){if(BR&&typeof brMate=='function'&&q.i!==o&&brMate(q,players[o]))return;const was=q.al;if(o!=null)q.lk=o;hurtP(q,d);if(was&&!q.al&&q.i!==o&&players[o]){players[o].sc+=1;players[o].kc=(players[o].kc|0)+1}}
+function hitP(q,d,o){if(BR&&typeof brMate=='function'&&q.i!==o&&brMate(q,players[o]))return;if(BR&&o>=MAXPL&&q.i<MAXPL)d*=.6*dmg;const was=q.al;if(o!=null)q.lk=o;hurtP(q,d);if(was&&!q.al&&q.i!==o&&players[o]){players[o].sc+=1;players[o].kc=(players[o].kc|0)+1}}
 // ---------- Netzwerk (WebRTC, Codes per Copy&Paste) ----------
 const cfg={iceServers:[]},enc=d=>btoa(JSON.stringify(d)),dec=s=>JSON.parse(atob(s.trim()));
 const waitIce=pc=>new Promise(r=>{if(pc.iceGatheringState=='complete')return r();pc.onicegatheringstatechange=()=>pc.iceGatheringState=='complete'&&r();setTimeout(r,4000)});
@@ -519,7 +519,7 @@ async function joinCode(tries){
    else st.textContent='Raum '+code+' nicht gefunden. Der Host muss zuerst auf "Host / Solo" geklickt haben und seinen Code sehen. Code und Internet bei beiden prüfen.'}
   else st.textContent='Fehler: '+e.type+' '+(e.message||'')});
 }
-function startBR(){$('gm').value='4';try{BRTS=+(localStorage.hfBrTeam||1)||1}catch(e){BRTS=1}startGame()}
+function startBR(){$('gm').value='4';try{$('df').value=String(localStorage.hfBrDif!=null?+localStorage.hfBrDif:1)}catch(e){}try{BRTS=+(localStorage.hfBrTeam||1)||1}catch(e){BRTS=1}startGame()}
 function startGame(){if(typeof BRI!='undefined'&&+$('mp').value===BRI&&$('gm').value!='4'&&$('gm').value!='1')$('gm').value='2';loadMap(+$('mp').value);if(typeof brVehInit=='function')if(cur===BRI)brVehInit();else{BRV=[];BRD.car=null;BRD.pas=null;brEngine(false)}const D=+$('df').value;dif=[.7,1,1.5][D];dmg=[.6,1,1.4][D];dm=+$('gm').value;SBX=dm==2?1:0;if(SBX){dm=0;wave=0;waitT=1e9;E=[]}GG=dm==3?1:0;if(GG){dm=0;ggReset()}BR=0;players.length=MAXPL;const brm=dm==4;if(brm)dm=1;if(dm)dmg=1;players[0].nm=$('nm').value.slice(0,10);players[0].lo=LO|1;players[0].w=firstW(LO|1);players[0].ch=myCh;players[0].cu=MYCU;if(typeof achGameStart=='function')achGameStart();story=0;mode=1;if(brm)brStart();else if(typeof BRI!='undefined'&&cur===BRI){const c=spawnSpot(players[0]);players[0].x=c[0];players[0].y=c[1];players[0].z=c[2]||0;players[0].lx=c[0];players[0].ly=c[1];players[0].a=Math.atan2(N/2-c[1],N/2-c[0])}$('m').style.display='none';cv.requestPointerLock()}
 // ---------- Eingabe ----------
 $('mf').onchange=e=>{const f=e.target.files[0];if(!f)return;BG.src=URL.createObjectURL(f);BG.play().catch(()=>{})};
