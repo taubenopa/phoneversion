@@ -366,3 +366,5 @@ body.panopen #m .stage{display:flex}
 #m .brteam button.on{background:linear-gradient(90deg,var(--acc1),var(--acc2));border:0;color:#fff}#m .brteam button{flex:1}
 #tc #tb-use{display:none;right:calc(4vw + clamp(74px,19vmin,120px) + clamp(56px,14vmin,84px) + 26px + env(safe-area-inset-right));bottom:calc(6vh + env(safe-area-inset-bottom));width:clamp(52px,13vmin,78px);height:clamp(52px,13vmin,78px);background:rgba(255,210,63,.35)!important;border-color:#ffd23f!important;font-weight:900}
 #tc #tb-use.show{display:grid}
+#tc #tb-cam{display:none;right:calc(4vw + clamp(74px,19vmin,120px) + clamp(56px,14vmin,84px) + 26px + env(safe-area-inset-right));bottom:calc(6vh + clamp(52px,13vmin,78px) + 10px + env(safe-area-inset-bottom));width:clamp(44px,10vmin,60px);height:clamp(34px,8vmin,46px);font-size:11px;font-weight:800}
+#tc #tb-cam.show{display:grid}

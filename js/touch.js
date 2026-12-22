@@ -14,7 +14,8 @@ const TOUCH=matchMedia('(pointer:coarse)').matches||(('ontouchstart' in window)&
   <button class="tb" data-k="jump" id="tb-jump" data-en="JUMP" aria-label="Springen">SPRUNG</button>
   <button class="tb" data-k="ads" id="tb-ads" data-en="AIM" aria-label="Zielen">ZIELEN</button>
   <button class="tb" data-k="fire" id="tb-fire" data-en="FIRE" aria-label="Feuer">FEUER</button>
-  <button class="tb" data-k="use" id="tb-use" aria-label="Einsteigen">E</button>`;
+  <button class="tb" data-k="use" id="tb-use" aria-label="Einsteigen">E</button>
+  <button class="tb" data-k="cam" id="tb-cam" aria-label="Kamera">CAM</button>`;
  document.body.appendChild(el);
  const rot=document.createElement('div');rot.id='rot';rot.innerHTML='<div><b>&#10227;</b><p data-en="Turn your phone sideways">Handy quer halten</p></div>';document.body.appendChild(rot);
  const stick=el.querySelector('#tc-stick'),knob=el.querySelector('#tc-knob'),T={};   // T: aktive Finger nach identifier
@@ -30,6 +31,7 @@ const TOUCH=matchMedia('(pointer:coarse)').matches||(('ontouchstart' in window)&
    else if(k=='ads'){me.ads=me.ads?0:1;T[t.identifier]={k,b}}
    else if(k=='jump'){TC.jump=1;T[t.identifier]={k,b}}
    else if(k=='use'){TC.use=1;TC.useP=1;T[t.identifier]={k,b}}
+   else if(k=='cam'){TC.camP=1;T[t.identifier]={k,b}}
    else if(k=='ult'){me.qn=(me.qn|0)+1;T[t.identifier]={k,b}}
    else if(k=='wpn'){swap();T[t.identifier]={k,b}}
    else if(k=='map'){mapCycle();T[t.identifier]={k,b}}

@@ -310,7 +310,8 @@ function brHud(P,now){const B=S&&S.br;if(!B)return;const EN=brEN(),Z=B.z,mm=s=>{
 // ---------- Fahrzeuge ----------
 // Host verwaltet BRV, der Fahrer fährt selbst (wie beim Laufen) und schickt die Lage mit. E = ein-/aussteigen.
 const BRCAR={41:{vm:13,ac:9,r:.55},42:{vm:14,ac:10,r:.55},43:{vm:15,ac:11,r:.55},44:{vm:13,ac:9,r:.55},45:{vm:11,ac:7,r:.62}};
-const BRD={want:-2,vlk:0,lastA:null,eng:null,ek:0,cr:0};
+const BRD={want:-2,vlk:0,lastA:null,eng:null,ek:0,cr:0,tp:(()=>{try{return localStorage.hfCarCam!=='0'}catch(e){return true}})()};
+let CAMO=null;   // Kamera-Position, wenn sie nicht im Kopf des Spielers sitzt (Auto von hinten)
 function brVehList(){if(mode==1)return BRV;return(S&&S.bv||[]).map(a=>({id:a[0],t:a[1],x:a[2],y:a[3],z:a[4],a:a[5],v:a[6],d:a[7],hp:a[8],ps:a[9]||[]}))}
 function brMyVeh(){const L=brVehList();return L.find(v=>v.d===id)||null}
 function brNetOut(){const v=BRD.car;return{rv:BRD.rv,ve:BRD.want,vh:v?[v.id,+v.x.toFixed(2),+v.y.toFixed(2),+(v.z||0).toFixed(2),+v.a.toFixed(3),+v.v.toFixed(2)]:0}}
@@ -320,9 +321,9 @@ function brEnter(p,want){if(want===-1){const v=BRV[p.vh];if(v){if(v.d===p.i)v.d=
  if(v.d<0){v.d=p.i;p.vh=v.id}else if(v.d!==p.i){v.ps=v.ps||[];if(v.ps.length<3&&!v.ps.includes(p.i)){v.ps.push(p.i);p.vh=v.id}}}
 function brEngine(on,spd){try{if(!AC)return;if(on&&!BRD.eng){const o=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=420;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g);g.connect(mst);o.start();o2.start();BRD.eng={o,o2,g,f}}
  if(BRD.eng){const e=BRD.eng,t=AC.currentTime;if(!on){e.g.gain.setTargetAtTime(0,t,.08);const E=e;BRD.eng=null;setTimeout(()=>{try{E.o.stop();E.o2.stop()}catch(_){}},400);return}
-  const f=46+Math.abs(spd)*9;e.o.frequency.setTargetAtTime(f,t,.05);e.o2.frequency.setTargetAtTime(f*.5,t,.05);e.g.gain.setTargetAtTime(muted?0:.05+Math.min(.05,Math.abs(spd)*.004),t,.05)}}catch(e){}}
+  const vm=(arguments[2]&&arguments[2].vm)||13,s=Math.abs(spd),gw=vm*1.25/5,g=Math.min(4,Math.floor(s/gw)),rpm=Math.min(1.15,(s-g*gw)/gw),f=52+g*7+rpm*(95-g*8);e.o.frequency.setTargetAtTime(f,t,rpm<.08&&g>0?.012:.05);e.o2.frequency.setTargetAtTime(f*.5,t,.05);e.f.frequency.setTargetAtTime(380+rpm*500,t,.06);e.g.gain.setTargetAtTime(muted?0:.05+Math.min(.05,Math.abs(spd)*.004),t,.05)}}catch(e){}}
 // lokales Fahren; gibt true zurueck, wenn man im Auto sitzt (dann kein normales Laufen)
-function brDrive(P){if(BRD.car)me.f=0;const L=brVehList(),mine=L.find(v=>v.d===id);const eK=ky.KeyE||ky.KeyF||GP.use||TC.use||TC.useP;TC.useP=0;const press=eK&&!BRD.ek;BRD.ek=!!eK;
+function brDrive(P){CAMO=null;if(BRD.car)me.f=0;const L=brVehList(),mine=L.find(v=>v.d===id);const eK=ky.KeyE||ky.KeyF||GP.use||TC.use||TC.useP;TC.useP=0;const press=eK&&!BRD.ek;BRD.ek=!!eK;
  // Wiederbeleben: E gedrueckt halten neben einem niedergeschlagenen Teammate
  BRD.rv=-1;if(eK&&!mine&&!BRD.pas&&P.al&&!P.dn&&S.br&&S.br.ts>1){let t=null,td=1.5;for(const q of S.p){if(!q||!q.on||!q.al||!q.dn||q.i===id||q.tm!==P.tm)continue;const d=Math.hypot(q.x-me.x,q.y-me.y);if(d<td){td=d;t=q}}if(t){BRD.rv=t.i;if(mode==1)players[id].rv=t.i;return false}}
  if(mode==1&&!eK)players[id].rv=-1;
@@ -335,32 +336,62 @@ function brDrive(P){if(BRD.car)me.f=0;const L=brVehList(),mine=L.find(v=>v.d===i
   if(press&&P.al&&!P.dn&&!me.pln){let best=null,bd=2.4;for(const v of L){if(v.d>=0&&(v.ps||[]).length>=3)continue;const d=Math.hypot(v.x-me.x,v.y-me.y);if(d<bd&&Math.abs((v.z||0)-(me.z||0))<1){bd=d;best=v}}if(best){BRD.want=best.id;if(mode==1)brEnter(players[id],best.id)}}
   return false}
  // im Auto
- if(!BRD.car||BRD.car.id!==mine.id){BRD.car=Object.assign({},mine);BRD.vlk=0;BRD.lastA=null;tone(90,160,.25,'sawtooth',.1)}
+ if(!BRD.car||BRD.car.id!==mine.id){BRD.car=Object.assign({},mine);BRD.ht=0;const c0=BRD.car;c0.vx=Math.cos(c0.a)*(c0.v||0);c0.vy=Math.sin(c0.a)*(c0.v||0);c0.sw=0;BRD.vlk=0;BRD.lastA=null;BRD.cd=null;BRD.sq=0;tone(90,160,.25,'sawtooth',.1)}
  const c=BRD.car,C=BRCAR[c.t]||BRCAR[41];if(press||!P.al){BRD.want=-1;if(mode==1)brEnter(players[id],-1);return true}
+ // Kamera umschalten: V (oder CAM-Knopf am Handy) wechselt zwischen hinter dem Auto und Fahrersitz
+ const ck=ky.KeyV||TC.camP;TC.camP=0;if(ck&&!BRD.ck){BRD.tp=!BRD.tp;try{localStorage.hfCarCam=BRD.tp?1:0}catch(e){}BRD.cd=null}BRD.ck=!!ck;
  // Blick: Maus dreht nur den Blick relativ zum Auto, kehrt langsam zur Mitte zurueck
- if(BRD.lastA!=null)BRD.vlk+=me.a-BRD.lastA;BRD.vlk*=Math.max(0,1-dt*1.2);BRD.vlk=Math.max(-2.2,Math.min(2.2,BRD.vlk));
- const f=(ky[KB.fw]||ky.ArrowUp?1:0)-(ky[KB.bk]||ky.ArrowDown?1:0)+GP.f+TC.f,st=(ky[KB.rt]||ky.ArrowRight?1:0)-(ky[KB.lf]||ky.ArrowLeft?1:0)+GP.s+TC.s,boost=ky[KB.run]||GP.run||TC.run?1.25:1;
- if(f>0)c.v=Math.min(C.vm*boost,c.v+C.ac*dt*(c.v<0?2.2:1));else if(f<0)c.v=Math.max(-C.vm*.4,c.v-C.ac*dt*(c.v>0?2.2:1));else c.v*=Math.max(0,1-dt*.9);
- if(ky[KB.jump]||GP.jump||TC.jump)c.v*=Math.max(0,1-dt*4);   // Handbremse
- const turn=st*Math.min(1,Math.abs(c.v)/3)*(c.v<0?-1:1)*2.1;c.a+=turn*dt;
- const sub=Math.ceil(Math.abs(c.v)*dt/.2)||1;let crash=0;for(let k=0;k<sub;k++){const nx=c.x+Math.cos(c.a)*c.v*dt/sub,ny=c.y+Math.sin(c.a)*c.v*dt/sub,gz=groundAt(nx,ny,(c.z||0)+.35);
-  if(gz-(c.z||0)<.36&&can(nx,ny,C.r,gz,.7)){c.x=nx;c.y=ny;c.z=gz}else{crash=Math.abs(c.v);c.v*=-.25;break}}
- if(crash>5){shk=Math.max(shk,Math.min(6,crash*.4));tone(120,50,.25,'sawtooth',.14);nz(.25,'lowpass',800,200,.2)}
+ if(BRD.lastA!=null)BRD.vlk+=me.a-BRD.lastA;BRD.vlk*=Math.max(0,1-dt*(BRD.tp?2.2:1.2));BRD.vlk=Math.max(-2.2,Math.min(2.2,BRD.vlk));
+ const fIn=Math.max(-1,Math.min(1,(ky[KB.fw]||ky.ArrowUp?1:0)-(ky[KB.bk]||ky.ArrowDown?1:0)+GP.f+TC.f)),stIn=Math.max(-1,Math.min(1,(ky[KB.rt]||ky.ArrowRight?1:0)-(ky[KB.lf]||ky.ArrowLeft?1:0)+GP.s+TC.s)),
+  boost=ky[KB.run]||GP.run||TC.run?1.25:1,hb=ky[KB.jump]||GP.jump||TC.jump;
+ // Lenkung wird weich eingeschlagen und schneller zurueckgedreht
+ c.sw+=(stIn-c.sw)*Math.min(1,dt*(Math.abs(stIn)>Math.abs(c.sw)?6:11));
+ // Geschwindigkeit in Fahrtrichtung (vf) und seitlich (vl): seitliches Rutschen wird von den Reifen abgebaut
+ let ca=Math.cos(c.a),sa=Math.sin(c.a),vf=c.vx*ca+c.vy*sa,vl=-c.vx*sa+c.vy*ca;const top=C.vm*boost;
+ if(fIn>0){if(vf<0)vf=Math.min(0,vf+C.ac*2.6*dt*fIn);else vf=Math.min(top,vf+C.ac*dt*fIn*(1-.55*Math.min(1,vf/top))+(vf>top?0:0))}
+ else if(fIn<0){if(vf>0)vf=Math.max(0,vf+C.ac*2.6*dt*fIn);else vf=Math.max(-C.vm*.4,vf+C.ac*.7*dt*fIn)}
+ else{vf*=Math.max(0,1-dt*.6);if(Math.abs(vf)<.4)vf*=Math.max(0,1-dt*4)}
+ if(vf>top)vf=Math.max(top,vf-C.ac*dt);
+ if(hb)vf*=Math.max(0,1-dt*1.5);
+ // Lenken: bei Schritttempo wenig, mittel am staerksten, bei Vollgas ruhiger
+ const sp=Math.abs(vf),steer=2.6*Math.min(1,sp/2.2)/(1+sp/15)*(hb?1.3:1);c.a+=c.sw*steer*(vf<0?-1:1)*dt;
+ const grip=hb?1.7:9.5-Math.min(4,sp*.22);vl*=Math.exp(-grip*dt);
+ c.vx=ca*vf-sa*vl;c.vy=sa*vf+ca*vl;
+ // Bewegen in kleinen Schritten; an Waenden entlangrutschen statt stehen bleiben
+ const ok=(nx,ny)=>{const gz=groundAt(nx,ny,(c.z||0)+.35);return gz-(c.z||0)<.36&&can(nx,ny,C.r,gz,.7)?gz:null};
+ const spd=Math.hypot(c.vx,c.vy),sub=Math.ceil(spd*dt/.18)||1;let hit=0;
+ for(let k=0;k<sub;k++){const mx=c.vx*dt/sub,my=c.vy*dt/sub;let g=ok(c.x+mx,c.y+my);
+  if(g!=null){c.x+=mx;c.y+=my;c.z=g;continue}
+  g=ok(c.x+mx,c.y);if(g!=null){hit=Math.max(hit,Math.abs(c.vy));c.x+=mx;c.z=g;c.vy*=-.15;c.vx*=.92;continue}
+  g=ok(c.x,c.y+my);if(g!=null){hit=Math.max(hit,Math.abs(c.vx));c.y+=my;c.z=g;c.vx*=-.15;c.vy*=.92;continue}
+  hit=Math.max(hit,spd);c.vx*=-.25;c.vy*=-.25;break}
+ if(hit>4){shk=Math.max(shk,Math.min(6,hit*.4));tone(120,50,.25,'sawtooth',Math.min(.16,.05+hit*.01));nz(.25,'lowpass',800,200,Math.min(.22,.06+hit*.012))}
+ ca=Math.cos(c.a);sa=Math.sin(c.a);c.v=c.vx*ca+c.vy*sa;
+ // Reifenquietschen beim Driften
+ const slip=Math.abs(-c.vx*sa+c.vy*ca);BRD.sq-=dt;if((slip>2.4||(hb&&Math.abs(c.v)>4))&&BRD.sq<=0){BRD.sq=.1;nz(.13,'bandpass',2700,2000,Math.min(.06,.015+slip*.006),0,6)}
  { const g=groundAt(c.x,c.y,(c.z||0)+.1);if(g<(c.z||0)-.05)c.z=Math.max(g,(c.z||0)-dt*6)}
- me.x=c.x;me.y=c.y;me.z=c.z||0;me.vz=0;me.a=c.a+BRD.vlk;BRD.lastA=me.a;brEngine(true,c.v);
+ me.x=c.x;me.y=c.y;me.z=c.z||0;me.vz=0;me.a=c.a+BRD.vlk;BRD.lastA=me.a;brEngine(true,c.v,C);
+ // Kamera hinter dem Auto: so weit zurueck wie Platz ist, naeher sofort, weiter weg langsam
+ if(BRD.tp){const la=me.a,z0=c.z||0;let dd=.4;for(let s2=.5;s2<=2.9;s2+=.1){const cx=c.x-Math.cos(la)*s2,cy=c.y-Math.sin(la)*s2;if(!can(cx,cy,.12,z0,.5))break;if(ML&&mlCeilAt(cx,cy,z0,.12)<z0+.75)break;dd=s2}
+  BRD.cd=BRD.cd==null?dd:Math.min(dd,BRD.cd+dt*2.5);CAMO={x:c.x-Math.cos(la)*BRD.cd,y:c.y-Math.sin(la)*BRD.cd,z:z0+1.05,zb:z0}}
  if(mode==1){const v=BRV[c.id];if(v&&v.d===id){v.x=c.x;v.y=c.y;v.z=c.z;v.a=c.a;v.v=c.v}}
  return true}
-function brVehSprites(sp){const L=brVehList();for(const v of L){if(Math.abs(v.x-me.x)>40||Math.abs(v.y-me.y)>40)continue;if(v.d===id&&BRD.car)continue;
+function brVehSprites(sp){const L=brVehList();for(let v of L){if(Math.abs(v.x-me.x)>40||Math.abs(v.y-me.y)>40)continue;if(v.d===id&&BRD.car){if(!CAMO)continue;v=Object.assign({},v,{x:BRD.car.x,y:BRD.car.y,z:BRD.car.z,a:BRD.car.a})}
   const ca=Math.cos(v.a),sa=Math.sin(v.a),d={x:v.x,y:v.y,z:v.z||0,t:v.t,r:v.a},o={d,x:v.x,y:v.y,r:v.a,ca,sa,F:[],k:'m',z0:v.z||0,hl:.8,hw:.4};
   try{o.M=buildModel(v.t,(u,w)=>[v.x+u*ca-w*sa,v.y+u*sa+w*ca],d)}catch(e){continue}sp.push({x:v.x,y:v.y,z:v.z||0,t:v.t,o})}}
 function brVehHud(P){const EN=brEN(),L=brVehList(),mine=L.find(v=>v.d===id);
- {const ub=document.getElementById('tb-use');if(ub){const near=P.al&&!P.dn&&!me.pln&&(mine||L.some(v=>(v.ps||[]).includes(id))||L.some(v=>Math.hypot(v.x-me.x,v.y-me.y)<2.4)||(S.br&&S.br.ts>1&&S.p.some(q=>q&&q.al&&q.dn&&q.tm===P.tm&&q.i!==id&&Math.hypot(q.x-me.x,q.y-me.y)<1.5)));ub.classList.toggle('show',!!near);ub.textContent=mine||L.some(v=>(v.ps||[]).includes(id))?(EN?'EXIT':'RAUS'):(EN?'USE':'E')}}x.save();x.textAlign='center';
+ {const ub=document.getElementById('tb-use');if(ub){const near=P.al&&!P.dn&&!me.pln&&(mine||L.some(v=>(v.ps||[]).includes(id))||L.some(v=>Math.hypot(v.x-me.x,v.y-me.y)<2.4)||(S.br&&S.br.ts>1&&S.p.some(q=>q&&q.al&&q.dn&&q.tm===P.tm&&q.i!==id&&Math.hypot(q.x-me.x,q.y-me.y)<1.5)));ub.classList.toggle('show',!!near);const cb=document.getElementById('tb-cam');if(cb)cb.classList.toggle('show',!!(mine&&BRD.car));ub.textContent=mine||L.some(v=>(v.ps||[]).includes(id))?(EN?'EXIT':'RAUS'):(EN?'USE':'E')}}x.save();x.textAlign='center';
  if(mine&&BRD.car){const col={41:'#b9bcc0',42:'#1d2238',43:'#b3242a',44:'#2b2b2e',45:'#e8e8e8'}[BRD.car.t]||'#888',sv=Math.sin(performance.now()/90)*Math.min(1,Math.abs(BRD.car.v)/10);
-  // Motorhaube und Lenkrad
-  x.fillStyle=col;x.beginPath();x.moveTo(-10,VH+2);x.lineTo(VW*.18,VH*.8+sv);x.lineTo(VW*.82,VH*.8+sv);x.lineTo(VW+10,VH+2);x.fill();x.fillStyle='rgba(255,255,255,.18)';x.fillRect(VW*.3,VH*.8+sv,VW*.4,3);
-  x.fillStyle='#151518';x.fillRect(0,VH*.92,VW,VH*.08);const wx=VW*.3,wy=VH*.95,st=((ky[KB.rt]?1:0)-(ky[KB.lf]?1:0))*.5;x.save();x.translate(wx,wy);x.rotate(st);x.strokeStyle='#0c0c0e';x.lineWidth=9;x.beginPath();x.arc(0,0,VH*.13,Math.PI*1.05,Math.PI*1.95);x.stroke();x.restore();
-  const kmh=Math.abs(BRD.car.v)*12|0;x.font='bold 22px monospace';x.fillStyle='#000a';x.fillRect(VW/2-60,VH-62,120,30);x.fillStyle='#fff';x.fillText(kmh+' km/h',VW/2,VH-40);
-  x.font='9px monospace';x.fillStyle='#ddd';x.fillText(TC.on?(EN?'EXIT: get out   JUMP: handbrake   stick far: boost':'RAUS: Aussteigen   SPRUNG: Handbremse   Stick weit: Turbo'):(EN?'E: get out   Space: handbrake   Shift: boost':'E: Aussteigen   Leertaste: Handbremse   Shift: Turbo'),VW/2,VH-22)}
+  // Motorhaube und Lenkrad (nur in der Fahrersicht)
+  if(!CAMO){x.fillStyle=col;x.beginPath();x.moveTo(-10,VH+2);x.lineTo(VW*.18,VH*.8+sv);x.lineTo(VW*.82,VH*.8+sv);x.lineTo(VW+10,VH+2);x.fill();x.fillStyle='rgba(255,255,255,.18)';x.fillRect(VW*.3,VH*.8+sv,VW*.4,3);
+  x.fillStyle='#151518';x.fillRect(0,VH*.92,VW,VH*.08);const wx=VW*.3,wy=VH*.95,st=(BRD.car.sw||0)*.9;x.save();x.translate(wx,wy);x.rotate(st);x.strokeStyle='#0c0c0e';x.lineWidth=9;x.beginPath();x.arc(0,0,VH*.13,Math.PI*1.05,Math.PI*1.95);x.stroke();x.restore()}
+  // Tacho: unten rechts (am Handy oben in der Mitte, weil unten die Knoepfe sind)
+  {const v=Math.hypot(BRD.car.vx||0,BRD.car.vy||0)||Math.abs(BRD.car.v),C=BRCAR[BRD.car.t]||BRCAR[41],kmh=v*12|0,top=C.vm*1.25,gw=top/5,g=v<.3?0:Math.min(5,1+Math.floor(v/gw)),tx=TC.on?44:VW-62,ty=TC.on?VH*.5:VH-40,R=26;
+   x.fillStyle='#000a';x.beginPath();x.arc(tx,ty,R+6,0,7);x.fill();x.lineWidth=4;x.strokeStyle='#ffffff22';x.beginPath();x.arc(tx,ty,R,Math.PI*.75,Math.PI*2.25);x.stroke();
+   x.strokeStyle=v>C.vm?'#ff4d6d':'#ffd23f';x.beginPath();x.arc(tx,ty,R,Math.PI*.75,Math.PI*(.75+1.5*Math.min(1,v/top)));x.stroke();
+   x.fillStyle='#fff';x.font='bold 15px monospace';x.fillText(kmh,tx,ty+4);x.font='8px monospace';x.fillStyle='#bbb';x.fillText('km/h',tx,ty+14);x.fillStyle='#ffd23f';x.font='bold 9px monospace';x.fillText(BRD.car.v<-.3?'R':g?g+'':'N',tx,ty-11)}
+  // Hinweise nur kurz nach dem Einsteigen
+  BRD.ht=(BRD.ht==null?0:BRD.ht)+dt;if(BRD.ht<7){x.globalAlpha=Math.min(1,(7-BRD.ht)/1.5);x.font='9px monospace';const ht=TC.on?(EN?'EXIT: get out   JUMP: handbrake   stick far: boost':'RAUS: Aussteigen   SPRUNG: Drift   Stick weit: Turbo'):(EN?'E: get out   Space: handbrake/drift   Shift: boost   V: camera':'E: Aussteigen   Leertaste: Handbremse/Drift   Shift: Turbo   V: Kamera'),hw=x.measureText(ht).width+16;x.fillStyle='#000a';x.fillRect(VW/2-hw/2,33,hw,15);x.fillStyle='#ddd';x.fillText(ht,VW/2,44);x.globalAlpha=1}}
  else if(P.al&&!me.pln&&!P.dn&&!L.some(v=>(v.ps||[]).includes(id))){for(const v of L){if(v.d>=0&&(v.ps||[]).length>=3)continue;if(Math.hypot(v.x-me.x,v.y-me.y)<2.2){x.font='bold 11px monospace';x.fillStyle='#000b';x.fillRect(VW/2-80,VH*.62-12,160,18);x.fillStyle='#ffd23f';x.fillText(TC.on?(EN?'Tap E: get in':'E-Knopf: Einsteigen'):(EN?'E: get in':'E: Einsteigen'),VW/2,VH*.62+1);break}}}
  x.restore()}
 // Teamgroesse im Menue
