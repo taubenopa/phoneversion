@@ -374,3 +374,10 @@ assets/sfx/*.wav      ein Sound pro Waffe (Datei ersetzen = Sound ersetzen)
 - Neu: Skins einzeln pro Skin (Haken = Skin für alle Waffen, halber Haken = nur für manche), Statistik (Kills, Kopftreffer, BR-Siege, Spielzeit …), Erfolge zum An- und Abhaken, gekaufte Charaktere, eigenen Charakter zurücksetzen (dann öffnet sich beim nächsten Start der Editor).
 - Erfolge bauen aufeinander auf: Haken bei 250 Kills setzt auch 1 und 50 Kills. Die Statistik wird passend mitgezogen, damit das Spiel einen entfernten Erfolg nicht sofort wieder vergibt.
 - Änderungen kommen sofort beim Spieler an, auch mitten im Spiel.
+
+## Karte Stuttgart Hbf (js/s21.js)
+- Nach Satellitenbildern, Stand Dezember 2026 (Eröffnung von Stuttgart 21 verschoben, alles noch Baustelle). Maßstab 1 Feld = 2,5 m, die Karte ist so gedreht, dass die Gleise nach oben zeigen.
+- Fernwanderweg: der provisorische Fußgängertunnel vom Querbahnsteig um die Baugrube bis zum Arnulf-Klett-Platz. Verlauf aus dem Satellitenbild abgemessen: rund 214 m Gang, davon die letzten 44 m als Rampe hinunter zur Straße, danach Treppe in die Klett-Passage und wieder hoch zur Königstraße. Im Tunnel Wegweiser, „Noch … m“-Schilder, Plakate, Fenster zur Baustelle und das Fernwanderweg-Graffiti.
+- Kopfbahnhof mit 16 Gleisen, Bahnsteigdächern und Prellböcken; Regionalzüge und ICE fahren ein und rückwärts wieder hinaus. Interims-Querbahnsteig mit Kiosk, InfoTurm daneben.
+- Baugrube = Dach des Tiefbahnhofs mit 29 Lichtaugen (weiß abgedeckt, manche in gelber Schalung, drei offen), Kräne, Bagger, Bewehrung. Darunter die zwei Stockwerke hohe Halle mit Kelchstützen und vier Bahnsteigen, erreichbar über die Baustraße im Osten oder durch die offenen Lichtaugen.
+- Bonatzbau mit Turm und Uhren, Große Schalterhalle (im Umbau), Arnulf-Klett-Platz mit Bushaltestelle, Klett-Passage, Königstraße, Schlossgarten, LBBW und Heilbronner Straße.
